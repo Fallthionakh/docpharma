@@ -82,6 +82,14 @@ button.chip.on{border-color:var(--pri);color:var(--pri)}
 .av img{width:100%;height:100%;object-fit:cover}
 .av.xl{width:92px;height:92px;font-size:30px;border-radius:24px}
 .alrt{border-left:5px solid var(--c);padding:12px 14px;border-radius:12px;background:var(--soft);display:grid;gap:8px}
+details.acc{border-left:5px solid var(--c);border-radius:12px;background:var(--soft);overflow:hidden}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;min-height:48px;box-sizing:border-box}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary b{flex:1}
+details.acc>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px;transition:transform .2s;flex:none}
+details.acc[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.acc>p{margin:0;padding:0 14px 12px}
+.accbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bars{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -541,7 +549,7 @@ function vPatient(){
   <div><p class="note">Pharmacie</p><b>${esc(phName(p.ph))}</b></div>
  </div></section>
  <section class="card"><div class="head"><h2>Photos et documents <span class="mut">(${(p.images||[]).length})</span></h2>${ed?`<div class="row"><label class="btn s p">${ic('cam')}Photo<input type="file" id="pCam" accept="image/*" capture="environment" hidden></label><label class="btn s">${ic('plus')}Ajouter des images<input type="file" id="pGal" accept="image/*" multiple hidden></label></div>`:''}</div>${gallery(p.id,ed)}</section>
- ${lv?`<section class="card"><div class="head"><h2>Dernière mesure</h2><span class="mut">${fdt(lv.date)} · ${esc(lv.by)}</span></div>${findings(evaluate(p,lv))}</section>`:''}
+ ${lv?`<section class="card"><div class="head"><h2>Dernière mesure</h2><span class="mut">${fdt(lv.date)} · ${esc(lv.by)}</span></div>${findingsAcc(evaluate(p,lv))}</section>`:''}
  <section class="card"><div class="head"><h2>Évolution</h2><div class="tabs">${[['ta','Tension'],['gly','Glycémie'],['pds','Poids']].map(([k,l])=>`<button class="chip ${ctab===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div></div>
   ${chartDiv('pc',ser[ctab])}</section>
  <section class="card"><h2>Historique des constantes</h2>${vs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Tension</th><th>Glycémie</th><th>Poids</th><th>IMC</th><th>Niveau</th><th>Saisi par</th></tr></thead><tbody>${vs.slice().reverse().map(v=>{const b=bmiOf(v,p.id),l=vLevel(p,v);return `<tr><td>${fdt(v.date)}</td><td>${v.sys?esc(v.sys)+'/'+esc(v.dia):'—'}</td><td>${v.gly?fr(num(v.gly))+' g/L '+(v.ctx==='jeun'?'à jeun':'post-prandiale'):'—'}</td><td>${v.poids?fr(num(v.poids),1)+' kg':'—'}</td><td>${b?fr(b,1):'—'}</td><td>${l>=0?badge(l):''}</td><td>${esc(v.by)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Aucune mesure pour le moment.</p>'}</section>
@@ -549,6 +557,8 @@ function vPatient(){
  ${p.ph===S.cur||isAdmin()?`<section class="card"><h2>Partages</h2>${ownShares.length?`<div class="list">${ownShares.map(s=>`<div class="alrt" style="--c:${s.revoked?'var(--line)':'var(--pri)'}"><b>${esc(phName(s.to))} · ${s.access==='rw'?'lecture et écriture':'lecture seule'}</b><span class="note">${esc(s.motif)} · depuis le ${fdate(parseYmd(s.date))}${s.exp?' · jusqu’au '+fdate(parseYmd(s.exp)):''}${s.revoked?' · révoqué':''}</span>${!s.revoked&&canManage()?`<div><button class="btn s d" data-act="revoke" data-id="${s.id}">Révoquer</button></div>`:''}</div>`).join('')}</div>`:'<p class="note">Ce dossier n’est partagé avec aucune autre pharmacie.</p>'}</section>`:''}
  <section class="card"><h2>Journal du dossier</h2>${(()=>{const L=S.log.filter(l=>l.pid===p.id).slice(-8).reverse();return L.length?`<div class="list">${L.map(l=>`<p class="note">${fdt(l.date)} · ${esc(l.user)} (${esc(l.ph)}) : ${esc(l.action)}</p>`).join('')}</div>`:'<p class="note">Aucune activité enregistrée dans cet aperçu.</p>'})()}</section>`;
 }
+const findingsAcc=fs=>{if(!fs.length)return '<p class="note">Aucune valeur relevée.</p>';const n=fs.filter(f=>f.level>=1).length;
+ return `<div class="list"><div class="accbar"><span class="mut">${n?n+' point'+(n>1?'s':'')+' à surveiller, ouvert'+(n>1?'s':'')+' ci-dessous':'Tout est dans les normes'}</span><button class="btn s" data-act="accall">${n===fs.length?'Tout replier':'Tout déplier'}</button></div>${fs.map(f=>`<details class="acc" style="--c:${LV[f.level][1]}"${f.level>=1?' open':''}><summary><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</summary><p>${esc(f.msg)}</p></details>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`};
 const findings=fs=>fs.length?`<div class="list">${fs.map(f=>`<div class="alrt" style="--c:${LV[f.level][1]}"><div class="row" style="justify-content:space-between"><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</div><p>${esc(f.msg)}</p></div>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`:'<p class="note">Saisissez une valeur pour voir l’évaluation.</p>';
 
 function startNew(){editing=false;step=0;F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
@@ -842,6 +852,7 @@ document.addEventListener('click',e=>{
  if(act==='rmmem2'){const [u,ph]=id.split('|');closeSheet();run(async()=>{await adminCall({action:'remove_member',user_id:u,pharmacy_id:ph})},'Compte retiré');return}
  if(act==='resetpw'){sheet(`<h2>Nouveau mot de passe pour ${esc(profName(id))} ?</h2><p>L’ancien mot de passe ne fonctionnera plus, y compris dans les autres outils de l’établissement qui utilisent ce compte.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="resetpw2" data-id="${id}">Générer</button></div>`);return}
  if(act==='resetpw2'){closeSheet();run(async()=>{const r=await adminCall({action:'reset_password',user_id:id});creds({...r,email:(S.profiles[id]||{}).email||''},profName(id))},'Mot de passe provisoire créé');return}
+ if(act==='accall'){const L=[...b.closest('.list').querySelectorAll('details.acc')],o=L.some(d=>!d.open);L.forEach(d=>d.open=o);b.textContent=o?'Tout replier':'Tout déplier';return}
  if(act==='acct'){const u=me();sheet(`<h2>${esc(u.name)}</h2><p class="mut">${esc((S.profiles[S.me]||{}).email||'')} · ${ROLES[u.role]}${S.cur&&S.cur!=='all'?' · '+esc(phName(S.cur)):''}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button><button class="btn p" data-act="close">Fermer</button></div>`);return}
  if(act==='chpw'){closeSheet();showAuth('setpw');return}
  if(act==='logout'){closeSheet();sb.auth.signOut();return}
