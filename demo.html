@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOCPHARMA</title>
+<meta name="claude:search" content="Aperçu interactif d'une application de dossier pharmaceutique patient pour pharmacies. On y crée des fiches patients avec photo et galerie d'images, on saisit poids, taille, tension et glycémie avec alertes colorées selon l'âge et l'état, et on suit un tableau de bord avec graphiques. Interface mobile et tablette vert pharmacie et blanc, avec plusieurs pharmacies, rôles et partage de patients.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1613);--card:light-dark(#ffffff,#13211d);--soft:light-dark(#eef6f2,#182b26);--ink:light-dark(#0f1f1a,#e7f1ed);--mut:light-dark(#566a63,#9cb2aa);--line:light-dark(#dce6e1,#25372f);--pri:light-dark(#0a7a5a,#33c493);--prik:light-dark(#ffffff,#06251b);--head:#06573f;--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--alert:light-dark(#dc2626,#f87171);--urg:light-dark(#7c3aed,#a78bfa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,36px);font-weight:800}
+h2{font-size:20px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0}
+a{color:var(--pri)}
+button,select,input,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+label small{font-weight:500;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--prik)}
+.btn.d{color:var(--alert)}
+.btn.s{min-height:40px;padding:6px 12px;font-size:14px}
+.btn svg,.nav svg,.ic{width:20px;height:20px;flex:none}
+svg.ic,.btn svg,.nav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{grid-area:top;background:var(--head);color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(16px,3vw);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
+.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff}
+.top select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;min-height:40px;padding:6px 10px;width:auto;max-width:100%;font-size:15px}
+.top select option{color:#111;background:#fff}
+.top .who{display:flex;gap:8px;flex-wrap:wrap}
+.app{display:grid;grid-template-areas:"top" "main";grid-template-columns:minmax(0,1fr);min-height:100%}
+main{grid-area:main;padding:20px max(16px,3vw) 110px;max-width:1240px;width:100%;margin:0 auto;display:grid;gap:20px;align-content:start}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav a{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:12px;font-weight:700;color:var(--mut);text-decoration:none;min-height:56px;position:relative}
+.nav a.on{color:var(--pri)}
+.nav a.mid span.c{display:grid;place-items:center;width:44px;height:44px;margin-top:-20px;border-radius:50%;background:var(--pri);color:var(--prik);box-shadow:0 6px 16px rgba(6,87,63,.35)}
+.nav .dot{position:absolute;top:4px;left:calc(50% + 6px);background:var(--alert);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:17px}
+@media(min-width:900px){
+ .app{grid-template-areas:"top top" "nav main";grid-template-columns:220px minmax(0,1fr)}
+ .nav{grid-area:nav;position:sticky;top:60px;align-self:start;display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:20px 12px}
+ .nav a{display:flex;gap:12px;align-items:center;justify-items:start;font-size:15px;padding:10px 14px;border-radius:12px;min-height:46px}
+ .nav a.on{background:var(--soft)}
+ .nav a.mid span.c{width:auto;height:auto;margin:0;background:none;color:inherit;box-shadow:none}
+ .nav .dot{position:static;margin-left:auto}
+ main{padding-bottom:40px}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.mut{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g2{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.fg{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.kpi{border-radius:18px;padding:16px;background:var(--soft);display:grid;gap:4px}
+.kpi b{font-size:34px;line-height:1;font-weight:800}
+.kpi.hero{background:var(--pri);color:var(--prik)}
+.kpi.hero span{opacity:.85}
+.kpi span{font-size:14px;font-weight:600}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;color:#fff}
+.lv0{background:var(--ok)}.lv1{background:var(--warn)}.lv2{background:var(--alert)}.lv3{background:var(--urg)}
+:root .lv{color:light-dark(#fff,#0c1613)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:700}
+button.chip{border:1.5px solid transparent;cursor:pointer;min-height:40px}
+button.chip.on{border-color:var(--pri);color:var(--pri)}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);text-align:left;width:100%;cursor:pointer;color:inherit}
+.item:hover{border-color:var(--pri)}
+.item .t{flex:1;display:grid;gap:2px}
+.item .t small{color:var(--mut);font-size:13px}
+.av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;font-size:16px}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.xl{width:92px;height:92px;font-size:30px;border-radius:24px}
+.alrt{border-left:5px solid var(--c);padding:12px 14px;border-radius:12px;background:var(--soft);display:grid;gap:8px}
+.allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--pri)}
+.bar .tr{background:var(--soft);border-radius:6px;display:flex;gap:2px;overflow:hidden}
+.chart{width:100%;min-height:180px}
+.chart text{font:12px Manrope,system-ui,sans-serif;fill:var(--mut)}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--pri)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600}
+.seg input{width:auto;min-height:0}
+.seg label:has(input:checked){border-color:var(--pri);background:var(--soft)}
+.ck{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-weight:600;cursor:pointer}
+.ck input{width:22px;height:22px;min-height:0;accent-color:var(--pri)}
+.ck:has(input:checked){border-color:var(--pri);background:var(--soft)}
+.photo{width:100%;max-width:320px;aspect-ratio:1;border-radius:20px;background:var(--soft);display:grid;place-items:center;overflow:hidden;border:2px dashed var(--line)}
+.photo img{width:100%;height:100%;object-fit:cover}
+@media(min-width:900px){.live{position:sticky;top:76px}}
+.gal{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.gal figure{margin:0;display:grid;gap:6px;position:relative;align-content:start}
+.gal .th{padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:var(--soft);width:100%}
+.gal .th img{width:100%;height:100%;object-fit:cover;display:block}
+.gal figcaption{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.gal .rm{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
+.gal input{min-height:40px;padding:6px 8px;font-size:14px}
+.viewer{background:#000;border-radius:14px;display:grid;place-items:center;min-height:200px}
+.viewer img{max-width:100%;max-height:62vh;object-fit:contain;display:block}
+.fab{position:fixed;right:18px;bottom:84px;z-index:14;display:grid;gap:10px}
+.fab .btn{box-shadow:0 8px 20px rgba(0,0,0,.2);border-radius:999px}
+@media(min-width:900px){.fab{bottom:24px;right:28px}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mut);font-weight:700}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:grid;align-items:end;justify-items:center}
+.sheet[hidden]{display:none}
+.sheet .panel{background:var(--card);width:min(560px,100%);max-height:90%;overflow:auto;border-radius:22px 22px 0 0;padding:20px;display:grid;gap:14px}
+@media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:22px}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;max-width:90vw}
+#toast[hidden]{display:none}
+.note{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:24px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:16px}
+@media(prefers-reduced-motion:no-preference){.item,.btn{transition:border-color .15s,background .15s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><b><svg width="20" height="20" viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z" fill="#0a7a5a"/></svg></b>DOCPHARMA</div>
+  <div class="who">
+   <select id="selPh" aria-label="Pharmacie active"></select>
+   <select id="selUser" aria-label="Profil de démonstration"></select>
+  </div>
+ </header>
+ <nav class="nav" id="nav"></nav>
+ <main id="main"><p>Chargement de DOCPHARMA…</p></main>
+</div>
+<div class="fab" id="fab"></div>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div id="toast" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const DAY=864e5;
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fdate=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const fdt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const num=v=>v===''||v==null||isNaN(+String(v).replace(',','.'))?null:+String(v).replace(',','.');
+const fr=(v,d=2)=>v==null?'—':(+v).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const I={
+ home:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ set:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+ cam:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ back:'<path d="m15 18-6-6 6-6"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const LV=[['Normal','var(--ok)'],['À surveiller','var(--warn)'],['Alerte','var(--alert)'],['Urgence','var(--urg)']];
+const badge=l=>`<span class="lv lv${l}">${LV[l][0]}</span>`;
+const ROLES={super_admin:'Super admin',pharmacien:'Pharmacien titulaire',assistant:'Assistant'};
+const TERR=[['hta','Hypertension'],['diabete','Diabète'],['grossesse','Grossesse'],['renal','Insuffisance rénale'],['cardio','Maladie cardiovasculaire'],['asthme','Asthme / BPCO'],['drepano','Drépanocytose'],['vih','VIH']];
+const TRANCHES=['0-5 ans','6-17 ans','18-39 ans','40-59 ans','60-74 ans','75 ans et +'];
+const DEF={hta:[140,90],htaS:[160,100],htaU:[180,110],surv:[130,85],hypo:[90,60],ageHta:[150,90],ageHypo:[100,60],grHta:[140,90],grS:[160,110],enf:[120,80],glyHypo:0.70,glyHypoS:0.54,glyN:1.10,glyD:1.26,glyPost:2.00,glyPostU:3.00,glyGr:0.92,diab:[0.80,1.30],diabAge:[0.90,1.50],recontrole:30};
+const SETF=[
+ ['Tension (mmHg)',[['hta','HTA adulte ≥'],['htaS','HTA sévère ≥'],['htaU','Urgence hypertensive ≥'],['surv','À surveiller ≥'],['hypo','Hypotension <']]],
+ ['Personne âgée (65 ans et +)',[['ageHta','HTA ≥'],['ageHypo','Vigilance hypotension <']]],
+ ['Grossesse',[['grHta','HTA gravidique ≥'],['grS','HTA sévère ≥'],['glyGr','Glycémie à jeun suspecte ≥ (g/L)']]],
+ ['Enfant (moins de 18 ans)',[['enf','Avis médical si TA ≥']]],
+ ['Glycémie (g/L)',[['glyHypoS','Hypoglycémie sévère <'],['glyHypo','Hypoglycémie <'],['glyN','À jeun normale ≤'],['glyD','Diabète probable à jeun ≥'],['glyPost','Post-prandiale / aléatoire, alerte ≥'],['glyPostU','Post-prandiale / aléatoire, urgence ≥'],['diab','Objectif à jeun du diabétique'],['diabAge','Objectif à jeun du diabétique âgé']]],
+ ['Suivi',[['recontrole','Recontrôler les patients chroniques après (jours)']]]
+];
+const COLORS=['#0a7a5a','#2563eb','#c2410c','#7c3aed','#0e7490','#be185d','#4d7c0f','#b45309'];
+const KEY='docpharma-demo-v1';
+
+/* ---------- seuils ---------- */
+const ageOf=p=>{if(p.dob){const d=parseYmd(p.dob),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a}return num(p.age)};
+const tranche=a=>a==null?'—':a<=5?TRANCHES[0]:a<=17?TRANCHES[1]:a<=39?TRANCHES[2]:a<=59?TRANCHES[3]:a<=74?TRANCHES[4]:TRANCHES[5];
+const vitalsOf=pid=>S.vitals.filter(v=>v.pid===pid).sort((a,b)=>a.date<b.date?-1:1);
+const lastV=pid=>{const v=vitalsOf(pid);return v[v.length-1]};
+const lastTaille=pid=>{const v=vitalsOf(pid).filter(x=>num(x.taille));return v.length?num(v[v.length-1].taille):null};
+const bmiOf=(v,pid)=>{const w=num(v.poids),h=num(v.taille)??lastTaille(pid);return w&&h?w/((h/100)**2):null};
+function evaluate(p,v){
+ const t=S.set,a=ageOf(p)??30,out=[],preg=!!p.terr.grossesse,old=a>=65,kid=a<18,diab=!!p.terr.diabete;
+ const s=num(v.sys),d=num(v.dia);
+ if(s!=null&&d!=null){
+  const val=s+'/'+d+' mmHg',ge=x=>s>=x[0]||d>=x[1],lt=x=>s<x[0]||d<x[1],A=(l,m)=>out.push({type:'Tension',level:l,value:val,msg:m});
+  if(kid){ge(t.enf)?A(1,'Valeurs pédiatriques : avis médical recommandé.'):A(0,'Tension habituelle pour l’âge.')}
+  else if(preg){
+   if(ge(t.grS))A(3,'HTA sévère de grossesse : orienter immédiatement vers la maternité (risque de prééclampsie).');
+   else if(ge(t.grHta))A(2,'HTA gravidique : avis de la sage-femme ou du médecin dans la journée.');
+   else if(lt(t.hypo))A(1,'Tension basse : faire asseoir, hydrater et recontrôler.');
+   else A(0,'Tension normale pour une grossesse.');
+  } else {
+   if(ge(t.htaU))A(3,'Urgence hypertensive : orienter immédiatement vers les urgences.');
+   else if(ge(t.htaS))A(2,'HTA sévère : consultation médicale rapide.');
+   else if(ge(old?t.ageHta:t.hta))A(2,p.terr.hta?'Tension au-dessus de l’objectif : vérifier l’observance du traitement et orienter vers le médecin.':'Tension élevée : recontrôler après 5 minutes de repos, orienter vers le médecin si elle persiste.');
+   else if(old&&lt(t.ageHypo))A(lt(t.hypo)?2:1,'Tension basse chez une personne âgée : risque de chute, revoir les traitements.');
+   else if(lt(t.hypo))A(2,'Hypotension : faire allonger, hydrater, orienter en cas de malaise.');
+   else if(ge(t.surv))A(1,'Tension normale haute : conseils hygiéno-diététiques et recontrôle.');
+   else A(0,'Tension normale.');
+  }
+ }
+ const g=num(v.gly);
+ if(g!=null){
+  const A=(l,m)=>out.push({type:'Glycémie',level:l,value:fr(g)+' g/L',msg:m}),ctx=v.ctx||'jeun';
+  if(g<t.glyHypoS)A(3,'Hypoglycémie sévère : resucrer immédiatement, appeler les secours en cas de trouble de conscience.');
+  else if(g<t.glyHypo)A(2,'Hypoglycémie : resucrer (sucre ou jus) et recontrôler dans 15 minutes.');
+  else if(ctx==='jeun'){
+   if(preg&&g>=t.glyGr)A(2,'Glycémie à jeun ≥ '+fr(t.glyGr)+' g/L pendant la grossesse : suspicion de diabète gestationnel, orienter vers le suivi prénatal.');
+   else if(diab){const r=old?t.diabAge:t.diab;if(g>=t.glyPost)A(2,'Glycémie très au-dessus de l’objectif : orienter vers le médecin.');else if(g>r[1])A(1,'Au-dessus de l’objectif ('+fr(r[0])+' à '+fr(r[1])+' g/L) : revoir traitement et alimentation.');else A(0,'Dans l’objectif du patient diabétique.')}
+   else if(g>=t.glyD)A(2,'Glycémie à jeun ≥ '+fr(t.glyD)+' g/L : diabète probable, orienter vers le médecin pour confirmation.');
+   else if(g>t.glyN)A(1,'Hyperglycémie modérée à jeun : conseils et recontrôle.');
+   else A(0,'Glycémie à jeun normale.');
+  } else {
+   if(g>=t.glyPostU)A(3,'Hyperglycémie majeure : orienter immédiatement vers les urgences.');
+   else if(g>=t.glyPost)A(2,'Glycémie ≥ '+fr(t.glyPost)+' g/L : orienter vers le médecin.');
+   else if(preg&&g>=1.2)A(1,'Au-dessus de l’objectif de grossesse : recontrôle à jeun conseillé.');
+   else A(0,'Glycémie dans les valeurs attendues.');
+  }
+ }
+ const b=bmiOf(v,p.id);
+ if(b!=null){
+  const A=(l,m)=>out.push({type:'IMC',level:l,value:fr(b,1)+' kg/m²',msg:m});
+  if(kid)A(0,'IMC indicatif : utiliser les courbes de croissance pédiatriques.');
+  else if(preg)A(0,'IMC indicatif pendant la grossesse.');
+  else if(b<18.5)A(1,'Maigreur : conseils nutritionnels, rechercher une perte de poids récente.');
+  else if(b<25)A(0,'Corpulence normale.');
+  else if(b<30)A(1,'Surpoids : conseils alimentation et activité physique.');
+  else if(b<40)A(1,'Obésité : conseils et orientation pour un suivi.');
+  else A(2,'Obésité sévère : orienter vers un suivi médical.');
+ }
+ const tp=num(v.temp);
+ if(tp!=null){const A=(l,m)=>out.push({type:'Température',level:l,value:fr(tp,1)+' °C',msg:m});
+  if(tp>=39.5)A(2,'Forte fièvre : orienter vers une consultation.');else if(tp>=38)A(kid||preg||old?2:1,'Fièvre : surveiller, orienter si terrain fragile.');else if(tp<35.5)A(1,'Température basse : recontrôler.');else A(0,'Température normale.')}
+ const pu=num(v.pouls);
+ if(pu!=null){const A=(l,m)=>out.push({type:'Pouls',level:l,value:pu+' bpm',msg:m});
+  if(pu>130||pu<45)A(2,'Pouls très anormal : orienter vers le médecin.');else if(pu>100||pu<50)A(1,'Pouls inhabituel : recontrôler au repos.');else A(0,'Pouls normal.')}
+ return out;
+}
+const vLevel=(p,v)=>Math.max(-1,...evaluate(p,v).map(f=>f.level));
+
+/* ---------- données de démo ---------- */
+function seed(){
+ let r=7;const rnd=()=>{r=(r*16807)%2147483647;return (r-1)/2147483646},R=(a,b)=>a+(b-a)*rnd(),Ri=(a,b)=>Math.round(R(a,b));
+ const now=Date.now(),yr=new Date().getFullYear();
+ const ph=[{id:'p1',name:'Pharmacie du Marché',city:'Dakar',tel:'33 555 10 20'},{id:'p2',name:'Pharmacie de la Gare',city:'Thiès',tel:'33 555 30 40'},{id:'p3',name:'Pharmacie Nouvelle',city:'Saint-Louis',tel:'33 555 50 60'}];
+ const users=[{id:'u1',name:'Admin plateforme',role:'super_admin',ph:['p1','p2','p3']},{id:'u2',name:'Dr Awa Ndiaye',role:'pharmacien',ph:['p1']},{id:'u3',name:'Moussa Sarr',role:'assistant',ph:['p1']},{id:'u4',name:'Dr Fatou Diallo',role:'pharmacien',ph:['p2']},{id:'u5',name:'Dr Ibrahima Ba',role:'pharmacien',ph:['p3']}];
+ const PR={normal:[[108,126],[66,80],[0.78,1.0]],hta:[[136,166],[84,100],[0.88,1.05]],hta_sev:[[158,186],[94,112],[0.9,1.08]],diab:[[118,138],[72,86],[1.2,1.95]],eld_htadiab:[[142,168],[80,95],[1.1,1.75]],eld:[[96,150],[56,88],[0.85,1.1]],preg_hta:[[128,166],[80,110],[0.78,0.9]],preg_gdm:[[104,120],[64,76],[0.88,1.04]],child:[[96,118],[58,74],[0.8,1.0]]};
+ const T=[
+  ['Diop','Mariama','F',29,'p1',{grossesse:1,sa:32},[],'preg_hta',[60,30,14,6,0]],
+  ['Fall','Ousmane','M',67,'p1',{hta:1,diabete:1},[['Pénicilline','sévère']],'eld_htadiab',[80,50,21,3]],
+  ['Sow','Aminata','F',54,'p1',{diabete:1},[],'diab',[70,40,10,0]],
+  ['Ndiaye','Cheikh','M',45,'p1',{hta:1},[],'hta',[95,62,44]],
+  ['Gueye','Khady','F',72,'p1',{hta:1},[['Sulfamides','modérée']],'eld',[55,25,8,1]],
+  ['Faye','Pape','M',12,'p1',{asthme:1},[['Aspirine','modérée']],'child',[40,2]],
+  ['Mbaye','Fatou','F',33,'p1',{},[],'normal',[20,0]],
+  ['Seck','Abdou','M',58,'p1',{cardio:1,hta:1},[],'hta_sev',[60,35,12,2]],
+  ['Thiam','Ndeye','F',24,'p1',{grossesse:1,sa:26,drepano:1},[['Ibuprofène','sévère']],'preg_gdm',[45,18,4]],
+  ['Kane','Mamadou','M',81,'p1',{renal:1,hta:1},[],'eld',[88,52,38]],
+  ['Cissé','Awa','F',41,'p2',{diabete:1},[],'diab',[90,55,50]],
+  ['Diallo','Boubacar','M',63,'p2',{hta:1},[],'hta',[40,15,1]],
+  ['Ba','Coumba','F',36,'p2',{},[],'normal',[12,0]],
+  ['Sy','Lamine','M',50,'p3',{diabete:1,hta:1},[],'diab',[33,9,0]]
+ ];
+ const presc=['Dr Sène','Dr Mendy','Dr Ly','Dr Faye','Dr Ndour'],struct=['Hôpital régional','Centre de santé de quartier','Clinique privée','Poste de santé','CHU, service de médecine'];
+ const S0={v:1,set:JSON.parse(JSON.stringify(DEF)),ph,users,me:'u2',cur:'p1',seq:1,patients:[],vitals:[],alerts:[],shares:[],log:[]};
+ T.forEach((t,i)=>{
+  const [nom,prenom,sexe,age,phid,terr,all,prof,days]=t,pid='pt'+(i+1),first=now-days[0]*DAY-DAY*2;
+  const p={id:pid,num:'DP-'+yr+'-'+String(S0.seq++).padStart(6,'0'),ph:phid,nom:nom.toUpperCase(),prenom,sexe,dob:'',age:String(age),tel:'77 555 '+String(Ri(10,99))+' '+String(Ri(10,99)),urgNom:'Famille '+nom,urgLien:i%2?'Conjoint(e)':'Enfant',urgTel:'76 555 '+String(Ri(10,99))+' '+String(Ri(10,99)),presc:presc[i%5],struct:struct[i%5],visite:ymd(first),terr:{...terr},autre:'',allergies:all.map(a=>({label:a[0],sev:a[1]})),photo:'',created:new Date(first).toISOString(),by:'Dr Awa Ndiaye'};
+  if(age>=65)p.terr.agee=1;
+  S0.patients.push(p);
+  const pr=PR[prof],kid=age<18,taille=kid?148:sexe==='F'?Ri(155,172):Ri(165,185);let w=kid?38:Ri(58,96);
+  days.forEach(dd=>{
+   const date=new Date(now-dd*DAY-Ri(1,8)*3600e3).toISOString(),ctx=rnd()<0.75?'jeun':'post';
+   let gly=R(...pr[2]);if(ctx==='post')gly+=R(0.3,0.6);
+   w+=R(-1.5,1.5);
+   const v={id:'v'+uid(),pid,date,poids:fr(w,1).replace(',','.'),taille:String(taille),sys:String(Ri(...pr[0])),dia:String(Ri(...pr[1])),pouls:String(Ri(62,96)),gly:gly.toFixed(2),ctx,temp:'',notes:'',by:i%3?'Moussa Sarr':'Dr Awa Ndiaye'};
+   if(phid==='p2')v.by='Dr Fatou Diallo';if(phid==='p3')v.by='Dr Ibrahima Ba';
+   S0.vitals.push(v);
+  });
+ });
+ S=S0;
+ S.vitals.forEach(v=>{const p=S.patients.find(x=>x.id===v.pid);makeAlerts(p,v,(Date.now()-new Date(v.date))>4*DAY)});
+ S.shares.push({id:'s1',pid:'pt2',from:'p1',to:'p2',motif:'Séjour du patient à Thiès, suivi tensionnel',access:'rw',date:ymd(now-5*DAY),exp:'',revoked:false});
+ S.shares.push({id:'s2',pid:'pt12',from:'p2',to:'p1',motif:'Patient orienté pour renouvellement',access:'r',date:ymd(now-2*DAY),exp:'',revoked:false});
+ return S;
+}
+function makeAlerts(p,v,closed){
+ evaluate(p,v).filter(f=>f.level>=1).forEach(f=>S.alerts.push({id:'a'+uid(),pid:p.id,vid:v.id,date:v.date,type:f.type,level:f.level,value:f.value,msg:f.msg,status:closed?'traitée':'nouvelle',comment:closed?'Conseils donnés, orienté vers le prescripteur.':''}));
+}
+
+let S=null;
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1)S=o}}catch(e){}
+if(!S)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Stockage du navigateur plein : la dernière modification ne sera pas gardée après fermeture.')}};
+
+/* ---------- accès ---------- */
+const me=()=>S.users.find(u=>u.id===S.me)||S.users[0];
+const isAdmin=()=>me().role==='super_admin';
+const phName=id=>(S.ph.find(p=>p.id===id)||{}).name||'—';
+const today=()=>ymd(new Date());
+const activeShare=(p,ph)=>S.shares.find(s=>s.pid===p.id&&s.to===ph&&!s.revoked&&(!s.exp||s.exp>=today()));
+const own=()=>S.cur==='all'?S.patients:S.patients.filter(p=>p.ph===S.cur);
+const shared=()=>S.cur==='all'?[]:S.patients.filter(p=>p.ph!==S.cur&&activeShare(p,S.cur));
+const visible=()=>own().concat(shared());
+const canSee=p=>S.cur==='all'||p.ph===S.cur||!!activeShare(p,S.cur);
+const canEdit=p=>S.cur==='all'?isAdmin():p.ph===S.cur||(activeShare(p,S.cur)||{}).access==='rw';
+const canManage=()=>isAdmin()||me().role==='pharmacien';
+const pName=p=>p.prenom+' '+p.nom;
+const log=(p,action)=>{S.log.push({date:new Date().toISOString(),pid:p.id,user:me().name,ph:S.cur==='all'?'Plateforme':phName(S.cur),action});};
+const avatar=(p,cls='')=>{const c=COLORS[(p.nom.charCodeAt(0)+p.prenom.charCodeAt(0))%COLORS.length];return `<span class="av ${cls}" style="background:${c}">${p.photo?`<img src="${esc(p.photo)}" alt="">`:esc(p.prenom[0]+p.nom[0])}</span>`};
+
+/* ---------- graphiques ---------- */
+const CH={};
+const chartDiv=(k,spec)=>{CH[k]=spec;return `<div class="chart" data-c="${k}" role="img" aria-label="${esc(spec.label||'Graphique')}"></div>`};
+function drawChart(el){
+ const sp=CH[el.dataset.c];if(!sp)return;
+ const W=el.clientWidth||320,H=sp.h||190,pl=40,pr=12,pt=14,pb=26;
+ const pts=sp.series.flatMap(s=>s.pts);
+ if(!pts.length){el.innerHTML='<p class="empty">Pas encore de mesures.</p>';return}
+ let x0=Math.min(...pts.map(p=>p.x)),x1=Math.max(...pts.map(p=>p.x));if(x1===x0){x0-=DAY;x1+=DAY}
+ const ys=pts.map(p=>p.y).concat((sp.refs||[]).map(r=>r.y));let y0=Math.min(...ys),y1=Math.max(...ys);const pad=(y1-y0)*0.12||1;y0=sp.y0??Math.max(0,y0-pad);y1+=pad;
+ const X=x=>pl+(x-x0)/(x1-x0)*(W-pl-pr),Y=y=>pt+(1-(y-y0)/(y1-y0))*(H-pt-pb);
+ let g='';
+ for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3,yy=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-6}" y="${yy+4}" text-anchor="end">${fr(v,sp.dec??0)}</text>`}
+ const xs=[x0,(x0+x1)/2,x1];xs.forEach((x,i)=>{g+=`<text x="${X(x)}" y="${H-6}" text-anchor="${['start','middle','end'][i]}">${new Date(x).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</text>`});
+ (sp.refs||[]).forEach(r=>{const yy=Y(r.y);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${r.c}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${pl+4}" y="${yy-4}" style="fill:${r.c}">${esc(r.label)}</text>`});
+ sp.series.forEach((s,si)=>{if(!s.pts.length)return;const d=s.pts.map((p,i)=>(i?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round"/>`;if(sp.dots!==false)s.pts.forEach(p=>{g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4" fill="${p.c||s.c}" stroke="var(--card)" stroke-width="1.5"/>`});const l=s.pts[s.pts.length-1];g+=`<text x="${Math.min(X(l.x),W-pr)-(si?70:0)}" y="${Y(l.y)-9}" text-anchor="end" style="fill:${s.c};font-weight:700">${esc(s.name)}</text>`});
+ el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+const chartRO=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));
+const lvColor=l=>['#15803d','#b45309','#dc2626','#7c3aed'][Math.max(0,l)];
+
+/* ---------- état de vue ---------- */
+let view='tableau',curPid=null,mesPid=null,F=null,step=0,editing=false,ptab='own',pq='',pf='',atab='open',ctab='ta';
+const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure'];
+
+/* ---------- vues ---------- */
+function vTableau(){
+ const pts=visible(),ids=new Set(pts.map(p=>p.id)),V=S.vitals.filter(v=>ids.has(v.pid)),A=S.alerts.filter(a=>ids.has(a.pid));
+ const t0=parseYmd(today()).getTime(),n=Date.now();
+ const nw=d=>pts.filter(p=>new Date(p.created).getTime()>=d).length;
+ const open=A.filter(a=>a.status!=='traitée');
+ const hot=open.filter(a=>a.level>=2).sort((a,b)=>b.level-a.level||(a.date<b.date?1:-1));
+ const reco=recontrole(pts);
+ const days=[...Array(30)].map((_,i)=>t0-(29-i)*DAY);
+ const cnt=(arr,d)=>arr.filter(x=>{const t=parseYmd(ymd(x.date)).getTime();return t===d}).length;
+ const V30=V.filter(v=>new Date(v.date).getTime()>=t0-29*DAY),abn=V30.filter(v=>vLevel(S.patients.find(p=>p.id===v.pid),v)>=1).length,abn2=V30.filter(v=>vLevel(S.patients.find(p=>p.id===v.pid),v)>=2).length;
+ const pct=V30.length?Math.round(abn/V30.length*100):0;
+ const tr=TRANCHES.map(t=>({t,F:pts.filter(p=>tranche(ageOf(p))===t&&p.sexe==='F').length,M:pts.filter(p=>tranche(ageOf(p))===t&&p.sexe==='M').length}));
+ const trMax=Math.max(1,...tr.map(x=>x.F+x.M));
+ const te=TERR.map(([k,l])=>({l,n:pts.filter(p=>p.terr[k]).length})).concat([{l:'Personne âgée',n:pts.filter(p=>(ageOf(p)??0)>=65).length},{l:'Allergie connue',n:pts.filter(p=>p.allergies.length).length}]).filter(x=>x.n).sort((a,b)=>b.n-a.n);
+ const teMax=Math.max(1,...te.map(x=>x.n));
+ const lvCount=[3,2,1].map(l=>open.filter(a=>a.level===l).length);
+ const where=S.cur==='all'?'Toutes les pharmacies':phName(S.cur);
+ return `<div class="head"><div><p class="mut">${esc(where)} · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${hot.length?hot.length+' alerte'+(hot.length>1?'s':'')+' à traiter maintenant':'Aucune alerte urgente'}</h1></div>
+ <div class="row"><button class="btn p" data-act="mesure">${ic('act')}Prendre les constantes</button><button class="btn" data-go="nouveau">${ic('plus')}Nouveau patient</button></div></div>
+ <div class="kpis">
+  <div class="kpi hero"><b>${pts.length}</b><span>Patients suivis${shared().length?' (dont '+shared().length+' partagés)':''}</span></div>
+  <div class="kpi"><b>${nw(t0)} · ${nw(n-7*DAY)} · ${nw(n-30*DAY)}</b><span>Nouveaux patients : jour · semaine · mois</span></div>
+  <div class="kpi"><b>${cnt(V,t0)}</b><span>Mesures aujourd’hui</span></div>
+  <div class="kpi"><b>${open.length}</b><span>Alertes ouvertes : <span style="color:var(--urg)">${lvCount[0]} urgence</span>, <span style="color:var(--alert)">${lvCount[1]} alerte</span>, <span style="color:var(--warn)">${lvCount[2]} à surveiller</span></span></div>
+ </div>
+ <div class="g2">
+  <section class="card"><div class="head"><h2>À traiter maintenant</h2><a href="#alertes">Toutes les alertes</a></div>
+   ${hot.length?`<div class="list">${hot.slice(0,6).map(alertCard).join('')}</div>`:'<p class="empty">Rien d’urgent. Les nouvelles alertes rouges et violettes apparaîtront ici.</p>'}
+  </section>
+  <section class="card"><div class="head"><h2>Patients à recontrôler</h2><span class="mut">${reco.length}</span></div>
+   ${reco.length?`<div class="list">${reco.slice(0,7).map(({p,why})=>`<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${esc(why)}</small></span>${p.tel?`<span class="mut" style="font-size:13px">${esc(p.tel)}</span>`:''}</button>`).join('')}</div>`:'<p class="empty">Tous les patients chroniques sont à jour.</p>'}
+  </section>
+ </div>
+ <section class="card"><div class="head"><h2>Mesures et alertes, 30 derniers jours</h2><p class="mut">${pct} % des mesures hors normes, dont ${abn2} en alerte</p></div>
+  ${chartDiv('d30',{label:'Mesures et alertes par jour',dots:false,y0:0,series:[{name:'Mesures',c:'#0a7a5a',pts:days.map(d=>({x:d,y:cnt(V,d)}))},{name:'Alertes',c:'#dc2626',pts:days.map(d=>({x:d,y:cnt(A,d)}))}]})}
+  <div class="bar"><span>Mesures hors normes</span><span class="tr"><i style="width:${V30.length?Math.round((abn-abn2)/V30.length*100):0}%;background:var(--warn)"></i><i style="width:${V30.length?Math.round(abn2/V30.length*100):0}%;background:var(--alert)"></i></span><b>${pct} %</b></div>
+ </section>
+ <div class="g2">
+  <section class="card"><h2>Âge et sexe</h2><div class="bars">${tr.map(x=>`<div class="bar"><span>${x.t}</span><span class="tr" title="${x.F} femmes, ${x.M} hommes"><i style="width:${x.F/trMax*100}%;background:#be185d"></i><i style="width:${x.M/trMax*100}%;background:#2563eb"></i></span><b>${x.F} F · ${x.M} H</b></div>`).join('')}</div></section>
+  <section class="card"><h2>Terrains suivis</h2><div class="bars">${te.map(x=>`<div class="bar"><span>${esc(x.l)}</span><span class="tr"><i style="width:${x.n/teMax*100}%"></i></span><b>${x.n}</b></div>`).join('')||'<p class="empty">Aucun terrain renseigné.</p>'}</div></section>
+ </div>
+ ${S.cur==='all'?`<section class="card"><h2>Vue consolidée par pharmacie</h2><div class="bars">${S.ph.map(f=>{const ps=S.patients.filter(p=>p.ph===f.id),oa=S.alerts.filter(a=>a.status!=='traitée'&&ps.some(p=>p.id===a.pid)).length,mx=Math.max(1,...S.ph.map(q=>S.patients.filter(p=>p.ph===q.id).length));return `<div class="bar"><span>${esc(f.name)}</span><span class="tr"><i style="width:${ps.length/mx*100}%"></i></span><b>${ps.length} patients · ${oa} alertes</b></div>`}).join('')}</div></section>`:''}`;
+}
+function recontrole(pts){
+ const lim=Date.now()-S.set.recontrole*DAY,out=[];
+ pts.forEach(p=>{
+  const lv=lastV(p.id),chron=p.terr.hta||p.terr.diabete||p.terr.grossesse;
+  if(chron&&(!lv||new Date(lv.date).getTime()<lim)){out.push({p,why:lv?'Dernière mesure le '+fdate(lv.date)+' ('+Math.floor((Date.now()-new Date(lv.date))/DAY)+' jours)':'Aucune mesure enregistrée',k:0});return}
+  if(lv&&vLevel(p,lv)>=2&&Date.now()-new Date(lv.date)>2*DAY)out.push({p,why:'Alerte du '+fdate(lv.date)+' sans nouveau contrôle',k:1});
+ });
+ return out.sort((a,b)=>b.k-a.k);
+}
+function alertCard(a){
+ const p=S.patients.find(x=>x.id===a.pid);
+ return `<div class="alrt" style="--c:${LV[a.level][1]}"><div class="row" style="justify-content:space-between"><button class="item" data-pid="${p.id}" style="border:0;padding:0;background:none;flex:1">${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${esc(a.type)} ${esc(a.value)} · ${fdt(a.date)}</small></span></button>${badge(a.level)}</div>
+ <p>${esc(a.msg)}</p>
+ <div class="row">${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${a.status==='nouvelle'?`<button class="btn s" data-act="ack" data-id="${a.id}">Marquer vue</button>`:''}${a.status!=='traitée'?`<button class="btn s p" data-act="done" data-id="${a.id}">${ic('check')}Traiter</button>`:`<span class="note">Traitée${a.comment?' : '+esc(a.comment):''}</span>`}</div></div>`;
+}
+function vPatients(){
+ let list=ptab==='shared'?shared():own();
+ const q=pq.trim().toLowerCase();
+ if(q)list=list.filter(p=>(pName(p)+' '+p.nom+' '+p.prenom+' '+p.num+' '+p.tel).toLowerCase().includes(q)||p.tel.replace(/\s/g,'').includes(q.replace(/\s/g,'')));
+ const FL={hta:p=>p.terr.hta,diabete:p=>p.terr.diabete,grossesse:p=>p.terr.grossesse,agee:p=>(ageOf(p)??0)>=65,allergie:p=>p.allergies.length,alerte:p=>S.alerts.some(a=>a.pid===p.id&&a.status!=='traitée'&&a.level>=2)};
+ if(pf)list=list.filter(FL[pf]);
+ list=list.slice().sort((a,b)=>a.nom.localeCompare(b.nom));
+ return `<div class="head"><h1>Patients</h1><button class="btn p" data-go="nouveau">${ic('plus')}Nouveau patient</button></div>
+ ${S.cur!=='all'?`<div class="tabs"><button class="chip ${ptab==='own'?'on':''}" data-ptab="own">Nos patients (${own().length})</button><button class="chip ${ptab==='shared'?'on':''}" data-ptab="shared">Partagés avec nous (${shared().length})</button></div>`:''}
+ <label>Rechercher<input id="pq" type="search" placeholder="Nom, téléphone ou n° de dossier" value="${esc(pq)}" autocomplete="off"></label>
+ <div class="tabs">${[['','Tous'],['alerte','Alerte ouverte'],['hta','HTA'],['diabete','Diabète'],['grossesse','Grossesse'],['agee','65 ans et +'],['allergie','Allergie']].map(([k,l])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${l}</button>`).join('')}</div>
+ <div class="list" id="plist">${list.map(pRow).join('')||'<p class="empty">Aucun patient ne correspond.</p>'}</div>`;
+}
+function pRow(p){
+ const lv=lastV(p.id),l=lv?vLevel(p,lv):-1,a=ageOf(p),sh=p.ph!==S.cur&&S.cur!=='all';
+ return `<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}${p.allergies.length?' <span class="lv lv2" title="Allergie">Allergie</span>':''}</b><small>${esc(p.num)} · ${p.sexe==='F'?'Femme':'Homme'}, ${a??'?'} ans${sh?' · partagé par '+esc(phName(p.ph)):''}${S.cur==='all'?' · '+esc(phName(p.ph)):''}</small><small>${lv?'TA '+esc(lv.sys)+'/'+esc(lv.dia)+' · glycémie '+fr(num(lv.gly))+' g/L · '+fdate(lv.date):'Aucune mesure'}</small></span>${l>=0?badge(l):''}</button>`;
+}
+function vPatient(){
+ const p=S.patients.find(x=>x.id===curPid);
+ if(!p||!canSee(p))return `<p class="empty">Ce dossier n’est pas accessible depuis cette pharmacie.</p><button class="btn" data-go="patients">Retour aux patients</button>`;
+ const vs=vitalsOf(p.id),lv=vs[vs.length-1],a=ageOf(p),sh=activeShare(p,S.cur),ed=canEdit(p);
+ const terr=TERR.filter(([k])=>p.terr[k]).map(([k,l])=>k==='grossesse'&&p.terr.sa?l+' ('+p.terr.sa+' SA)':l);
+ if(a>=65)terr.push('Personne âgée');if(p.autre)terr.push(p.autre);
+ const pal=S.alerts.filter(x=>x.pid===p.id).sort((x,y)=>x.date<y.date?1:-1);
+ const ownShares=S.shares.filter(s=>s.pid===p.id);
+ const ser={
+  ta:{label:'Évolution de la tension',refs:[{y:(a>=65?S.set.ageHta:p.terr.grossesse?S.set.grHta:S.set.hta)[0],label:'Seuil HTA systolique',c:'#dc2626'},{y:(a>=65?S.set.ageHta:p.terr.grossesse?S.set.grHta:S.set.hta)[1],label:'Seuil diastolique',c:'#b45309'}],series:[{name:'Systolique',c:'#0a7a5a',pts:vs.filter(v=>num(v.sys)).map(v=>({x:new Date(v.date).getTime(),y:num(v.sys)}))},{name:'Diastolique',c:'#2563eb',pts:vs.filter(v=>num(v.dia)).map(v=>({x:new Date(v.date).getTime(),y:num(v.dia)}))}]},
+  gly:{label:'Évolution de la glycémie',dec:2,refs:[{y:p.terr.grossesse?S.set.glyGr:p.terr.diabete?(a>=65?S.set.diabAge:S.set.diab)[1]:S.set.glyD,label:p.terr.diabete?'Objectif maximum':'Seuil à jeun',c:'#dc2626'},{y:S.set.glyHypo,label:'Hypoglycémie',c:'#7c3aed'}],series:[{name:'Glycémie',c:'#0a7a5a',pts:vs.filter(v=>num(v.gly)).map(v=>{const l=evaluate(p,{gly:v.gly,ctx:v.ctx})[0];return {x:new Date(v.date).getTime(),y:num(v.gly),c:lvColor(l?l.level:0)}})}]},
+  pds:{label:'Évolution du poids',dec:1,series:[{name:'Poids (kg)',c:'#0a7a5a',pts:vs.filter(v=>num(v.poids)).map(v=>({x:new Date(v.date).getTime(),y:num(v.poids)}))}]}
+ };
+ return `<div class="row"><button class="btn s" data-go="patients">${ic('back')}Patients</button></div>
+ ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:''}
+ <section class="card"><div class="row" style="align-items:flex-start;gap:18px">${avatar(p,'xl')}<div style="flex:1;display:grid;gap:6px;min-width:220px">
+  <h1>${esc(pName(p))}</h1><p class="mut">${esc(p.num)} · ${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})</p>
+  <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+  ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
+ </div></div>
+ <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${(p.ph===S.cur&&canManage())||isAdmin()?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
+ <div class="fg">
+  <div><p class="note">Téléphone</p><b>${esc(p.tel||'—')}</b></div>
+  <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
+  <div><p class="note">Prescripteur</p><b>${esc(p.presc||'—')}</b></div>
+  <div><p class="note">Structure d’origine</p><b>${esc(p.struct||'—')}</b></div>
+  <div><p class="note">Date de visite</p><b>${p.visite?fdate(parseYmd(p.visite)):'—'}</b></div>
+  <div><p class="note">Pharmacie</p><b>${esc(phName(p.ph))}</b></div>
+ </div></section>
+ <section class="card"><div class="head"><h2>Photos et documents <span class="mut">(${(p.images||[]).length})</span></h2>${ed?`<div class="row"><label class="btn s p">${ic('cam')}Photo<input type="file" id="pCam" accept="image/*" capture="environment" hidden></label><label class="btn s">${ic('plus')}Ajouter des images<input type="file" id="pGal" accept="image/*" multiple hidden></label></div>`:''}</div>${gallery(p.id,ed)}</section>
+ ${lv?`<section class="card"><div class="head"><h2>Dernière mesure</h2><span class="mut">${fdt(lv.date)} · ${esc(lv.by)}</span></div>${findings(evaluate(p,lv))}</section>`:''}
+ <section class="card"><div class="head"><h2>Évolution</h2><div class="tabs">${[['ta','Tension'],['gly','Glycémie'],['pds','Poids']].map(([k,l])=>`<button class="chip ${ctab===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div></div>
+  ${chartDiv('pc',ser[ctab])}</section>
+ <section class="card"><h2>Historique des constantes</h2>${vs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Tension</th><th>Glycémie</th><th>Poids</th><th>IMC</th><th>Niveau</th><th>Saisi par</th></tr></thead><tbody>${vs.slice().reverse().map(v=>{const b=bmiOf(v,p.id),l=vLevel(p,v);return `<tr><td>${fdt(v.date)}</td><td>${v.sys?esc(v.sys)+'/'+esc(v.dia):'—'}</td><td>${v.gly?fr(num(v.gly))+' g/L '+(v.ctx==='jeun'?'à jeun':'post-prandiale'):'—'}</td><td>${v.poids?fr(num(v.poids),1)+' kg':'—'}</td><td>${b?fr(b,1):'—'}</td><td>${l>=0?badge(l):''}</td><td>${esc(v.by)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Aucune mesure pour le moment.</p>'}</section>
+ ${pal.length?`<section class="card"><h2>Alertes du patient</h2><div class="list">${pal.slice(0,8).map(alertCard).join('')}</div></section>`:''}
+ ${p.ph===S.cur||isAdmin()?`<section class="card"><h2>Partages</h2>${ownShares.length?`<div class="list">${ownShares.map(s=>`<div class="alrt" style="--c:${s.revoked?'var(--line)':'var(--pri)'}"><b>${esc(phName(s.to))} · ${s.access==='rw'?'lecture et écriture':'lecture seule'}</b><span class="note">${esc(s.motif)} · depuis le ${fdate(parseYmd(s.date))}${s.exp?' · jusqu’au '+fdate(parseYmd(s.exp)):''}${s.revoked?' · révoqué':''}</span>${!s.revoked&&canManage()?`<div><button class="btn s d" data-act="revoke" data-id="${s.id}">Révoquer</button></div>`:''}</div>`).join('')}</div>`:'<p class="note">Ce dossier n’est partagé avec aucune autre pharmacie.</p>'}</section>`:''}
+ <section class="card"><h2>Journal du dossier</h2>${(()=>{const L=S.log.filter(l=>l.pid===p.id).slice(-8).reverse();return L.length?`<div class="list">${L.map(l=>`<p class="note">${fdt(l.date)} · ${esc(l.user)} (${esc(l.ph)}) : ${esc(l.action)}</p>`).join('')}</div>`:'<p class="note">Aucune activité enregistrée dans cet aperçu.</p>'})()}</section>`;
+}
+const findings=fs=>fs.length?`<div class="list">${fs.map(f=>`<div class="alrt" style="--c:${LV[f.level][1]}"><div class="row" style="justify-content:space-between"><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</div><p>${esc(f.msg)}</p></div>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`:'<p class="note">Saisissez une valeur pour voir l’évaluation.</p>';
+
+function startNew(){editing=false;step=0;F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
+const STEPS=['Identité','Contacts et origine','Terrain et allergies','Photos'];
+const imgsOf=src=>src==='F'?(F.images=F.images||[]):((S.patients.find(x=>x.id===src)||{}).images||[]);
+const IMG_TAGS=['Ordonnance','Résultat d’examen','Lésion / plaie','Carte d’identité','Carnet de santé','Autre'];
+function gallery(src,editable){
+ const L=imgsOf(src);
+ if(!L.length)return '<p class="note">Aucune image pour le moment.</p>';
+ return `<div class="gal">${L.map((m,i)=>`<figure><button class="th" data-act="view" data-src="${src}" data-id="${i}" aria-label="Agrandir l’image ${i+1}"><img src="${esc(m.src)}" alt="${esc(m.label||'Image '+(i+1))}" loading="lazy"></button>${src==='F'?`<input data-cap="${i}" list="imgtags" placeholder="Légende" value="${esc(m.label)}" aria-label="Légende de l’image ${i+1}"><button class="rm" data-act="rmimg" data-id="${i}" aria-label="Retirer">${ic('x')}</button>`:`<figcaption>${esc(m.label||'Sans légende')} · ${fdate(m.date)}</figcaption>`}</figure>`).join('')}</div><datalist id="imgtags">${IMG_TAGS.map(t=>`<option value="${t}">`).join('')}</datalist>`;
+}
+let VW=null;
+function viewer(){
+ const L=imgsOf(VW.src),m=L[VW.i];if(!m){closeSheet();VW=null;return}
+ const p=VW.src==='F'?null:S.patients.find(x=>x.id===VW.src),ed=VW.src==='F'||(p&&canEdit(p));
+ sheet(`<div class="head"><h2>${esc(m.label||'Image')}</h2><span class="mut">${VW.i+1} / ${L.length}</span></div>
+ <div class="viewer"><img src="${esc(m.src)}" alt="${esc(m.label||'Image')}"></div>
+ <p class="note">Ajoutée le ${fdt(m.date)}${m.by?' par '+esc(m.by):''}</p>
+ ${ed?`<label>Légende<input id="vcap" list="imgtags2" value="${esc(m.label)}"></label><datalist id="imgtags2">${IMG_TAGS.map(t=>`<option value="${t}">`).join('')}</datalist>`:''}
+ <div class="row" style="justify-content:space-between"><div class="row"><button class="btn" data-act="vprev" ${L.length<2?'disabled':''} aria-label="Image précédente">${ic('back')}</button><button class="btn" data-act="vnext" ${L.length<2?'disabled':''} aria-label="Image suivante"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+ <div class="row">${ed?`<button class="btn s" data-act="vprof">Photo de profil</button><button class="btn s d" data-act="vdel">Supprimer</button>`:''}<button class="btn s p" data-act="vclose">Fermer</button></div></div>`);
+}
+function vNouveau(){
+ if(!F)startNew();
+ if(S.cur==='all')return `<h1>Nouveau patient</h1><p class="empty">Choisissez d’abord une pharmacie dans l’en-tête : chaque patient appartient à une pharmacie.</p>`;
+ const a=ageOf(F),inp=(k,l,type='text',extra='')=>`<label>${l}<input id="f_${k}" data-f="${k}" type="${type}" value="${esc(F[k])}" ${extra}></label>`;
+ let body='';
+ if(step===0)body=`<div class="fg">${inp('nom','Nom','text','autocomplete="off"')}${inp('prenom','Prénom','text','autocomplete="off"')}</div>
+  <div class="seg" role="radiogroup" aria-label="Sexe"><label><input type="radio" name="sexe" data-f="sexe" value="F" ${F.sexe==='F'?'checked':''}>Femme</label><label><input type="radio" name="sexe" data-f="sexe" value="M" ${F.sexe==='M'?'checked':''}>Homme</label></div>
+  <div class="fg">${inp('dob','Date de naissance <small>si connue</small>','date','max="'+today()+'"')}${inp('age','Ou âge déclaré (ans)','number','min="0" max="120" inputmode="numeric"')}</div>
+  <p class="chip" id="trn">Tranche d’âge : ${a!=null?a+' ans, '+tranche(a):'à renseigner'}</p>`;
+ if(step===1)body=`<div class="fg">${inp('tel','Téléphone personnel','tel','inputmode="tel"')}</div>
+  <h3>Contact en cas d’urgence</h3><div class="fg">${inp('urgNom','Nom')}${inp('urgLien','Lien de parenté')}${inp('urgTel','Téléphone','tel','inputmode="tel"')}</div>
+  <h3>Origine</h3><div class="fg">${inp('presc','Prescripteur')}${inp('struct','Structure d’origine','text','list="structs"')}${inp('visite','Date','date')}</div>
+  <datalist id="structs">${[...new Set(S.patients.map(p=>p.struct).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
+ if(step===2)body=`<h3>État et terrain</h3><div class="fg">${TERR.map(([k,l])=>`<label class="ck"><input type="checkbox" data-t="${k}" ${F.terr[k]?'checked':''}>${l}</label>`).join('')}<label class="ck"><input type="checkbox" disabled ${a>=65?'checked':''}>Personne âgée <small>(auto, 65 ans et +)</small></label></div>
+  ${F.terr.grossesse?`<div class="fg"><label>Terme de la grossesse (semaines)<input id="f_sa" data-ts="sa" type="number" min="1" max="42" value="${esc(F.terr.sa||'')}" inputmode="numeric"></label></div>`:''}
+  <label>Autre maladie chronique<input id="f_autre" data-f="autre" value="${esc(F.autre)}"></label>
+  <h3>Allergies</h3>
+  <div class="row">${F.allergies.map((x,i)=>`<span class="chip" style="background:var(--alert);color:#fff">${esc(x.label)} (${esc(x.sev)}) <button class="btn s" style="min-height:28px;padding:0 6px;background:none;border:0;color:#fff" data-act="rmall" data-id="${i}" aria-label="Retirer">${ic('x')}</button></span>`).join('')||'<span class="note">Aucune allergie connue.</span>'}</div>
+  <div class="fg"><label>Allergène<input id="alLab" placeholder="Ex. pénicilline"></label><label>Sévérité<select id="alSev"><option>légère</option><option selected>modérée</option><option>sévère</option></select></label><div style="align-self:end"><button class="btn" data-act="addall">${ic('plus')}Ajouter l’allergie</button></div></div>`;
+ if(step===3)body=`<h3>Photo de profil</h3><div class="g2"><div style="display:grid;gap:12px;justify-items:start"><div class="photo">${F.photo?`<img src="${esc(F.photo)}" alt="Photo du patient">`:`<span class="mut" style="text-align:center;padding:20px">${ic('cam')}<br>Aucune photo</span>`}</div>
+  <div class="row"><label class="btn p">${ic('cam')}${F.photo?'Reprendre la photo':'Prendre une photo'}<input type="file" id="camIn" accept="image/*" capture="environment" hidden></label><label class="btn">Choisir une image<input type="file" id="galIn" accept="image/*" hidden></label>${F.photo?'<button class="btn d" data-act="rmphoto">Retirer</button>':''}</div>
+  <p class="note">Sur téléphone et tablette, « Prendre une photo » ouvre directement la caméra arrière. L’image est réduite avant l’enregistrement.</p></div>
+  <div class="card" style="background:var(--soft);border:0"><h3>Récapitulatif</h3><p><b>${esc(F.prenom)} ${esc(F.nom.toUpperCase())}</b>, ${F.sexe==='F'?'femme':'homme'}, ${a??'?'} ans (${tranche(a)})</p><p>Tél. ${esc(F.tel||'—')} · urgence : ${esc(F.urgNom||'—')} ${esc(F.urgTel)}</p><p>Prescripteur : ${esc(F.presc||'—')} · ${esc(F.struct||'—')}</p><p>Terrain : ${esc(TERR.filter(([k])=>F.terr[k]).map(x=>x[1]).join(', ')||'aucun')}</p><p>Allergies : ${esc(F.allergies.map(x=>x.label).join(', ')||'aucune')}</p><p>Images jointes : ${(F.images||[]).length}</p></div></div>
+  <h3>Autres photos et documents <small class="mut">(${(F.images||[]).length})</small></h3>
+  <div class="row"><label class="btn p">${ic('cam')}Prendre une photo<input type="file" id="mCam" accept="image/*" capture="environment" hidden></label><label class="btn">${ic('plus')}Ajouter plusieurs images<input type="file" id="mGal" accept="image/*" multiple hidden></label></div>
+  <p class="note">Ordonnances, résultats d’examens, plaies… Vous pouvez en ajouter autant que nécessaire et les agrandir d’un toucher.</p>
+  ${gallery('F',true)}`;
+ return `<div class="row"><button class="btn s" data-act="cancelnew">${ic('back')}Annuler</button></div>
+ <div class="head"><h1>${editing?'Modifier le dossier':'Nouveau patient'}</h1><span class="mut">Étape ${step+1} sur 4 : ${STEPS[step]}</span></div>
+ <div class="steps">${STEPS.map((_,i)=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div>
+ <section class="card" id="form">${body}<p id="ferr" class="note" style="color:var(--alert)"></p>
+ <div class="row" style="justify-content:space-between">${step?`<button class="btn" data-act="prev">Précédent</button>`:'<span></span>'}${step<3?`<button class="btn p" data-act="next">Suivant</button>`:`<button class="btn p" data-act="savep">${ic('check')}Enregistrer le dossier</button>`}</div></section>`;
+}
+function readForm(){
+ document.querySelectorAll('#form [data-f]').forEach(el=>{if(el.type==='radio'){if(el.checked)F[el.dataset.f]=el.value}else F[el.dataset.f]=el.value});
+ document.querySelectorAll('#form [data-t]').forEach(el=>{F.terr[el.dataset.t]=el.checked?1:0});
+ document.querySelectorAll('#form [data-cap]').forEach(el=>{const m=(F.images||[])[+el.dataset.cap];if(m)m.label=el.value.trim()});
+ document.querySelectorAll('#form [data-ts]').forEach(el=>{F.terr[el.dataset.ts]=el.value});
+}
+function validate(){
+ if(step===0){if(!F.nom.trim()||!F.prenom.trim())return 'Le nom et le prénom sont obligatoires.';if(!F.sexe)return 'Indiquez le sexe.';if(!F.dob&&num(F.age)==null)return 'Indiquez la date de naissance ou l’âge.';const a=ageOf(F);if(a<0||a>120)return 'L’âge semble incorrect.'}
+ if(step===1){const bad=[F.tel,F.urgTel].find(t=>t&&!/^[+\d][\d\s.-]{5,}$/.test(t.trim()));if(bad)return 'Numéro de téléphone invalide : '+bad}
+ if(step===2&&F.terr.grossesse&&F.sexe!=='F')return 'La grossesse ne peut être cochée que pour une femme.';
+ return '';
+}
+function vMesure(){
+ if(S.cur==='all')return `<h1>Prendre les constantes</h1><p class="empty">Choisissez d’abord une pharmacie dans l’en-tête.</p>`;
+ const ps=visible().filter(canEdit).sort((a,b)=>a.nom.localeCompare(b.nom));
+ const p=ps.find(x=>x.id===mesPid);
+ const lt=p?lastTaille(p.id):null,lw=p?lastV(p.id):null;
+ const inp=(k,l,u,ph='')=>`<label>${l} <small>${u}</small><input id="m_${k}" data-m="${k}" type="text" inputmode="decimal" placeholder="${ph}" autocomplete="off"></label>`;
+ return `<div class="row"><button class="btn s" data-act="backm">${ic('back')}Retour</button></div><h1>Prendre les constantes</h1>
+ <label>Patient<select id="mpid"><option value="">Choisir un patient…</option>${ps.map(x=>`<option value="${x.id}" ${x.id===mesPid?'selected':''}>${esc(x.nom+' '+x.prenom+' · '+x.num)}</option>`).join('')}</select></label>
+ ${p?`<div class="g2"><section class="card">
+  <div class="row">${avatar(p)}<div><b>${esc(pName(p))}</b><p class="note">${ageOf(p)} ans · ${esc(TERR.filter(([k])=>p.terr[k]).map(x=>x[1]).join(', ')||'aucun terrain particulier')}${(ageOf(p)??0)>=65?' · personne âgée':''}</p></div></div>
+  ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)).join(', ')}</div>`:''}
+  <div class="fg">${inp('poids','Poids','kg',lw&&lw.poids?'dernier : '+lw.poids:'')}${inp('taille','Taille','cm',lt?'dernière : '+lt:'')}</div>
+  <div class="fg">${inp('sys','Tension systolique','mmHg','ex. 128')}${inp('dia','Tension diastolique','mmHg','ex. 82')}${inp('pouls','Pouls','bpm, facultatif')}</div>
+  <div class="fg">${inp('gly','Glycémie','g/L','ex. 1,05')}<div><p style="font-weight:600;font-size:14px;margin-bottom:5px">Moment de la glycémie</p><div class="seg">${[['jeun','À jeun'],['post','2 h après repas'],['alea','Aléatoire']].map(([k,l],i)=>`<label><input type="radio" name="ctx" value="${k}" ${i?'':'checked'}>${l}</label>`).join('')}</div></div></div>
+  <div class="fg">${inp('temp','Température','°C, facultatif')}</div>
+  <label>Notes<textarea id="m_notes" data-m="notes" placeholder="Conseils donnés, traitement en cours…"></textarea></label>
+ </section><section class="card live"><h2>Évaluation en direct</h2><div id="live">${findings([])}</div><button class="btn p" data-act="savem">${ic('check')}Enregistrer la mesure</button></section></div>`:'<p class="empty">Sélectionnez un patient, ou créez son dossier.</p>'}`;
+}
+function readM(){const v={};document.querySelectorAll('[data-m]').forEach(el=>v[el.dataset.m]=el.value.trim().replace(',','.'));v.ctx=(document.querySelector('input[name=ctx]:checked')||{}).value||'jeun';return v}
+function vAlertes(){
+ const ids=new Set(visible().map(p=>p.id));
+ let A=S.alerts.filter(a=>ids.has(a.pid)).sort((a,b)=>a.date<b.date?1:-1);
+ const open=A.filter(a=>a.status!=='traitée');
+ A=atab==='open'?open:A.filter(a=>a.status==='traitée');
+ return `<div class="head"><h1>Alertes</h1><span class="mut">${open.length} ouverte${open.length>1?'s':''}</span></div>
+ <div class="tabs"><button class="chip ${atab==='open'?'on':''}" data-atab="open">À traiter (${open.length})</button><button class="chip ${atab==='done'?'on':''}" data-atab="done">Traitées</button></div>
+ <div class="list">${A.slice(0,60).map(alertCard).join('')||'<p class="empty">Aucune alerte dans cette liste.</p>'}</div>`;
+}
+function vReglages(){
+ const u=me(),ro=!canManage();
+ const myPh=isAdmin()?S.ph:S.ph.filter(f=>u.ph.includes(f.id));
+ const pair=(k,v)=>Array.isArray(v)?`<div class="row" style="flex-wrap:nowrap"><input id="s_${k}_0" data-s="${k}" data-i="0" type="text" inputmode="decimal" value="${fr(v[0])}" ${ro?'disabled':''} aria-label="valeur 1"><span>/</span><input id="s_${k}_1" data-s="${k}" data-i="1" type="text" inputmode="decimal" value="${fr(v[1])}" ${ro?'disabled':''} aria-label="valeur 2"></div>`:`<input id="s_${k}" data-s="${k}" type="text" inputmode="decimal" value="${fr(v)}" ${ro?'disabled':''}>`;
+ return `<h1>Réglages</h1>
+ ${isAdmin()?`<section class="card"><div class="head"><h2>Pharmacies</h2><button class="btn p" data-act="addph">${ic('plus')}Créer une pharmacie</button></div>
+  <div class="list">${S.ph.map(f=>`<div class="item" style="cursor:default"><span class="av" style="background:#0a7a5a">${ic('plus')}</span><span class="t"><b>${esc(f.name)}</b><small>${esc(f.city)} · ${esc(f.tel||'')} · ${S.patients.filter(p=>p.ph===f.id).length} patients · ${S.users.filter(x=>x.ph.includes(f.id)&&x.role!=='super_admin').length} membres</small></span></div>`).join('')}</div></section>`:''}
+ ${canManage()?`<section class="card"><div class="head"><h2>${isAdmin()?'Équipes':'Mon équipe'}</h2><button class="btn" data-act="addmem">${ic('plus')}Ajouter un membre</button></div>
+  ${myPh.map(f=>`<h3>${esc(f.name)}</h3><div class="list">${S.users.filter(x=>x.ph.includes(f.id)&&x.role!=='super_admin').map(x=>`<div class="item" style="cursor:default"><span class="t"><b>${esc(x.name)}</b><small>${ROLES[x.role]}${x.email?' · '+esc(x.email):''}</small></span></div>`).join('')||'<p class="note">Aucun membre.</p>'}</div>`).join('')}
+  <p class="note">Dans la version hébergée, chaque membre reçoit un compte et se connecte avec son email.</p></section>`:''}
+ <section class="card" id="setf"><div class="head"><h2>Seuils d’alerte</h2>${ro?'<span class="note">Modifiables par le pharmacien titulaire</span>':`<div class="row"><button class="btn s" data-act="defset">Valeurs par défaut</button><button class="btn s p" data-act="saveset">${ic('check')}Enregistrer</button></div>`}</div>
+  ${SETF.map(([t,fs])=>`<h3>${t}</h3><div class="fg">${fs.map(([k,l])=>`<div style="display:grid;gap:5px"><span style="font-weight:600;font-size:14px">${l}</span>${pair(k,S.set[k])}</div>`).join('')}</div>`).join('')}
+  <p class="note">Valeurs par défaut issues des repères usuels (HTA ≥ 140/90, diabète ≥ 1,26 g/L à jeun, diabète gestationnel ≥ 0,92 g/L). À adapter aux protocoles locaux.</p></section>
+ <section class="card"><h2>Données de démonstration</h2><p class="note">Cet aperçu garde vos saisies dans ce navigateur uniquement. Les patients fournis sont fictifs.</p><div><button class="btn d" data-act="reset">Réinitialiser la démo</button></div></section>`;
+}
+
+/* ---------- rendu ---------- */
+function renderTop(){
+ const u=me(),phs=isAdmin()?S.ph:S.ph.filter(f=>u.ph.includes(f.id));
+ $('#selPh').innerHTML=(isAdmin()?`<option value="all" ${S.cur==='all'?'selected':''}>Toutes les pharmacies</option>`:'')+phs.map(f=>`<option value="${f.id}" ${S.cur===f.id?'selected':''}>${esc(f.name)}</option>`).join('');
+ $('#selUser').innerHTML=S.users.map(x=>`<option value="${x.id}" ${x.id===S.me?'selected':''}>${esc(x.name)} · ${ROLES[x.role]}</option>`).join('');
+}
+function renderNav(){
+ const ids=new Set(visible().map(p=>p.id)),n=S.alerts.filter(a=>ids.has(a.pid)&&a.status!=='traitée'&&a.level>=2).length;
+ const on=v=>view===v||(v==='patients'&&view==='patient')?'on':'';
+ $('#nav').innerHTML=[['tableau','home','Accueil'],['patients','users','Patients'],['mesure','act','Constantes'],['alertes','bell','Alertes'],['reglages','set','Réglages']].map(([v,i,l])=>`<a href="#${v}" class="${on(v)} ${v==='mesure'?'mid':''}" ${v==='mesure'?'data-act="mesure"':''}><span class="c">${ic(i)}</span>${l}${v==='alertes'&&n?`<span class="dot">${n}</span>`:''}</a>`).join('');
+ $('#fab').innerHTML=view==='patients'||view==='patient'?`<button class="btn p" data-act="mesure" ${view==='patient'?`data-id="${curPid}"`:''}>${ic('act')}Constantes</button>`:'';
+}
+const VF={tableau:vTableau,patients:vPatients,patient:vPatient,nouveau:vNouveau,mesure:vMesure,alertes:vAlertes,reglages:vReglages};
+function render(top){
+ for(const k in CH)delete CH[k];
+ chartRO.disconnect();
+ renderTop();renderNav();
+ $('#main').innerHTML=VF[view]();
+ document.querySelectorAll('.chart').forEach(el=>{chartRO.observe(el);drawChart(el)});
+ if(top)window.scrollTo(0,0);
+}
+function go(v){if(v==='nouveau'){startNew()}if(location.hash.slice(1)===v){view=v;render(true)}else location.hash=v}
+function openP(pid){const p=S.patients.find(x=>x.id===pid);curPid=pid;if(p&&p.ph!==S.cur&&S.cur!=='all'){log(p,'consultation du dossier partagé');save()}view='patient';render(true)}
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel input,#panel select,#panel textarea');if(f)f.focus()}
+const closeSheet=()=>{$('#sheet').hidden=true};
+function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
+
+/* ---------- événements ---------- */
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true)}});
+$('#selPh').addEventListener('change',e=>{S.cur=e.target.value;ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
+$('#selUser').addEventListener('change',e=>{S.me=e.target.value;const u=me();S.cur=u.role==='super_admin'?'all':u.ph[0];ptab='own';save();if(view==='patient')view='patients';render(true);toast('Profil : '+u.name+', '+ROLES[u.role])});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='pq'){pq=t.value;render();const n=$('#pq');n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(err){}return}
+ if(view==='nouveau'&&(t.id==='f_dob'||t.id==='f_age')){readForm();const a=ageOf(F),el=$('#trn');if(el)el.textContent='Tranche d’âge : '+(a!=null?a+' ans, '+tranche(a):'à renseigner')}
+ if(view==='mesure'&&(t.dataset.m||t.name==='ctx')){const p=S.patients.find(x=>x.id===mesPid);if(p)$('#live').innerHTML=findings(evaluate(p,readM()))}
+});
+document.addEventListener('change',async e=>{
+ const t=e.target;
+ if(t.id==='mpid'){mesPid=t.value||null;render()}
+ if(view==='mesure'&&t.name==='ctx'){const p=S.patients.find(x=>x.id===mesPid);if(p)$('#live').innerHTML=findings(evaluate(p,readM()))}
+ if(view==='nouveau'&&t.dataset.t){readForm();render()}
+ if(['mCam','mGal','pCam','pGal'].includes(t.id)){const fs=[...(t.files||[])];if(!fs.length)return;const add=[];for(const f of fs){try{add.push({id:uid(),src:await shrink(f,1100),label:'',date:new Date().toISOString(),by:me().name})}catch(err){toast('Une image est illisible et a été ignorée.')}}
+  if(t.id[0]==='m'){readForm();F.images=(F.images||[]).concat(add);render()}else{const p=S.patients.find(x=>x.id===curPid);p.images=(p.images||[]).concat(add);log(p,add.length+' image'+(add.length>1?'s':'')+' ajoutée'+(add.length>1?'s':''));save();render()}
+  if(add.length)toast(add.length+' image'+(add.length>1?'s':'')+' ajoutée'+(add.length>1?'s':''));return}
+ if(t.id==='vcap'&&VW){const m=imgsOf(VW.src)[VW.i];if(m){m.label=t.value.trim();if(VW.src!=='F')save();render();viewer()}return}
+ if(t.id==='camIn'||t.id==='galIn'){const f=t.files&&t.files[0];if(!f)return;try{F.photo=await shrink(f);render()}catch(err){toast('Image illisible, essayez une autre photo.')}}
+});
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const pe=e.target.closest('[data-pid]');if(pe&&!e.target.closest('[data-act]')&&!e.target.closest('a')){openP(pe.dataset.pid);return}
+ const tb=e.target.closest('[data-ptab],[data-pf],[data-atab],[data-ctab]');
+ if(tb){if(tb.dataset.ptab)ptab=tb.dataset.ptab;if(tb.dataset.pf!=null)pf=tb.dataset.pf;if(tb.dataset.atab)atab=tb.dataset.atab;if(tb.dataset.ctab)ctab=tb.dataset.ctab;render();return}
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act,id=b.dataset.id;
+ if(act!=='mesure'||b.tagName==='A')e.preventDefault();
+ if(act==='mesure'){e.preventDefault();mesPid=id||null;if(location.hash==='#mesure'){view='mesure';render(true)}else location.hash='mesure';return}
+ if(act==='backm'){if(mesPid)openP(mesPid);else go('tableau');return}
+ if(act==='ack'){const a=S.alerts.find(x=>x.id===id);a.status='vue';save();render();return}
+ if(act==='done'){const a=S.alerts.find(x=>x.id===id);sheet(`<h2>Traiter l’alerte</h2><p>${esc(a.type)} ${esc(a.value)} : ${esc(a.msg)}</p><label>Action menée<textarea id="dcom" placeholder="Ex. patient appelé, orienté vers le médecin traitant"></textarea></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="done2" data-id="${a.id}">${ic('check')}Marquer traitée</button></div>`);return}
+ if(act==='done2'){const a=S.alerts.find(x=>x.id===id);a.status='traitée';a.comment=$('#dcom').value.trim();const p=S.patients.find(x=>x.id===a.pid);log(p,'alerte '+a.type.toLowerCase()+' traitée');save();closeSheet();render();toast('Alerte traitée');return}
+ if(act==='close'){closeSheet();return}
+ if(act==='next'){readForm();const er=validate();if(er){$('#ferr').textContent=er;return}step++;render(true);return}
+ if(act==='prev'){readForm();step--;render(true);return}
+ if(act==='cancelnew'){const back=editing?F.id:null;F=null;editing=false;if(back)openP(back);else go('patients');return}
+ if(act==='addall'){readForm();const l=$('#alLab').value.trim();if(!l){$('#ferr').textContent='Saisissez le nom de l’allergène.';return}F.allergies.push({label:l,sev:$('#alSev').value});render();return}
+ if(act==='rmall'){readForm();F.allergies.splice(+id,1);render();return}
+ if(act==='view'){if(b.dataset.src==='F')readForm();VW={src:b.dataset.src,i:+id};viewer();return}
+ if(act==='vprev'||act==='vnext'){const n=imgsOf(VW.src).length;VW.i=(VW.i+(act==='vnext'?1:-1)+n)%n;viewer();return}
+ if(act==='vclose'){VW=null;closeSheet();return}
+ if(act==='vprof'){const m=imgsOf(VW.src)[VW.i];if(VW.src==='F'){F.photo=m.src}else{const p=S.patients.find(x=>x.id===VW.src);p.photo=m.src;log(p,'photo de profil changée');save()}VW=null;closeSheet();render();toast('Photo de profil mise à jour');return}
+ if(act==='vdel'){const L=imgsOf(VW.src);L.splice(VW.i,1);if(VW.src!=='F'){const p=S.patients.find(x=>x.id===VW.src);log(p,'image supprimée');save()}render();if(!L.length){VW=null;closeSheet()}else{VW.i=Math.min(VW.i,L.length-1);viewer()}toast('Image supprimée');return}
+ if(act==='rmimg'){readForm();F.images.splice(+id,1);render();return}
+ if(act==='rmphoto'){F.photo='';render();return}
+ if(act==='savep'){readForm();
+  if(F.terr.grossesse&&F.sexe!=='F')F.terr.grossesse=0;
+  F.nom=F.nom.trim().toUpperCase();F.prenom=F.prenom.trim();
+  if(editing){const i=S.patients.findIndex(x=>x.id===F.id);S.patients[i]={...S.patients[i],...F};log(S.patients[i],'dossier modifié');save();const pid=F.id;F=null;editing=false;openP(pid);toast('Dossier mis à jour')}
+  else{const p={...F,id:'pt'+uid(),num:'DP-'+new Date().getFullYear()+'-'+String(S.seq++).padStart(6,'0'),ph:S.cur,created:new Date().toISOString(),by:me().name};S.patients.push(p);log(p,'dossier créé');save();F=null;curPid=p.id;mesPid=p.id;toast('Dossier '+p.num+' créé');openP(p.id)}
+  return}
+ if(act==='edit'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));editing=true;step=0;view='nouveau';render(true);return}
+ if(act==='savem'){const p=S.patients.find(x=>x.id===mesPid),v=readM();
+  if(![v.poids,v.sys,v.dia,v.gly,v.temp,v.pouls].some(x=>x)){toast('Saisissez au moins une valeur.');return}
+  if((v.sys&&!v.dia)||(!v.sys&&v.dia)){toast('Saisissez la tension systolique et diastolique.');return}
+  const bad=[['sys',50,260],['dia',30,160],['gly',0.2,6],['poids',1,300],['taille',40,230],['temp',30,44],['pouls',20,250]].find(([k,a,b])=>v[k]&&(num(v[k])==null||num(v[k])<a||num(v[k])>b));
+  if(bad){toast('Valeur à vérifier : '+({sys:'systolique',dia:'diastolique',gly:'glycémie (en g/L)',poids:'poids',taille:'taille',temp:'température',pouls:'pouls'})[bad[0]]);return}
+  if(!v.taille){const lt=lastTaille(p.id);if(lt)v.taille=String(lt)}
+  const rec={id:'v'+uid(),pid:p.id,date:new Date().toISOString(),...v,by:me().name};S.vitals.push(rec);makeAlerts(p,rec,false);log(p,'constantes enregistrées');save();
+  const l=vLevel(p,rec);openP(p.id);toast(l>=2?'Mesure enregistrée : alerte créée':'Mesure enregistrée');return}
+ if(act==='share'){const p=S.patients.find(x=>x.id===id);const others=S.ph.filter(f=>f.id!==p.ph);
+  sheet(`<h2>Partager ${esc(pName(p))}</h2><label>Avec la pharmacie<select id="shTo">${others.map(f=>`<option value="${f.id}">${esc(f.name)}, ${esc(f.city)}</option>`).join('')}</select></label><label>Motif<input id="shMot" placeholder="Ex. patient en déplacement"></label><div class="seg"><label><input type="radio" name="shAcc" value="r" checked>Lecture seule</label><label><input type="radio" name="shAcc" value="rw">Lecture et écriture</label></div><label>Expire le <small>facultatif</small><input id="shExp" type="date" min="${today()}"></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="share2" data-id="${p.id}">${ic('share')}Partager</button></div>`);return}
+ if(act==='share2'){const p=S.patients.find(x=>x.id===id),m=$('#shMot').value.trim();if(!m){toast('Indiquez le motif du partage.');return}S.shares.push({id:'s'+uid(),pid:p.id,from:p.ph,to:$('#shTo').value,motif:m,access:document.querySelector('input[name=shAcc]:checked').value,date:today(),exp:$('#shExp').value,revoked:false});log(p,'dossier partagé avec '+phName($('#shTo').value));save();closeSheet();render();toast('Dossier partagé');return}
+ if(act==='revoke'){const s=S.shares.find(x=>x.id===id);s.revoked=true;const p=S.patients.find(x=>x.id===s.pid);log(p,'partage avec '+phName(s.to)+' révoqué');save();render();toast('Partage révoqué');return}
+ if(act==='addph'){sheet(`<h2>Créer une pharmacie</h2><label>Nom<input id="nPh"></label><label>Ville<input id="nCity"></label><label>Téléphone<input id="nTel" type="tel"></label><label>Pharmacien titulaire<input id="nTit" placeholder="Nom"></label><label>Email du titulaire<input id="nMail" type="email"></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="addph2">${ic('check')}Créer</button></div>`);return}
+ if(act==='addph2'){const n=$('#nPh').value.trim();if(!n){toast('Le nom est obligatoire.');return}const f={id:'p'+uid(),name:n,city:$('#nCity').value.trim(),tel:$('#nTel').value.trim()};S.ph.push(f);S.users.find(u=>u.role==='super_admin').ph.push(f.id);const t=$('#nTit').value.trim();if(t)S.users.push({id:'u'+uid(),name:t,role:'pharmacien',ph:[f.id],email:$('#nMail').value.trim()});save();closeSheet();render();toast('Pharmacie créée');return}
+ if(act==='addmem'){const phs=isAdmin()?S.ph:S.ph.filter(f=>me().ph.includes(f.id));sheet(`<h2>Ajouter un membre</h2><label>Nom<input id="mNom"></label><label>Email<input id="mMail" type="email"></label><label>Rôle<select id="mRole"><option value="assistant">Assistant</option><option value="pharmacien">Pharmacien titulaire</option></select></label><label>Pharmacie<select id="mPh">${phs.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="addmem2">${ic('check')}Ajouter</button></div>`);return}
+ if(act==='addmem2'){const n=$('#mNom').value.trim();if(!n){toast('Le nom est obligatoire.');return}S.users.push({id:'u'+uid(),name:n,email:$('#mMail').value.trim(),role:$('#mRole').value,ph:[$('#mPh').value]});save();closeSheet();render();toast('Membre ajouté');return}
+ if(act==='saveset'){const ns=JSON.parse(JSON.stringify(S.set));let bad='';document.querySelectorAll('[data-s]').forEach(el=>{const v=num(el.value);if(v==null){bad=el.id;return}if(el.dataset.i!=null)ns[el.dataset.s][+el.dataset.i]=v;else ns[el.dataset.s]=v});if(bad){toast('Une valeur n’est pas un nombre.');return}S.set=ns;save();render();toast('Seuils enregistrés');return}
+ if(act==='defset'){S.set=JSON.parse(JSON.stringify(DEF));save();render();toast('Seuils par défaut rétablis');return}
+ if(act==='reset'){sheet(`<h2>Réinitialiser la démo ?</h2><p>Toutes les saisies faites dans ce navigateur seront remplacées par les patients fictifs de départ.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p d" style="color:#fff;background:var(--alert);border-color:var(--alert)" data-act="reset2">Réinitialiser</button></div>`);return}
+ if(act==='reset2'){try{localStorage.removeItem(KEY)}catch(e){}seed();save();closeSheet();view='tableau';render(true);toast('Démo réinitialisée');return}
+});
+
+const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(view==='nouveau')startNew();
+render();
+}
+</script>
+</body>
+</html>
