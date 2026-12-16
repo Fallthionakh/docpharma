@@ -89,6 +89,9 @@ details.acc>summary b{flex:1}
 details.acc>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px;transition:transform .2s;flex:none}
 details.acc[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 details.acc>p{margin:0;padding:0 14px 12px}
+details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t small{color:var(--mut);font-size:13px}
+.accb{display:grid;gap:10px;padding:0 14px 14px}
+.ai{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.ai p{margin:0}
 .accbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bars{display:grid;gap:10px}
@@ -471,7 +474,7 @@ function vTableau(){
  </div>
  <div class="g2">
   <section class="card"><div class="head"><h2>À traiter maintenant</h2><a href="#alertes">Toutes les alertes</a></div>
-   ${hot.length?`<div class="list">${hot.slice(0,6).map(alertCard).join('')}</div>`:'<p class="empty">Rien d’urgent. Les nouvelles alertes rouges et violettes apparaîtront ici.</p>'}
+   ${hot.length?alertAcc(hot,'h'):'<p class="empty">Rien d’urgent. Les nouvelles alertes rouges et violettes apparaîtront ici.</p>'}
   </section>
   <section class="card"><div class="head"><h2>Patients à recontrôler</h2><span class="mut">${reco.length}</span></div>
    ${reco.length?`<div class="list">${reco.slice(0,7).map(({p,why})=>`<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${esc(why)}</small></span>${p.tel?`<span class="mut" style="font-size:13px">${esc(p.tel)}</span>`:''}</button>`).join('')}</div>`:'<p class="empty">Tous les patients chroniques sont à jour.</p>'}
@@ -496,6 +499,14 @@ function recontrole(pts){
  });
  return out.sort((a,b)=>b.k-a.k);
 }
+const AOPEN=new Set();
+function alertGroups(A){const G=new Map();for(const a of A){const p=S.patients.find(x=>x.id===a.pid);if(!p)continue;if(!G.has(p.id))G.set(p.id,{p,L:[]});G.get(p.id).L.push(a)}
+ const g=[...G.values()];g.forEach(x=>{x.L.sort((a,b)=>b.level-a.level||(a.date<b.date?1:-1));x.w=Math.max(...x.L.map(a=>a.level));x.d=x.L.reduce((m,a)=>a.date>m?a.date:m,'')});
+ return g.sort((a,b)=>b.w-a.w||(a.d<b.d?1:-1))}
+function alertAcc(A,key){const g=alertGroups(A);if(!g.length)return '<p class="empty">Aucune alerte dans cette liste.</p>';
+ return `<div class="list">${g.map(({p,L,w,d})=>{const k=key+p.id;return `<details class="acc pacc" data-acc="${k}" style="--c:${LV[w][1]}"${AOPEN.has(k)?' open':''}><summary>${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${L.length} alerte${L.length>1?'s':''} · ${fdt(d)}</small></span>${badge(w)}</summary>
+ <div class="accb"><div class="row">${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}<button class="btn s" data-pid="${p.id}">Voir la fiche</button></div>
+ ${L.map(a=>`<div class="ai" style="--c:${LV[a.level][1]}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(a.type)} : ${esc(a.value)}</b>${badge(a.level)}</div><small class="mut">${fdt(a.date)}</small><p>${esc(a.msg)}</p><div class="row">${a.status==='nouvelle'?`<button class="btn s" data-act="ack" data-id="${a.id}">Marquer vue</button>`:''}${a.status!=='traitée'?`<button class="btn s p" data-act="done" data-id="${a.id}">${ic('check')}Traiter</button>`:`<span class="note">Traitée${a.comment?' : '+esc(a.comment):''}</span>`}</div></div>`).join('')}</div></details>`}).join('')}</div>`}
 function alertCard(a){
  const p=S.patients.find(x=>x.id===a.pid);
  return `<div class="alrt" style="--c:${LV[a.level][1]}"><div class="row" style="justify-content:space-between"><button class="item" data-pid="${p.id}" style="border:0;padding:0;background:none;flex:1">${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${esc(a.type)} ${esc(a.value)} · ${fdt(a.date)}</small></span></button>${badge(a.level)}</div>
@@ -659,7 +670,7 @@ function vAlertes(){
  A=atab==='open'?open:A.filter(a=>a.status==='traitée');
  return `<div class="head"><h1>Alertes</h1><span class="mut">${open.length} ouverte${open.length>1?'s':''}</span></div>
  <div class="tabs"><button class="chip ${atab==='open'?'on':''}" data-atab="open">À traiter (${open.length})</button><button class="chip ${atab==='done'?'on':''}" data-atab="done">Traitées</button></div>
- <div class="list">${A.slice(0,60).map(alertCard).join('')||'<p class="empty">Aucune alerte dans cette liste.</p>'}</div>`;
+ ${alertAcc(A.slice(0,200),'a')}`;
 }
 let SD=null,stab='ta',simP='adulte';
 const SIMP={adulte:['Adulte, 45 ans',{age:45,sexe:'M',terr:{}}],agee:['Personne âgée, 72 ans',{age:72,sexe:'F',terr:{}}],risque:['Diabétique hypertendu, 58 ans',{age:58,sexe:'M',terr:{diabete:1,hta:1}}],enceinte:['Femme enceinte, 28 ans',{age:28,sexe:'F',terr:{grossesse:1,sa:30}}],enfant:['Enfant, 10 ans',{age:10,sexe:'M',terr:{}}]};
@@ -780,6 +791,7 @@ function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true)}});
 $('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.acc;if(k){e.target.open?AOPEN.add(k):AOPEN.delete(k)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lienNew'){e.preventDefault();$('[data-act=lienok]').click();return}if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
  const t=e.target;
