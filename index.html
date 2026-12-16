@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1613);--card:light-dark(#ffffff,#13211d);--soft:light-dark(#eef6f2,#182b26);--ink:light-dark(#0f1f1a,#e7f1ed);--mut:light-dark(#566a63,#9cb2aa);--line:light-dark(#dce6e1,#25372f);--pri:light-dark(#0a7a5a,#33c493);--prik:light-dark(#ffffff,#06251b);--head:#06573f;--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--alert:light-dark(#dc2626,#f87171);--urg:light-dark(#7c3aed,#a78bfa)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1613);--card:light-dark(#ffffff,#13211d);--soft:light-dark(#eef6f2,#182b26);--ink:light-dark(#0f1f1a,#e7f1ed);--mut:light-dark(#566a63,#9cb2aa);--line:light-dark(#dce6e1,#25372f);--pri:light-dark(#0a7a5a,#33c493);--prik:light-dark(#ffffff,#06251b);--head:#06573f;--headbg:light-dark(rgba(236,247,242,.92),rgba(19,33,29,.92));--headink:light-dark(#06573f,#e7f1ed);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--alert:light-dark(#dc2626,#f87171);--urg:light-dark(#7c3aed,#a78bfa)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -31,13 +31,15 @@ label small{font-weight:500;color:var(--mut)}
 .btn.s{min-height:40px;padding:6px 12px;font-size:14px}
 .btn svg,.nav svg,.ic{width:20px;height:20px;flex:none}
 svg.ic,.btn svg,.nav svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top{grid-area:top;background:var(--head);color:#fff;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(16px,3vw);position:sticky;top:0;z-index:20}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
-.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff}
-.top select{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff;min-height:40px;padding:6px 10px;width:auto;max-width:100%;font-size:15px}
+.top{grid-area:top;align-self:start;background:var(--headbg);color:var(--headink);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;min-height:60px;box-sizing:border-box;padding:8px max(16px,3vw);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(6,87,63,.06);backdrop-filter:saturate(1.4) blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.02em;margin-right:auto;color:var(--headink)}
+.brand b{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--pri);box-shadow:0 2px 8px rgba(10,122,90,.25)}
+.brand b path{fill:#fff}
+.top select,.top #acct{background:var(--card);border:1px solid var(--line);color:var(--ink);min-height:40px;border-radius:999px;padding:6px 14px;width:auto;max-width:100%;font-size:14px;font-weight:600}
 .top select option{color:#111;background:#fff}
-.top .who{display:flex;gap:8px;flex-wrap:wrap}
-.app{display:grid;grid-template-areas:"top" "main";grid-template-columns:minmax(0,1fr);min-height:100%}
+.top .who{display:flex;gap:8px;min-width:0}
+@media(max-width:600px){.top{flex-wrap:nowrap;gap:8px}.brand{font-size:0;gap:0;margin-right:0;flex:none}.top .who{flex:1;justify-content:flex-end}.top select{flex:1;min-width:0;font-size:13px;padding:6px 10px}.top #acct span{display:none}.top #acct{padding:6px 10px;flex:none}}
+.app{display:grid;grid-template-areas:"top" "main";grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);min-height:100%}
 main{grid-area:main;padding:20px max(16px,3vw) 110px;max-width:1240px;width:100%;margin:0 auto;display:grid;gap:20px;align-content:start}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav a{display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:12px;font-weight:700;color:var(--mut);text-decoration:none;min-height:56px;position:relative}
@@ -168,7 +170,7 @@ th{color:var(--mut);font-weight:700}
   <div class="brand"><b><svg width="20" height="20" viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z" fill="#0a7a5a"/></svg></b>DOCPHARMA</div>
   <div class="who">
    <select id="selPh" aria-label="Pharmacie active"></select>
-   <button id="acct" class="btn s" data-act="acct" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"></button>
+   <button id="acct" class="btn s" data-act="acct"></button>
   </div>
  </header>
  <nav class="nav" id="nav"></nav>
@@ -732,7 +734,7 @@ function vReglages(){
 function renderTop(){
  const ids=myPhIds(),phs=S.ph.filter(f=>ids.includes(f.id));$('#selPh').hidden=!phs.length&&!S.admin;
  $('#selPh').innerHTML=(isAdmin()?`<option value="all" ${S.cur==='all'?'selected':''}>Toutes les pharmacies</option>`:'')+phs.map(f=>`<option value="${f.id}" ${S.cur===f.id?'selected':''}>${esc(f.name)}</option>`).join('');
- $('#acct').innerHTML=`${ic('users')}<span>${esc(me().name)}</span>`;
+ $('#acct').innerHTML=`${ic('users')}<span>${esc(me().name)}</span>`;$('#acct').title=me().name;
 }
 function renderNav(){
  const ids=new Set(visible().map(p=>p.id)),n=S.alerts.filter(a=>ids.has(a.pid)&&a.status!=='traitée'&&a.level>=2).length;
