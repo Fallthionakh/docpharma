@@ -109,6 +109,30 @@ button.chip.on{border-color:var(--pri);color:var(--pri)}
 .gal input{min-height:40px;padding:6px 8px;font-size:14px}
 .viewer{background:#000;border-radius:14px;display:grid;place-items:center;min-height:200px}
 .viewer img{max-width:100%;max-height:62vh;object-fit:contain;display:block}
+.thb{border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600}
+.thb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}.thb.diff{background:color-mix(in srgb,var(--warn) 16%,var(--card))}
+.thb p{flex:1;min-width:200px}
+.rul{display:grid;gap:4px}
+.rul .rbar{display:flex;gap:0;height:16px;border-radius:8px;overflow:hidden}
+.rul .rbar i{display:block;height:100%;border-radius:0}
+.rul .mk{position:relative;height:38px;font-size:13px;color:var(--mut)}
+.rul .mk span{position:absolute;transform:translateX(-50%);white-space:nowrap;font-weight:700}.rul .mk span:nth-child(even){top:18px}.rul .mk span::before{content:'';position:absolute;left:50%;top:-4px;height:4px;border-left:1.5px solid var(--mut)}
+.thr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.thr .dot{width:14px;height:14px;border-radius:50%;margin-top:4px}
+.thr .t{display:grid;gap:2px}
+.thr .t small{color:var(--mut);font-size:13px}
+.thr .t .src{font-size:13px}
+.thr .ctl{grid-column:2;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.thr .ctl .row{flex-wrap:nowrap;gap:6px;max-width:260px}
+.thr .ctl input{max-width:110px;min-height:44px}
+.thr .sign{font-weight:800;font-size:18px;color:var(--mut)}
+.thr .nm{font-size:13px;color:var(--mut)}
+.thr.mod .nm{color:var(--warn);font-weight:700}
+.sim{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:12px}
+.sim .fg{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.thsave{position:sticky;bottom:72px;z-index:5;background:var(--card);border:1.5px solid var(--pri);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.thsave[hidden]{display:none}
+@media(min-width:900px){.thsave{bottom:16px}}
 .fab{position:fixed;right:18px;bottom:84px;z-index:14;display:grid;gap:10px}
 .fab .btn{box-shadow:0 8px 20px rgba(0,0,0,.2);border-radius:999px}
 @media(min-width:900px){.fab{bottom:24px;right:28px}}
@@ -190,15 +214,50 @@ const badge=l=>`<span class="lv lv${l}">${LV[l][0]}</span>`;
 const ROLES={super_admin:'Super admin',pharmacien:'Pharmacien titulaire',assistant:'Assistant'};
 const TERR=[['hta','Hypertension'],['diabete','Diabète'],['grossesse','Grossesse'],['renal','Insuffisance rénale'],['cardio','Maladie cardiovasculaire'],['asthme','Asthme / BPCO'],['drepano','Drépanocytose'],['vih','VIH']];
 const TRANCHES=['0-5 ans','6-17 ans','18-39 ans','40-59 ans','60-74 ans','75 ans et +'];
-const DEF={hta:[140,90],htaS:[160,100],htaU:[180,110],surv:[130,85],hypo:[90,60],ageHta:[150,90],ageHypo:[100,60],grHta:[140,90],grS:[160,110],enf:[120,80],glyHypo:0.70,glyHypoS:0.54,glyN:1.10,glyD:1.26,glyPost:2.00,glyPostU:3.00,glyGr:0.92,diab:[0.80,1.30],diabAge:[0.90,1.50],recontrole:30};
-const SETF=[
- ['Tension (mmHg)',[['hta','HTA adulte ≥'],['htaS','HTA sévère ≥'],['htaU','Urgence hypertensive ≥'],['surv','À surveiller ≥'],['hypo','Hypotension <']]],
- ['Personne âgée (65 ans et +)',[['ageHta','HTA ≥'],['ageHypo','Vigilance hypotension <']]],
- ['Grossesse',[['grHta','HTA gravidique ≥'],['grS','HTA sévère ≥'],['glyGr','Glycémie à jeun suspecte ≥ (g/L)']]],
- ['Enfant (moins de 18 ans)',[['enf','Avis médical si TA ≥']]],
- ['Glycémie (g/L)',[['glyHypoS','Hypoglycémie sévère <'],['glyHypo','Hypoglycémie <'],['glyN','À jeun normale ≤'],['glyD','Diabète probable à jeun ≥'],['glyPost','Post-prandiale / aléatoire, alerte ≥'],['glyPostU','Post-prandiale / aléatoire, urgence ≥'],['diab','Objectif à jeun du diabétique'],['diabAge','Objectif à jeun du diabétique âgé']]],
- ['Suivi',[['recontrole','Recontrôler les patients chroniques après (jours)']]]
+const DEF={hta:[140,90],htaS:[160,100],htaU:[180,110],surv:[130,85],cible:130,hypo:[90,60],ageHta:[140,90],ageHypo:[100,60],grHta:[140,90],grS:[160,110],enf:[120,80],glyHypo:0.70,glyHypoS:0.54,glyN:1.10,glyD:1.26,glyPost:2.00,glyPostU:3.00,glyGr:0.92,grDiab:1.26,grPost:1.53,diab:[0.80,1.00],diabAge:[1.00,2.00],recontrole:30};
+const NORMS_V='2026-12';
+const SRC={
+ oms_hta:{t:'OMS 2021, traitement de l’hypertension',u:'https://www.ncbi.nlm.nih.gov/books/NBK573629/'},
+ hearts:{t:'OMS HEARTS (protocole de prise en charge)',u:'https://www.who.int/news-room/fact-sheets/detail/hypertension'},
+ sn:{t:'Sénégal, protocoles MNT du ministère de la Santé',u:'https://extranet.who.int/ncdccs/Data/SEN_D1_INT_PROTOCOLES_MALADIES_CHRONIQUES-4.pdf'},
+ oms_db:{t:'OMS 2006, diagnostic du diabète',u:'https://iris.who.int/server/api/core/bitstreams/ef6a81ae-5db3-4c5c-9136-c047bd8f8344/content'},
+ oms_gr:{t:'OMS 2013, hyperglycémie de la grossesse',u:'https://www.who.int/publications/i/item/WHO-NMH-MND-13.2'},
+ hypo:{t:'OMS et IDF : hypoglycémie < 3,9 mmol/L, sévère < 3,0 mmol/L ; Sénégal < 0,50 g/L'},
+ esh:{t:'Repère européen ESH (l’OMS ne fixe pas ce seuil)'},
+ clin:{t:'Repère clinique usuel (pas de seuil OMS)'},
+ app:{t:'Réglage de suivi de la pharmacie'}
+};
+const TABS=[
+ {id:'ta',t:'Tension',items:[
+  ['htaU','Urgence hypertensive',3,'≥','mmHg','Orienter immédiatement vers les urgences.','hearts'],
+  ['htaS','HTA sévère',2,'≥','mmHg','Traitement immédiat et référence vers le médecin.','sn'],
+  ['hta','Hypertension (HTA)',2,'≥','mmHg','Diagnostic confirmé après 3 mesures à des moments différents.','oms_hta'],
+  ['surv','Normale haute, à surveiller',1,'≥','mmHg','Conseils hygiéno-diététiques et recontrôle.','esh'],
+  ['cible','Cible systolique du patient à haut risque',1,'≥','mmHg','Diabète, maladie rénale ou cardiovasculaire : l’OMS vise une systolique sous ce chiffre.','oms_hta'],
+  ['hypo','Hypotension',2,'<','mmHg','Faire allonger, hydrater, orienter en cas de malaise.','sn']]},
+ {id:'gly',t:'Glycémie',items:[
+  ['glyHypoS','Hypoglycémie sévère',3,'<','g/L','Resucrer immédiatement, appeler les secours si trouble de conscience.','hypo'],
+  ['glyHypo','Hypoglycémie',2,'<','g/L','Resucrer (sucre ou jus) et recontrôler dans 15 minutes.','hypo'],
+  ['glyN','À jeun : normale jusqu’à',1,'≤','g/L','Au-delà et jusqu’au seuil du diabète : hyperglycémie modérée.','oms_db'],
+  ['glyD','À jeun : diabète probable',2,'≥','g/L','À confirmer par une seconde mesure un autre jour.','oms_db'],
+  ['glyPost','Après repas ou au hasard : diabète probable',2,'≥','g/L','Orienter vers le médecin.','oms_db'],
+  ['glyPostU','Après repas ou au hasard : urgence',3,'≥','g/L','Hyperglycémie majeure, orienter immédiatement.','clin'],
+  ['diab','Objectif à jeun du patient diabétique',1,'range','g/L','Hors de cette plage : revoir traitement et alimentation.','sn']]},
+ {id:'gr',t:'Grossesse',items:[
+  ['grS','HTA sévère, risque de prééclampsie',3,'≥','mmHg','Orienter immédiatement vers la maternité.','sn'],
+  ['grHta','HTA de la grossesse',2,'≥','mmHg','Avis de la sage-femme ou du médecin dans la journée.','sn'],
+  ['glyGr','Diabète gestationnel, à jeun',2,'≥','g/L','Orienter vers le suivi prénatal.','oms_gr'],
+  ['grDiab','Diabète avéré pendant la grossesse, à jeun',2,'≥','g/L','Orienter rapidement vers le médecin.','oms_gr'],
+  ['grPost','Diabète gestationnel, 2 h après',2,'≥','g/L','Seuil de l’épreuve d’hyperglycémie provoquée.','oms_gr']]},
+ {id:'age',t:'Âge',items:[
+  ['ageHta','HTA de la personne âgée (65 ans et +)',2,'≥','mmHg','L’OMS garde le même seuil que pour l’adulte.','oms_hta'],
+  ['ageHypo','Tension basse de la personne âgée',1,'<','mmHg','Risque de chute : revoir les traitements.','sn'],
+  ['diabAge','Objectif à jeun du diabétique âgé',1,'range','g/L','Objectif assoupli chez la personne âgée.','sn'],
+  ['enf','Enfant : avis médical si la tension atteint',1,'≥','mmHg','Les normes de l’enfant dépendent de l’âge et de la taille.','clin']]},
+ {id:'suivi',t:'Suivi',items:[
+  ['recontrole','Recontrôler les patients chroniques après',1,'days','jours','HTA, diabète ou grossesse sans mesure depuis ce délai : le patient apparaît dans « À recontrôler ».','app']]}
 ];
+const THKEYS=TABS.flatMap(t=>t.items.map(i=>i[0]));
 const COLORS=['#0a7a5a','#2563eb','#c2410c','#7c3aed','#0e7490','#be185d','#4d7c0f','#b45309'];
 const SB_URL='https://hglxyyqaouzjitaynfjq.supabase.co',SB_KEY='sb_publishable_3iTH5E7Kfi5NcpwVPIqroA_eJg8IOst',BUCKET='dp-patient-files';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -225,7 +284,8 @@ function evaluate(p,v){
   } else {
    if(ge(t.htaU))A(3,'Urgence hypertensive : orienter immédiatement vers les urgences.');
    else if(ge(t.htaS))A(2,'HTA sévère : consultation médicale rapide.');
-   else if(ge(old?t.ageHta:t.hta))A(2,p.terr.hta?'Tension au-dessus de l’objectif : vérifier l’observance du traitement et orienter vers le médecin.':'Tension élevée : recontrôler après 5 minutes de repos, orienter vers le médecin si elle persiste.');
+   else if(ge(old?(t.ageHta||t.hta):t.hta))A(2,p.terr.hta?'Tension au-dessus de l’objectif : vérifier l’observance du traitement et orienter vers le médecin.':'Tension élevée : recontrôler après 5 minutes de repos, orienter vers le médecin si elle persiste.');
+   else if((p.terr.diabete||p.terr.renal||p.terr.cardio)&&t.cible&&s>=t.cible)A(1,'Au-dessus de la cible OMS (systolique < '+t.cible+') pour un patient à haut risque : signaler au médecin.');
    else if(old&&lt(t.ageHypo))A(lt(t.hypo)?2:1,'Tension basse chez une personne âgée : risque de chute, revoir les traitements.');
    else if(lt(t.hypo))A(2,'Hypotension : faire allonger, hydrater, orienter en cas de malaise.');
    else if(ge(t.surv))A(1,'Tension normale haute : conseils hygiéno-diététiques et recontrôle.');
@@ -238,14 +298,16 @@ function evaluate(p,v){
   if(g<t.glyHypoS)A(3,'Hypoglycémie sévère : resucrer immédiatement, appeler les secours en cas de trouble de conscience.');
   else if(g<t.glyHypo)A(2,'Hypoglycémie : resucrer (sucre ou jus) et recontrôler dans 15 minutes.');
   else if(ctx==='jeun'){
-   if(preg&&g>=t.glyGr)A(2,'Glycémie à jeun ≥ '+fr(t.glyGr)+' g/L pendant la grossesse : suspicion de diabète gestationnel, orienter vers le suivi prénatal.');
-   else if(diab){const r=old?t.diabAge:t.diab;if(g>=t.glyPost)A(2,'Glycémie très au-dessus de l’objectif : orienter vers le médecin.');else if(g>r[1])A(1,'Au-dessus de l’objectif ('+fr(r[0])+' à '+fr(r[1])+' g/L) : revoir traitement et alimentation.');else A(0,'Dans l’objectif du patient diabétique.')}
+   if(preg&&t.grDiab&&g>=t.grDiab)A(2,'Glycémie à jeun ≥ '+fr(t.grDiab)+' g/L pendant la grossesse : diabète avéré probable, orienter rapidement vers le médecin.');
+   else if(preg&&g>=t.glyGr)A(2,'Glycémie à jeun ≥ '+fr(t.glyGr)+' g/L pendant la grossesse : suspicion de diabète gestationnel, orienter vers le suivi prénatal.');
+   else if(diab){const r=old?t.diabAge:t.diab;if(g>=t.glyPost)A(2,'Glycémie très au-dessus de l’objectif : orienter vers le médecin.');else if(g>r[1])A(1,'Au-dessus de l’objectif ('+fr(r[0])+' à '+fr(r[1])+' g/L) : revoir traitement et alimentation.');else if(g<r[0])A(1,'Sous l’objectif ('+fr(r[0])+' à '+fr(r[1])+' g/L) : risque d’hypoglycémie, revoir le traitement.');else A(0,'Dans l’objectif du patient diabétique.')}
    else if(g>=t.glyD)A(2,'Glycémie à jeun ≥ '+fr(t.glyD)+' g/L : diabète probable, orienter vers le médecin pour confirmation.');
    else if(g>t.glyN)A(1,'Hyperglycémie modérée à jeun : conseils et recontrôle.');
    else A(0,'Glycémie à jeun normale.');
   } else {
    if(g>=t.glyPostU)A(3,'Hyperglycémie majeure : orienter immédiatement vers les urgences.');
    else if(g>=t.glyPost)A(2,'Glycémie ≥ '+fr(t.glyPost)+' g/L : orienter vers le médecin.');
+   else if(preg&&t.grPost&&g>=t.grPost)A(2,'Glycémie ≥ '+fr(t.grPost)+' g/L après repas pendant la grossesse : diabète gestationnel probable, orienter vers le suivi prénatal.');
    else if(preg&&g>=1.2)A(1,'Au-dessus de l’objectif de grossesse : recontrôle à jeun conseillé.');
    else A(0,'Glycémie dans les valeurs attendues.');
   }
@@ -580,6 +642,80 @@ function vAlertes(){
  <div class="tabs"><button class="chip ${atab==='open'?'on':''}" data-atab="open">À traiter (${open.length})</button><button class="chip ${atab==='done'?'on':''}" data-atab="done">Traitées</button></div>
  <div class="list">${A.slice(0,60).map(alertCard).join('')||'<p class="empty">Aucune alerte dans cette liste.</p>'}</div>`;
 }
+let SD=null,stab='ta',simP='adulte';
+const SIMP={adulte:['Adulte, 45 ans',{age:45,sexe:'M',terr:{}}],agee:['Personne âgée, 72 ans',{age:72,sexe:'F',terr:{}}],risque:['Diabétique hypertendu, 58 ans',{age:58,sexe:'M',terr:{diabete:1,hta:1}}],enceinte:['Femme enceinte, 28 ans',{age:28,sexe:'F',terr:{grossesse:1,sa:30}}],enfant:['Enfant, 10 ans',{age:10,sexe:'M',terr:{}}]};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const fmtv=(v,rg)=>Array.isArray(v)?fr(v[0])+(rg?' à ':' / ')+fr(v[1]):fr(v);
+function sdInit(){if(!SD||SD._ph!==S.cur)SD={...clone(S.set),_ph:S.cur}}
+const sdDiffs=()=>THKEYS.filter(k=>!same(SD[k],DEF[k]));
+const sdDirty=()=>THKEYS.some(k=>!same(SD[k],S.set[k]));
+function sdIssues(){const t=SD,o=[];
+ if(!(t.surv[0]<=t.hta[0]&&t.hta[0]<t.htaS[0]&&t.htaS[0]<t.htaU[0]))o.push('les seuils de tension systolique doivent augmenter : à surveiller, HTA, HTA sévère, urgence');
+ if(!(t.surv[1]<=t.hta[1]&&t.hta[1]<t.htaS[1]&&t.htaS[1]<t.htaU[1]))o.push('les seuils de tension diastolique doivent augmenter dans le même ordre');
+ if(!(t.glyHypoS<t.glyHypo&&t.glyHypo<t.glyN&&t.glyN<t.glyD))o.push('glycémie : hypoglycémie sévère < hypoglycémie < normale < diabète');
+ if(!(t.glyPost<t.glyPostU))o.push('glycémie après repas : le seuil d’urgence doit dépasser le seuil d’alerte');
+ if(!(t.grHta[0]<t.grS[0]))o.push('grossesse : l’HTA sévère doit dépasser l’HTA');
+ if(!(t.glyGr<t.grDiab))o.push('grossesse : le diabète avéré doit dépasser le diabète gestationnel');
+ ['diab','diabAge'].forEach(k=>{if(!(t[k][0]<t[k][1]))o.push('objectif du diabétique : le minimum doit être inférieur au maximum')});
+ return o}
+function ruler(title,min,max,segs,marks,unit){
+ const W=v=>Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+ return `<div class="rul"><b style="font-size:14px">${title}</b><div class="rbar">${segs.map(([a,b,l])=>`<i style="width:${W(b)-W(a)}%;background:${LV[l][1]}" title="${LV[l][0]}"></i>`).join('')}</div><div class="mk">${marks.map(v=>`<span style="left:${W(v)}%">${fr(v)}</span>`).join('')}</div></div>`;
+}
+function rulers(){
+ const t=SD;
+ if(stab==='ta')return ruler('Systolique (mmHg)',70,200,[[70,t.hypo[0],2],[t.hypo[0],t.surv[0],0],[t.surv[0],t.hta[0],1],[t.hta[0],t.htaU[0],2],[t.htaU[0],200,3]],[t.hypo[0],t.surv[0],t.hta[0],t.htaS[0],t.htaU[0]])+ruler('Diastolique (mmHg)',40,130,[[40,t.hypo[1],2],[t.hypo[1],t.surv[1],0],[t.surv[1],t.hta[1],1],[t.hta[1],t.htaU[1],2],[t.htaU[1],130,3]],[t.hypo[1],t.surv[1],t.hta[1],t.htaS[1],t.htaU[1]]);
+ if(stab==='gly')return ruler('Glycémie à jeun (g/L)',0.3,3.4,[[0.3,t.glyHypoS,3],[t.glyHypoS,t.glyHypo,2],[t.glyHypo,t.glyN,0],[t.glyN,t.glyD,1],[t.glyD,t.glyPostU,2],[t.glyPostU,3.4,3]],[t.glyHypoS,t.glyHypo,t.glyN,t.glyD,t.glyPostU])+ruler('Après repas ou au hasard (g/L)',0.3,3.4,[[0.3,t.glyHypoS,3],[t.glyHypoS,t.glyHypo,2],[t.glyHypo,t.glyPost,0],[t.glyPost,t.glyPostU,2],[t.glyPostU,3.4,3]],[t.glyHypo,t.glyPost,t.glyPostU]);
+ if(stab==='gr')return ruler('Tension systolique pendant la grossesse (mmHg)',70,200,[[70,t.hypo[0],1],[t.hypo[0],t.grHta[0],0],[t.grHta[0],t.grS[0],2],[t.grS[0],200,3]],[t.hypo[0],t.grHta[0],t.grS[0]])+ruler('Glycémie à jeun pendant la grossesse (g/L)',0.5,2,[[0.5,t.glyHypo,2],[t.glyHypo,t.glyGr,0],[t.glyGr,2,2]],[t.glyHypo,t.glyGr,t.grDiab]);
+ if(stab==='age')return ruler('Systolique, 65 ans et plus (mmHg)',70,200,[[70,t.hypo[0],2],[t.hypo[0],t.ageHypo[0],1],[t.ageHypo[0],t.ageHta[0],0],[t.ageHta[0],t.htaU[0],2],[t.htaU[0],200,3]],[t.hypo[0],t.ageHypo[0],t.ageHta[0],t.htaU[0]])+ruler('Glycémie à jeun du diabétique âgé (g/L)',0.3,3,[[0.3,t.glyHypo,2],[t.glyHypo,t.diabAge[0],1],[t.diabAge[0],t.diabAge[1],0],[t.diabAge[1],3,1]],[t.glyHypo,t.diabAge[0],t.diabAge[1]]);
+ return '';
+}
+function simOut(){
+ const [,pr]=SIMP[simP],old=S.set;S.set=SD;
+ const v={sys:($('#simSys')||{}).value||'',dia:($('#simDia')||{}).value||'',gly:(($('#simGly')||{}).value||'').replace(',','.'),ctx:($('#simCtx')||{}).value||'jeun'};
+ const fs=evaluate({id:'sim',nom:'X',prenom:'Y',dob:'',age:String(pr.age),sexe:pr.sexe,terr:pr.terr,allergies:[]},v).filter(f=>f.type!=='IMC');
+ S.set=old;return findings(fs);
+}
+function thRow([k,l,lvl,dir,unit,help,src],ro){
+ const v=SD[k],mod=!same(v,DEF[k]),sr=SRC[src]||{},inp=(i,val)=>`<input id="s_${k}${i==null?'':'_'+i}" data-s="${k}" ${i==null?'':`data-i="${i}"`} type="text" inputmode="decimal" value="${fr(val)}" ${ro?'disabled':''} aria-label="${esc(l)}${i==null?'':i?' (2e valeur)':' (1re valeur)'}">`;
+ const ctl=Array.isArray(v)?(dir==='range'?`<div class="row">${inp(0,v[0])}<span class="sign">à</span>${inp(1,v[1])}</div>`:`<div class="row"><span class="sign">${dir}</span>${inp(0,v[0])}<span class="sign">/</span>${inp(1,v[1])}</div>`):`<div class="row">${dir==='days'?'':`<span class="sign">${dir}</span>`}${inp(null,v)}</div>`;
+ return `<div class="thr ${mod?'mod':''}" id="row_${k}"><span class="dot" style="background:${LV[lvl][1]}" title="${LV[lvl][0]}"></span><div class="t"><b>${esc(l)}</b><small>${esc(help)}</small><span class="src">${sr.u?`<a href="${esc(sr.u)}" target="_blank" rel="noopener">${esc(sr.t)}</a>`:esc(sr.t||'')}</span></div>
+ <div class="ctl">${ctl}<span class="mut">${unit}</span><span class="nm" id="nm_${k}">${mod?'Modifié · norme : '+fmtv(DEF[k],k==='diab'||k==='diabAge'):'Conforme à la norme'}</span>${mod&&!ro?`<button class="btn s" data-act="resetk" data-id="${k}">Rétablir</button>`:''}</div></div>`;
+}
+function thBanner(ro){
+ const d=sdDiffs(),iss=sdIssues(),stored=(S.ph.find(f=>f.id===S.cur)||{}).thresholds,old=stored&&stored._v!==NORMS_V;
+ let h='';
+ if(iss.length)h+=`<div class="thb diff">${ic('warn')}<p>À corriger : ${esc(iss.join(' ; '))}.</p></div>`;
+ if(!d.length)h+=`<div class="thb ok">${ic('check')}<p>Seuils conformes aux normes OMS appliquées au Sénégal (mise à jour ${NORMS_V.split('-').reverse().join('/')}).</p></div>`;
+ else h+=`<div class="thb diff">${ic('warn')}<p>${old?'Les normes ont été mises à jour. ':''}${d.length} réglage${d.length>1?'s':''} diffère${d.length>1?'nt':''} des normes OMS / Sénégal : ${esc(d.map(k=>TABS.flatMap(t=>t.items).find(i=>i[0]===k)[1]).join(', '))}.</p>${ro?'':`<button class="btn s p" data-act="applynorms">Appliquer les normes</button>`}</div>`;
+ return h;
+}
+function vSeuils(){
+ if(!S.cur||S.cur==='all')return `<section class="card"><h2>Seuils d’alerte</h2><p class="empty">Choisissez une pharmacie dans l’en-tête pour voir et régler ses seuils.</p></section>`;
+ sdInit();const ro=!canManage(),tab=TABS.find(t=>t.id===stab)||TABS[0];
+ return `<section class="card" id="setf"><div class="head"><div><h2>Seuils d’alerte</h2><p class="mut">${esc(phName(S.cur))} · ${ro?'consultation (modifiable par le pharmacien titulaire)':'les alertes des constantes suivent ces valeurs'}</p></div></div>
+ <div id="thban">${thBanner(ro)}</div>
+ <div class="sim"><h3>Tester une mesure</h3><div class="fg">
+  <label>Profil<select id="simP">${Object.entries(SIMP).map(([k,[l]])=>`<option value="${k}" ${k===simP?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Systolique<input id="simSys" inputmode="numeric" placeholder="ex. 150"></label><label>Diastolique<input id="simDia" inputmode="numeric" placeholder="ex. 95"></label>
+  <label>Glycémie (g/L)<input id="simGly" inputmode="decimal" placeholder="ex. 1,30"></label>
+  <label>Moment<select id="simCtx"><option value="jeun">À jeun</option><option value="post">2 h après repas</option><option value="alea">Au hasard</option></select></label></div>
+  <div id="simres">${findings([])}</div></div>
+ <div class="tabs" role="tablist">${TABS.map(t=>{const n=t.items.filter(i=>!same(SD[i[0]],DEF[i[0]])).length;return `<button class="chip ${t.id===stab?'on':''}" data-stab="${t.id}" role="tab" aria-selected="${t.id===stab}">${t.t}${n?` <span class="lv lv1">${n}</span>`:''}</button>`}).join('')}</div>
+ <div id="rulers" style="display:grid;gap:12px">${rulers()}</div>
+ <div>${tab.items.map(i=>thRow(i,ro)).join('')}</div>
+ ${ro?'':`<div class="thsave" id="thsave" ${sdDirty()?'':'hidden'}><b style="flex:1">Modifications non enregistrées</b><button class="btn s" data-act="undoset">Annuler</button><button class="btn s p" data-act="saveset">${ic('check')}Enregistrer</button></div>`}
+ <details><summary class="note" style="cursor:pointer">Sources des normes</summary><ul class="note">${Object.values(SRC).filter(x=>x.u).map(x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a></li>`).join('')}</ul><p class="note">Aides à l’orientation au comptoir, pas un diagnostic. Le diagnostic d’HTA ou de diabète se confirme par le médecin.</p></details>
+ </section>`;
+}
+function refreshSeuils(){
+ const ro=!canManage();
+ const r=$('#rulers');if(r)r.innerHTML=rulers();
+ const b=$('#thban');if(b)b.innerHTML=thBanner(ro);
+ const sv=$('#thsave');if(sv)sv.hidden=!sdDirty();
+ const sr=$('#simres');if(sr)sr.innerHTML=simOut();
+ THKEYS.forEach(k=>{const row=$('#row_'+k),nm=$('#nm_'+k);if(!row)return;const mod=!same(SD[k],DEF[k]);row.classList.toggle('mod',mod);nm.textContent=mod?'Modifié · norme : '+fmtv(DEF[k],k==='diab'||k==='diabAge'):'Conforme à la norme'});
+}
 function vReglages(){
  const mp=managedPh(),ro=!canManage()||S.cur==='all';
  const pair=(k,v)=>Array.isArray(v)?`<div class="row" style="flex-wrap:nowrap"><input id="s_${k}_0" data-s="${k}" data-i="0" type="text" inputmode="decimal" value="${fr(v[0])}" ${ro?'disabled':''} aria-label="valeur 1"><span>/</span><input id="s_${k}_1" data-s="${k}" data-i="1" type="text" inputmode="decimal" value="${fr(v[1])}" ${ro?'disabled':''} aria-label="valeur 2"></div>`:`<input id="s_${k}" data-s="${k}" type="text" inputmode="decimal" value="${fr(v)}" ${ro?'disabled':''}>`;
@@ -589,9 +725,7 @@ function vReglages(){
  ${mp.length?`<section class="card"><h2>${S.admin?'Comptes par pharmacie':'Mon équipe'}</h2>
   ${mp.map(f=>{const ms=S.members.filter(m=>m.pharmacy_id===f.id);return `<div class="head"><h3>${esc(f.name)}</h3><button class="btn s" data-act="addmem" data-id="${f.id}">${ic('plus')}Créer un compte</button></div><div class="list">${ms.map(m=>`<div class="item" style="cursor:default"><span class="t"><b>${esc(profName(m.user_id))}${m.user_id===S.me?' (vous)':''}</b><small>${ROLES[m.role]} · ${esc((S.profiles[m.user_id]||{}).email||'')}</small></span>${m.user_id!==S.me?`<div class="row">${S.admin?`<button class="btn s" data-act="resetpw" data-id="${m.user_id}">Nouveau mot de passe</button>`:''}<button class="btn s d" data-act="rmmem" data-id="${m.user_id}|${f.id}">Retirer</button></div>`:''}</div>`).join('')||'<p class="note">Aucun compte pour cette pharmacie.</p>'}</div>`}).join('')}
   <p class="note">À la création, un mot de passe provisoire s’affiche une seule fois : la personne choisit le sien à la première connexion.</p></section>`:''}
- <section class="card" id="setf"><div class="head"><h2>Seuils d’alerte${S.cur&&S.cur!=='all'?' · '+esc(phName(S.cur)):''}</h2>${ro?`<span class="note">${S.cur==='all'?'Choisissez une pharmacie dans l’en-tête pour régler ses seuils':'Modifiables par le pharmacien titulaire'}</span>`:`<div class="row"><button class="btn s" data-act="defset">Valeurs par défaut</button><button class="btn s p" data-act="saveset">${ic('check')}Enregistrer</button></div>`}</div>
-  ${SETF.map(([t,fs])=>`<h3>${t}</h3><div class="fg">${fs.map(([k,l])=>`<div style="display:grid;gap:5px"><span style="font-weight:600;font-size:14px">${l}</span>${pair(k,S.set[k])}</div>`).join('')}</div>`).join('')}
-  <p class="note">Valeurs par défaut issues des repères usuels (HTA ≥ 140/90, diabète ≥ 1,26 g/L à jeun, diabète gestationnel ≥ 0,92 g/L). À adapter aux protocoles locaux.</p></section>
+ ${vSeuils()}
  <section class="card"><h2>Mon compte</h2><p>${esc(me().name)} · ${esc((S.profiles[S.me]||{}).email||(session&&session.user.email)||'')}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
 /* ---------- rendu ---------- */
@@ -625,17 +759,21 @@ function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader
 
 /* ---------- événements ---------- */
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true)}});
-$('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
+$('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.dataset&&t.dataset.s&&SD){const v=num(t.value);if(v!=null){if(t.dataset.i!=null)SD[t.dataset.s][+t.dataset.i]=v;else SD[t.dataset.s]=v}refreshSeuils();return}
+ if(['simSys','simDia','simGly'].includes(t.id)){refreshSeuils();return}
  if(t.id==='pq'){pq=t.value;render();const n=$('#pq');n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(err){}return}
  if(view==='nouveau'&&(t.id==='f_dob'||t.id==='f_age')){readForm();const a=ageOf(F),el=$('#trn');if(el)el.textContent='Tranche d’âge : '+(a!=null?a+' ans, '+tranche(a):'à renseigner')}
  if(view==='mesure'&&(t.dataset.m||t.name==='ctx')){const p=S.patients.find(x=>x.id===mesPid);if(p)$('#live').innerHTML=findings(evaluate(p,readM()))}
 });
 document.addEventListener('change',async e=>{
  const t=e.target;
+ if(t.id==='simP'){simP=t.value;refreshSeuils();return}
+ if(t.id==='simCtx'){refreshSeuils();return}
  if(t.id==='mpid'){mesPid=t.value||null;render()}
  if(view==='mesure'&&t.name==='ctx'){const p=S.patients.find(x=>x.id===mesPid);if(p)$('#live').innerHTML=findings(evaluate(p,readM()))}
  if(view==='nouveau'&&t.dataset.t){readForm();render()}
@@ -650,6 +788,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
  const pe=e.target.closest('[data-pid]');if(pe&&!e.target.closest('[data-act]')&&!e.target.closest('a')){openP(pe.dataset.pid);return}
+ const st=e.target.closest('[data-stab]');if(st){stab=st.dataset.stab;const keep={s:$('#simSys')?.value,d:$('#simDia')?.value,g:$('#simGly')?.value,c:$('#simCtx')?.value};render();if($('#simSys')){$('#simSys').value=keep.s||'';$('#simDia').value=keep.d||'';$('#simGly').value=keep.g||'';$('#simCtx').value=keep.c||'jeun';refreshSeuils()}return}
  const tb=e.target.closest('[data-ptab],[data-pf],[data-atab],[data-ctab]');
  if(tb){if(tb.dataset.ptab)ptab=tb.dataset.ptab;if(tb.dataset.pf!=null)pf=tb.dataset.pf;if(tb.dataset.atab)atab=tb.dataset.atab;if(tb.dataset.ctab)ctab=tb.dataset.ctab;render();return}
  const b=e.target.closest('[data-act]');if(!b)return;
@@ -707,8 +846,10 @@ document.addEventListener('click',e=>{
  if(act==='retry'){if(session)start(session);else showAuth('login');return}
  if(act==='eye'){const i=b.parentNode.querySelector('input'),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=EYE[show?1:0];b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');return}
  if(act==='copy'){navigator.clipboard.writeText(b.dataset.txt).then(()=>toast('Copié'),()=>toast('Copie impossible : notez les informations à la main.'));return}
- if(act==='saveset'){const ns=JSON.parse(JSON.stringify(S.set));let bad='';document.querySelectorAll('[data-s]').forEach(el=>{const v=num(el.value);if(v==null){bad=el.id;return}if(el.dataset.i!=null)ns[el.dataset.s][+el.dataset.i]=v;else ns[el.dataset.s]=v});if(bad){toast('Une valeur n’est pas un nombre.');return}if(!S.cur||S.cur==='all'){toast('Choisissez une pharmacie dans l’en-tête.');return}const th={...ns};delete th.recontrole;run(async()=>{await chk(sb.from('dp_pharmacies').update({thresholds:th,recontrole:Math.max(1,Math.round(ns.recontrole))}).eq('id',S.cur))},'Seuils enregistrés');return}
- if(act==='defset'){S.set=clone(DEF);render();toast('Valeurs par défaut affichées : cliquez sur Enregistrer pour les appliquer.');return}
+ if(act==='saveset'){if(!S.cur||S.cur==='all'){toast('Choisissez une pharmacie dans l’en-tête.');return}const iss=sdIssues();if(iss.length){toast('À corriger : '+iss[0]);return}const th={};THKEYS.forEach(k=>{if(k!=='recontrole')th[k]=clone(SD[k])});th._v=NORMS_V;const rc=Math.max(1,Math.round(SD.recontrole||30));run(async()=>{await chk(sb.from('dp_pharmacies').update({thresholds:th,recontrole:rc}).eq('id',S.cur));SD=null},'Seuils enregistrés');return}
+ if(act==='applynorms'){SD={...clone(DEF),_ph:S.cur};render();toast('Normes OMS / Sénégal appliquées : vérifiez puis enregistrez.');return}
+ if(act==='resetk'){SD[id]=clone(DEF[id]);render();return}
+ if(act==='undoset'){SD=null;render();toast('Modifications annulées');return}
 });
 
 const EYE=['<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.2 3.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M2 2l20 20"/></svg>'];
