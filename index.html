@@ -561,7 +561,7 @@ const findingsAcc=fs=>{if(!fs.length)return '<p class="note">Aucune valeur relev
  return `<div class="list"><div class="accbar"><span class="mut">${n?n+' point'+(n>1?'s':'')+' à surveiller, ouvert'+(n>1?'s':'')+' ci-dessous':'Tout est dans les normes'}</span><button class="btn s" data-act="accall">${n===fs.length?'Tout replier':'Tout déplier'}</button></div>${fs.map(f=>`<details class="acc" style="--c:${LV[f.level][1]}"${f.level>=1?' open':''}><summary><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</summary><p>${esc(f.msg)}</p></details>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`};
 const findings=fs=>fs.length?`<div class="list">${fs.map(f=>`<div class="alrt" style="--c:${LV[f.level][1]}"><div class="row" style="justify-content:space-between"><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</div><p>${esc(f.msg)}</p></div>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`:'<p class="note">Saisissez une valeur pour voir l’évaluation.</p>';
 
-function startNew(){editing=false;step=0;F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
+function startNew(){editing=false;lienAdd=false;step=0;F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
 const STEPS=['Identité','Contacts et origine','Terrain et allergies','Photos'];
 const imgsOf=src=>src==='F'?(F.images=F.images||[]):((S.patients.find(x=>x.id===src)||{}).images||[]);
 const IMG_TAGS=['Ordonnance','Résultat d’examen','Lésion / plaie','Carte d’identité','Carnet de santé','Autre'];
@@ -571,15 +571,16 @@ function gallery(src,editable){
  return `<div class="gal">${L.map((m,i)=>`<figure><button class="th" data-act="view" data-src="${src}" data-id="${i}" aria-label="Agrandir l’image ${i+1}"><img src="${esc(m.src)}" alt="${esc(m.label||'Image '+(i+1))}" loading="lazy"></button>${src==='F'?`<input data-cap="${i}" list="imgtags" placeholder="Légende" value="${esc(m.label)}" aria-label="Légende de l’image ${i+1}"><button class="rm" data-act="rmimg" data-id="${i}" aria-label="Retirer">${ic('x')}</button>`:`<figcaption>${esc(m.label||'Sans légende')} · ${fdate(m.date)}</figcaption>`}</figure>`).join('')}</div><datalist id="imgtags">${IMG_TAGS.map(t=>`<option value="${t}">`).join('')}</datalist>`;
 }
 let VW=null;
+const isProf=m=>VW&&(VW.src==='F'?(F.photoImg?F.photoImg===m.id:!!(m.src&&F.photo===m.src)):(()=>{const p=S.patients.find(x=>x.id===VW.src);return !!(p&&m.path&&p.photoPath===m.path)})());
 function viewer(){
  const L=imgsOf(VW.src),m=L[VW.i];if(!m){closeSheet();VW=null;return}
  const p=VW.src==='F'?null:S.patients.find(x=>x.id===VW.src),ed=VW.src==='F'||(p&&canEdit(p));
  sheet(`<div class="head"><h2>${esc(m.label||'Image')}</h2><span class="mut">${VW.i+1} / ${L.length}</span></div>
  <div class="viewer"><img src="${esc(m.src)}" alt="${esc(m.label||'Image')}"></div>
  <p class="note">Ajoutée le ${fdt(m.date)}${m.by?' par '+esc(m.by):''}</p>
- ${ed?`<label>Légende<input id="vcap" list="imgtags2" value="${esc(m.label)}"></label><datalist id="imgtags2">${IMG_TAGS.map(t=>`<option value="${t}">`).join('')}</datalist>`:''}
+ ${ed?`<label>Légende<input id="vcap" list="imgtags2" value="${esc(m.label)}"></label><datalist id="imgtags2">${IMG_TAGS.map(t=>`<option value="${t}">`).join('')}</datalist><label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="vprofck" style="width:auto;min-height:0" ${isProf(m)?'checked disabled':''}>${isProf(m)?'C’est la photo de profil':'Utiliser comme photo de profil'}</label>`:''}
  <div class="row" style="justify-content:space-between"><div class="row"><button class="btn" data-act="vprev" ${L.length<2?'disabled':''} aria-label="Image précédente">${ic('back')}</button><button class="btn" data-act="vnext" ${L.length<2?'disabled':''} aria-label="Image suivante"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
- <div class="row">${ed?`<button class="btn s" data-act="vprof">Photo de profil</button><button class="btn s d" data-act="vdel">Supprimer</button>`:''}<button class="btn s p" data-act="vclose">Fermer</button></div></div>`);
+ <div class="row">${ed?`<button class="btn s p" data-act="vsave">${ic('check')}Enregistrer</button><button class="btn s d" data-act="vdel">Supprimer</button>`:''}<button class="btn s" data-act="vclose">Fermer</button></div></div>`);
 }
 function vNouveau(){
  if(!F)startNew();
@@ -591,7 +592,7 @@ function vNouveau(){
   <div class="fg">${inp('dob','Date de naissance <small>si connue</small>','date','max="'+today()+'"')}${inp('age','Ou âge déclaré (ans)','number','min="0" max="120" inputmode="numeric"')}</div>
   <p class="chip" id="trn">Tranche d’âge : ${a!=null?a+' ans, '+tranche(a):'à renseigner'}</p>`;
  if(step===1)body=`<div class="fg">${inp('tel','Téléphone personnel','tel','inputmode="tel"')}</div>
-  <h3>Contact en cas d’urgence</h3><div class="fg">${inp('urgNom','Nom')}${inp('urgLien','Lien de parenté')}${inp('urgTel','Téléphone','tel','inputmode="tel"')}</div>
+  <h3>Contact en cas d’urgence</h3><div class="fg">${inp('urgNom','Nom')}${lienSel()}${inp('urgTel','Téléphone','tel','inputmode="tel"')}</div>
   <h3>Origine</h3><div class="fg">${inp('presc','Prescripteur')}${inp('struct','Structure d’origine','text','list="structs"')}${inp('visite','Date','date')}</div>
   <datalist id="structs">${[...new Set(S.patients.map(p=>p.struct).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
  if(step===2)body=`<h3>État et terrain</h3><div class="fg">${TERR.map(([k,l])=>`<label class="ck"><input type="checkbox" data-t="${k}" ${F.terr[k]?'checked':''}>${l}</label>`).join('')}<label class="ck"><input type="checkbox" disabled ${a>=65?'checked':''}>Personne âgée <small>(auto, 65 ans et +)</small></label></div>
@@ -614,8 +615,14 @@ function vNouveau(){
  <section class="card" id="form">${body}<p id="ferr" class="note" style="color:var(--alert)"></p>
  <div class="row" style="justify-content:space-between">${step?`<button class="btn" data-act="prev">Précédent</button>`:'<span></span>'}${step<3?`<button class="btn p" data-act="next">Suivant</button>`:`<button class="btn p" data-act="savep">${ic('check')}Enregistrer le dossier</button>`}</div></section>`;
 }
+const LIENS=['Époux','Épouse','Mère','Père','Fils','Fille','Frère','Sœur','Cousin','Cousine','Oncle','Tante','Grand-parent','Tuteur','Tutrice','Ami(e)','Voisin(e)'];
+const lienCustom=()=>{try{return JSON.parse(localStorage.getItem('dp_liens')||'[]')}catch(e){return[]}};
+const lienAll=()=>{const seen=new Set(LIENS.map(x=>x.toLowerCase())),out=[...LIENS];for(const v of [...lienCustom(),...S.patients.map(p=>p.urgLien)]){const x=(v||'').trim();if(x&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());out.push(x)}}return out};
+let lienAdd=false;
+function lienSel(){const L=lienAll(),v=(F.urgLien||'').trim();let cur=L.find(x=>x.toLowerCase()===v.toLowerCase())||v;if(cur&&!L.includes(cur))L.push(cur);
+ return `<label>Lien de parenté<select id="f_urgLien" data-f="urgLien"><option value="">— Choisir —</option>${L.map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('')}<option value="__add">+ Ajouter un autre lien…</option></select>${lienAdd?`<span class="row" style="margin-top:6px;flex-wrap:nowrap"><input id="lienNew" placeholder="Ex. : belle-sœur" style="flex:1;min-width:0"><button type="button" class="btn s p" data-act="lienok">Ajouter</button></span>`:''}</label>`}
 function readForm(){
- document.querySelectorAll('#form [data-f]').forEach(el=>{if(el.type==='radio'){if(el.checked)F[el.dataset.f]=el.value}else F[el.dataset.f]=el.value});
+ document.querySelectorAll('#form [data-f]').forEach(el=>{if(el.type==='radio'){if(el.checked)F[el.dataset.f]=el.value}else if(el.value!=='__add')F[el.dataset.f]=el.value});
  document.querySelectorAll('#form [data-t]').forEach(el=>{F.terr[el.dataset.t]=el.checked?1:0});
  document.querySelectorAll('#form [data-cap]').forEach(el=>{const m=(F.images||[])[+el.dataset.cap];if(m)m.label=el.value.trim()});
  document.querySelectorAll('#form [data-ts]').forEach(el=>{F.terr[el.dataset.ts]=el.value});
@@ -773,7 +780,7 @@ function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true)}});
 $('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lienNew'){e.preventDefault();$('[data-act=lienok]').click();return}if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset&&t.dataset.s&&SD){const v=num(t.value);if(v!=null){if(t.dataset.i!=null)SD[t.dataset.s][+t.dataset.i]=v;else SD[t.dataset.s]=v}refreshSeuils();return}
@@ -794,7 +801,8 @@ document.addEventListener('change',async e=>{
   if(t.id[0]==='m'){readForm();F.images=(F.images||[]).concat(add);render();if(add.length)toast(msg)}
   else if(add.length){const p=S.patients.find(x=>x.id===curPid);run(async()=>{for(const m of add){const path=await uploadData(p.id,m.src);await chk(sb.from('dp_patient_images').insert({patient_id:p.id,path,label:'',by_name:me().name}))}await log(p,msg)},msg)}
   return}
- if(t.id==='vcap'&&VW){const m=imgsOf(VW.src)[VW.i];if(m){m.label=t.value.trim();if(VW.src!=='F')sb.from('dp_patient_images').update({label:m.label}).eq('id',m.id).then(r=>{if(r.error)toast('Erreur : '+r.error.message)});render();viewer()}return}
+ if(t.id==='f_urgLien'){if(t.value==='__add'){lienAdd=true;t.value=F.urgLien||'';render();const i=$('#lienNew');if(i)i.focus()}else{F.urgLien=t.value;lienAdd=false}return}
+ if(false&&t.id==='vcap'&&VW){const m=imgsOf(VW.src)[VW.i];if(m){m.label=t.value.trim();if(VW.src!=='F')sb.from('dp_patient_images').update({label:m.label}).eq('id',m.id).then(r=>{if(r.error)toast('Erreur : '+r.error.message)});render();viewer()}return}
  if(t.id==='camIn'||t.id==='galIn'){const f=t.files&&t.files[0];if(!f)return;try{F.photo=await shrink(f);F.photoPath=null;F.photoImg=null;render()}catch(err){toast('Image illisible, essayez une autre photo.')}}
 });
 document.addEventListener('click',e=>{
@@ -820,6 +828,12 @@ document.addEventListener('click',e=>{
  if(act==='view'){if(b.dataset.src==='F')readForm();VW={src:b.dataset.src,i:+id};viewer();return}
  if(act==='vprev'||act==='vnext'){const n=imgsOf(VW.src).length;VW.i=(VW.i+(act==='vnext'?1:-1)+n)%n;viewer();return}
  if(act==='vclose'){VW=null;closeSheet();return}
+ if(act==='lienok'){const v=($('#lienNew').value||'').trim();if(!v){toast('Saisissez le lien.');return}readForm();const L=lienCustom();if(!lienAll().some(x=>x.toLowerCase()===v.toLowerCase())){L.push(v);localStorage.setItem('dp_liens',JSON.stringify(L))}F.urgLien=lienAll().find(x=>x.toLowerCase()===v.toLowerCase())||v;lienAdd=false;render();toast('Lien ajouté');return}
+ if(act==='vsave'){const m=imgsOf(VW.src)[VW.i];if(!m)return;const lab=(($('#vcap')||{}).value||'').trim(),ck=$('#vprofck'),prof=ck&&ck.checked&&!ck.disabled;
+  if(VW.src==='F'){m.label=lab;if(prof){F.photo=m.src;F.photoPath=m.path||null;F.photoImg=m.id}VW=null;closeSheet();render();toast(prof?'Image enregistrée, photo de profil choisie':'Image enregistrée');return}
+  const p=S.patients.find(x=>x.id===VW.src),chg=lab!==(m.label||'');VW=null;closeSheet();
+  if(!chg&&!prof){toast('Aucune modification');return}
+  run(async()=>{if(chg)await chk(sb.from('dp_patient_images').update({label:lab}).eq('id',m.id));if(prof){await chk(sb.from('dp_patients').update({photo_path:m.path}).eq('id',p.id));await log(p,'photo de profil changée')}},'Image enregistrée');return}
  if(act==='vprof'){const m=imgsOf(VW.src)[VW.i];if(VW.src==='F'){F.photo=m.src;F.photoPath=m.path||null;F.photoImg=m.id;VW=null;closeSheet();render();toast('Photo de profil choisie');return}const p=S.patients.find(x=>x.id===VW.src);VW=null;closeSheet();run(async()=>{await chk(sb.from('dp_patients').update({photo_path:m.path}).eq('id',p.id));await log(p,'photo de profil changée')},'Photo de profil mise à jour');return}
  if(act==='vdel'){const L=imgsOf(VW.src),m=L[VW.i];if(VW.src==='F'){L.splice(VW.i,1);if(F.photoImg===m.id){F.photo='';F.photoImg=null;F.photoPath=null}render();if(!L.length){VW=null;closeSheet()}else{VW.i=Math.min(VW.i,L.length-1);viewer()}return}const p=S.patients.find(x=>x.id===VW.src);VW=null;closeSheet();run(async()=>{await chk(sb.from('dp_patient_images').delete().eq('id',m.id));await sb.storage.from(BUCKET).remove([m.path]);if(p.photoPath===m.path)await chk(sb.from('dp_patients').update({photo_path:null}).eq('id',p.id));await log(p,'image supprimée')},'Image supprimée');return}
  if(act==='rmimg'){readForm();F.images.splice(+id,1);render();return}
