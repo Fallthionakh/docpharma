@@ -91,6 +91,9 @@ details.acc[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 details.acc>p{margin:0;padding:0 14px 12px}
 details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t small{color:var(--mut);font-size:13px}
 .accb{display:grid;gap:10px;padding:0 14px 14px}
+.dupw{display:grid;gap:10px;margin-top:12px;padding:14px;border-radius:14px;background:light-dark(#fff8eb,#2a2210);border:1px solid light-dark(#f5d9a8,#5c4618)}.dupw p{margin:0}
+.dup{display:grid;gap:8px;background:var(--card);border-radius:12px;padding:12px;border-left:4px solid var(--warn)}.dup.sure{border-left-color:var(--alert)}.dup>.row>span:first-child{min-width:0}.dup .lv{flex:none;white-space:nowrap}
+.idnum{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,Menlo,monospace;font-weight:700;background:var(--soft);color:var(--pri);border-radius:999px;padding:3px 12px;font-size:14px}
 .ai{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.ai p{margin:0}
 .accbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -366,7 +369,7 @@ async function load(){
  S.admin=sa.some(x=>x.user_id===S.me);
  S.members=mb;
  const urls=await signMany([...pt.map(x=>x.photo_path).filter(Boolean),...im.map(x=>x.path)]);
- S.patients=pt.map(r=>({id:r.id,num:r.num||'',ph:r.pharmacy_id,nom:r.nom,prenom:r.prenom,sexe:r.sexe,dob:r.dob||'',age:str(r.age),tel:r.tel||'',urgNom:r.urg_nom||'',urgLien:r.urg_lien||'',urgTel:r.urg_tel||'',presc:r.presc||'',struct:r.struct||'',visite:r.visite||'',terr:r.terr||{},autre:r.autre||'',allergies:r.allergies||[],photoPath:r.photo_path||null,photo:r.photo_path?(urls[r.photo_path]||''):'',images:im.filter(i=>i.patient_id===r.id).map(i=>({id:i.id,path:i.path,src:urls[i.path]||'',label:i.label||'',date:i.created_at,by:i.by_name||''})),created:r.created_at,by:''}));
+ S.patients=pt.map(r=>({id:r.id,num:r.num||'',ph:r.pharmacy_id,nom:r.nom,prenom:r.prenom,sexe:r.sexe,dob:r.dob||'',age:str(r.age),tel:r.tel||'',cin:r.cin||'',passeport:r.passeport||'',adresse:r.adresse||'',urgNom:r.urg_nom||'',urgLien:r.urg_lien||'',urgTel:r.urg_tel||'',presc:r.presc||'',struct:r.struct||'',visite:r.visite||'',terr:r.terr||{},autre:r.autre||'',allergies:r.allergies||[],photoPath:r.photo_path||null,photo:r.photo_path?(urls[r.photo_path]||''):'',images:im.filter(i=>i.patient_id===r.id).map(i=>({id:i.id,path:i.path,src:urls[i.path]||'',label:i.label||'',date:i.created_at,by:i.by_name||''})),created:r.created_at,by:''}));
  S.vitals=vi.map(r=>({id:r.id,pid:r.patient_id,date:r.taken_at,poids:str(r.poids),taille:str(r.taille),sys:str(r.sys),dia:str(r.dia),pouls:str(r.pouls),gly:str(r.gly),ctx:r.ctx||'jeun',temp:str(r.temp),notes:r.notes||'',by:r.by_name||''}));
  S.alerts=al.map(r=>({id:r.id,pid:r.patient_id,vid:r.vital_id,date:r.created_at,type:r.type,level:r.level,value:r.value||'',msg:r.msg||'',status:r.status,comment:r.comment||''}));
  S.shares=sh.map(r=>({id:r.id,pid:r.patient_id,from:r.from_pharmacy,to:r.to_pharmacy,motif:r.motif||'',access:r.access,date:ymd(r.created_at),exp:r.expires||'',revoked:r.revoked}));
@@ -378,7 +381,7 @@ async function load(){
 }
 async function uploadData(pid,dataUrl){const blob=await (await fetch(dataUrl)).blob();const path=pid+'/'+crypto.randomUUID()+'.jpg';await chk(sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg'}));return path}
 async function savePatient(D,wasEdit){
- const row={nom:D.nom.trim().toUpperCase(),prenom:D.prenom.trim(),sexe:D.sexe,dob:D.dob||null,age:D.dob?null:(num(D.age)!=null?Math.round(num(D.age)):null),tel:D.tel||'',urg_nom:D.urgNom||'',urg_lien:D.urgLien||'',urg_tel:D.urgTel||'',presc:D.presc||'',struct:D.struct||'',visite:D.visite||null,terr:D.terr||{},autre:D.autre||'',allergies:D.allergies||[]};
+ const row={nom:D.nom.trim().toUpperCase(),prenom:D.prenom.trim(),sexe:D.sexe,dob:D.dob||null,age:D.dob?null:(num(D.age)!=null?Math.round(num(D.age)):null),tel:(D.tel||'').trim(),cin:(D.cin||'').trim().toUpperCase(),passeport:(D.passeport||'').trim().toUpperCase(),adresse:(D.adresse||'').trim(),urg_nom:D.urgNom||'',urg_lien:D.urgLien||'',urg_tel:D.urgTel||'',presc:D.presc||'',struct:D.struct||'',visite:D.visite||null,terr:D.terr||{},autre:D.autre||'',allergies:D.allergies||[]};
  const p=wasEdit?await chk(sb.from('dp_patients').update(row).eq('id',D.id).select().single()):await chk(sb.from('dp_patients').insert({...row,pharmacy_id:S.cur}).select().single());
  const pid=p.id,old=wasEdit?S.patients.find(x=>x.id===pid):null,orig=old?old.images:[],imgs=D.images||[],pathOf={};
  for(const o of orig)if(!imgs.some(i=>i.id===o.id)){await chk(sb.from('dp_patient_images').delete().eq('id',o.id));await sb.storage.from(BUCKET).remove([o.path])}
@@ -516,7 +519,7 @@ function alertCard(a){
 function vPatients(){
  let list=ptab==='shared'?shared():own();
  const q=pq.trim().toLowerCase();
- if(q)list=list.filter(p=>(pName(p)+' '+p.nom+' '+p.prenom+' '+p.num+' '+p.tel).toLowerCase().includes(q)||p.tel.replace(/\s/g,'').includes(q.replace(/\s/g,'')));
+ if(q)list=list.filter(p=>(pName(p)+' '+p.nom+' '+p.prenom+' '+p.num+' '+p.tel+' '+(p.cin||'')+' '+(p.passeport||'')).toLowerCase().includes(q)||p.tel.replace(/\s/g,'').includes(q.replace(/\s/g,'')));
  const FL={hta:p=>p.terr.hta,diabete:p=>p.terr.diabete,grossesse:p=>p.terr.grossesse,agee:p=>(ageOf(p)??0)>=65,allergie:p=>p.allergies.length,alerte:p=>S.alerts.some(a=>a.pid===p.id&&a.status!=='traitée'&&a.level>=2)};
  if(pf)list=list.filter(FL[pf]);
  list=list.slice().sort((a,b)=>a.nom.localeCompare(b.nom));
@@ -546,7 +549,7 @@ function vPatient(){
  return `<div class="row"><button class="btn s" data-go="patients">${ic('back')}Patients</button></div>
  ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:''}
  <section class="card"><div class="row" style="align-items:flex-start;gap:18px">${avatar(p,'xl')}<div style="flex:1;display:grid;gap:6px;min-width:220px">
-  <h1>${esc(pName(p))}</h1><p class="mut">${esc(p.num)} · ${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})</p>
+  <h1>${esc(pName(p))}</h1><p><span class="idnum" title="Identifiant unique DOCPHARMA, valable dans toutes les pharmacies">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})${p.cin?' · CIN '+esc(p.cin):''}${p.passeport?' · Passeport '+esc(p.passeport):''}${p.adresse?' · '+esc(p.adresse):''}</p>
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
@@ -572,7 +575,7 @@ const findingsAcc=fs=>{if(!fs.length)return '<p class="note">Aucune valeur relev
  return `<div class="list"><div class="accbar"><span class="mut">${n?n+' point'+(n>1?'s':'')+' à surveiller, ouvert'+(n>1?'s':'')+' ci-dessous':'Tout est dans les normes'}</span><button class="btn s" data-act="accall">${n===fs.length?'Tout replier':'Tout déplier'}</button></div>${fs.map(f=>`<details class="acc" style="--c:${LV[f.level][1]}"${f.level>=1?' open':''}><summary><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</summary><p>${esc(f.msg)}</p></details>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`};
 const findings=fs=>fs.length?`<div class="list">${fs.map(f=>`<div class="alrt" style="--c:${LV[f.level][1]}"><div class="row" style="justify-content:space-between"><b>${esc(f.type)} : ${esc(f.value)}</b>${badge(f.level)}</div><p>${esc(f.msg)}</p></div>`).join('')}<p class="note">Aide à l’orientation, pas un diagnostic. En cas de doute, orienter vers un médecin.</p></div>`:'<p class="note">Saisissez une valeur pour voir l’évaluation.</p>';
 
-function startNew(){editing=false;lienAdd=false;step=0;F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
+function startNew(){editing=false;lienAdd=false;step=0;DUP={list:[],key:'',no:new Set()};F={nom:'',prenom:'',sexe:'',dob:'',age:'',tel:'',cin:'',passeport:'',adresse:'',urgNom:'',urgLien:'',urgTel:'',presc:'',struct:'',visite:today(),terr:{},autre:'',allergies:[],photo:'',images:[]}}
 const STEPS=['Identité','Contacts et origine','Terrain et allergies','Photos'];
 const imgsOf=src=>src==='F'?(F.images=F.images||[]):((S.patients.find(x=>x.id===src)||{}).images||[]);
 const IMG_TAGS=['Ordonnance','Résultat d’examen','Lésion / plaie','Carte d’identité','Carnet de santé','Autre'];
@@ -601,9 +604,12 @@ function vNouveau(){
  if(step===0)body=`<div class="fg">${inp('nom','Nom','text','autocomplete="off"')}${inp('prenom','Prénom','text','autocomplete="off"')}</div>
   <div class="seg" role="radiogroup" aria-label="Sexe"><label><input type="radio" name="sexe" data-f="sexe" value="F" ${F.sexe==='F'?'checked':''}>Femme</label><label><input type="radio" name="sexe" data-f="sexe" value="M" ${F.sexe==='M'?'checked':''}>Homme</label></div>
   <div class="fg">${inp('dob','Date de naissance <small>si connue</small>','date','max="'+today()+'"')}${inp('age','Ou âge déclaré (ans)','number','min="0" max="120" inputmode="numeric"')}</div>
-  <p class="chip" id="trn">Tranche d’âge : ${a!=null?a+' ans, '+tranche(a):'à renseigner'}</p>`;
- if(step===1)body=`<div class="fg">${inp('tel','Téléphone personnel','tel','inputmode="tel"')}</div>
-  <h3>Contact en cas d’urgence</h3><div class="fg">${inp('urgNom','Nom')}${lienSel()}${inp('urgTel','Téléphone','tel','inputmode="tel"')}</div>
+  <p class="chip" id="trn">Tranche d’âge : ${a!=null?a+' ans, '+tranche(a):'à renseigner'}</p>
+  <h3>Identification <small class="mut">au moins une des trois</small></h3>
+  <div class="fg">${inp('tel','Téléphone personnel','tel','inputmode="tel" autocomplete="off"')}${inp('cin','N° CIN','text','autocomplete="off" style="text-transform:uppercase"')}${inp('passeport','N° de passeport','text','autocomplete="off" style="text-transform:uppercase"')}</div>
+  ${inp('adresse','Adresse <small>quartier, ville</small>','text','autocomplete="off"')}
+  <div id="dups">${dupBox()}</div>`;
+ if(step===1)body=`<h3>Contact en cas d’urgence</h3><div class="fg">${inp('urgNom','Nom')}${lienSel()}${inp('urgTel','Téléphone','tel','inputmode="tel"')}</div>
   <h3>Origine</h3><div class="fg">${inp('presc','Prescripteur')}${inp('struct','Structure d’origine','text','list="structs"')}${inp('visite','Date','date')}</div>
   <datalist id="structs">${[...new Set(S.patients.map(p=>p.struct).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
  if(step===2)body=`<h3>État et terrain</h3><div class="fg">${TERR.map(([k,l])=>`<label class="ck"><input type="checkbox" data-t="${k}" ${F.terr[k]?'checked':''}>${l}</label>`).join('')}<label class="ck"><input type="checkbox" disabled ${a>=65?'checked':''}>Personne âgée <small>(auto, 65 ans et +)</small></label></div>
@@ -615,7 +621,7 @@ function vNouveau(){
  if(step===3)body=`<h3>Photo de profil</h3><div class="g2"><div style="display:grid;gap:12px;justify-items:start"><div class="photo">${F.photo?`<img src="${esc(F.photo)}" alt="Photo du patient">`:`<span class="mut" style="text-align:center;padding:20px">${ic('cam')}<br>Aucune photo</span>`}</div>
   <div class="row"><label class="btn p">${ic('cam')}${F.photo?'Reprendre la photo':'Prendre une photo'}<input type="file" id="camIn" accept="image/*" capture="environment" hidden></label><label class="btn">Choisir une image<input type="file" id="galIn" accept="image/*" hidden></label>${F.photo?'<button class="btn d" data-act="rmphoto">Retirer</button>':''}</div>
   <p class="note">Sur téléphone et tablette, « Prendre une photo » ouvre directement la caméra arrière. L’image est réduite avant l’enregistrement.</p></div>
-  <div class="card" style="background:var(--soft);border:0"><h3>Récapitulatif</h3><p><b>${esc(F.prenom)} ${esc(F.nom.toUpperCase())}</b>, ${F.sexe==='F'?'femme':'homme'}, ${a??'?'} ans (${tranche(a)})</p><p>Tél. ${esc(F.tel||'—')} · urgence : ${esc(F.urgNom||'—')} ${esc(F.urgTel)}</p><p>Prescripteur : ${esc(F.presc||'—')} · ${esc(F.struct||'—')}</p><p>Terrain : ${esc(TERR.filter(([k])=>F.terr[k]).map(x=>x[1]).join(', ')||'aucun')}</p><p>Allergies : ${esc(F.allergies.map(x=>x.label).join(', ')||'aucune')}</p><p>Images jointes : ${(F.images||[]).length}</p></div></div>
+  <div class="card" style="background:var(--soft);border:0"><h3>Récapitulatif</h3><p><b>${esc(F.prenom)} ${esc(F.nom.toUpperCase())}</b>, ${F.sexe==='F'?'femme':'homme'}, ${a??'?'} ans (${tranche(a)})</p><p>Tél. ${esc(F.tel||'—')}${F.cin?' · CIN '+esc(F.cin.toUpperCase()):''}${F.passeport?' · Passeport '+esc(F.passeport.toUpperCase()):''}</p><p>Urgence : ${esc(F.urgNom||'—')} ${esc(F.urgTel)}</p><p>Prescripteur : ${esc(F.presc||'—')} · ${esc(F.struct||'—')}</p><p>Terrain : ${esc(TERR.filter(([k])=>F.terr[k]).map(x=>x[1]).join(', ')||'aucun')}</p><p>Allergies : ${esc(F.allergies.map(x=>x.label).join(', ')||'aucune')}</p><p>Images jointes : ${(F.images||[]).length}</p></div></div>
   <h3>Autres photos et documents <small class="mut">(${(F.images||[]).length})</small></h3>
   <div class="row"><label class="btn p">${ic('cam')}Prendre une photo<input type="file" id="mCam" accept="image/*" capture="environment" hidden></label><label class="btn">${ic('plus')}Ajouter plusieurs images<input type="file" id="mGal" accept="image/*" multiple hidden></label></div>
   <p class="note">Ordonnances, résultats d’examens, plaies… Vous pouvez en ajouter autant que nécessaire et les agrandir d’un toucher.</p>
@@ -638,9 +644,24 @@ function readForm(){
  document.querySelectorAll('#form [data-cap]').forEach(el=>{const m=(F.images||[])[+el.dataset.cap];if(m)m.label=el.value.trim()});
  document.querySelectorAll('#form [data-ts]').forEach(el=>{F.terr[el.dataset.ts]=el.value});
 }
+let DUP={list:[],key:'',no:new Set()},dupT=null;
+const dupSure=()=>DUP.list.find(d=>!DUP.no.has(d.id)&&(d.raisons.includes('CIN')||d.raisons.includes('passeport')||d.score>=90));
+async function dupCheck(){if(!F||view!=='nouveau')return;const k=JSON.stringify([F.nom,F.prenom,F.tel,F.cin,F.passeport,F.adresse].map(x=>(x||'').trim().toLowerCase()));if(k===DUP.key)return;DUP.key=k;
+ const enough=(F.nom||'').trim().length>=2||(F.tel||'').replace(/\D/g,'').length>=7||(F.cin||'').trim().length>=4||(F.passeport||'').trim().length>=4;
+ if(!enough){DUP.list=[];const b=$('#dups');if(b)b.innerHTML=dupBox();return}
+ const {data,error}=await sb.rpc('dp_find_similar',{p_nom:F.nom||'',p_prenom:F.prenom||'',p_tel:F.tel||'',p_cin:F.cin||'',p_passeport:F.passeport||'',p_adresse:F.adresse||'',p_exclude:editing&&F.id?F.id:null});
+ if(error||DUP.key!==k)return;DUP.list=data||[];const b=$('#dups');if(b)b.innerHTML=dupBox()}
+function dupBox(){const L=(DUP.list||[]).filter(d=>!DUP.no.has(d.id));if(!L.length)return '';
+ return `<div class="dupw"><p><b>${ic('users')} ${L.length>1?L.length+' patients ressemblent':'Un patient ressemble'} à celui que vous saisissez</b><br><small class="mut">Vérifiez avant de créer un doublon. Chaque patient garde un identifiant unique, valable dans toutes les pharmacies.</small></p>
+ ${L.map(d=>{const sure=d.raisons.includes('CIN')||d.raisons.includes('passeport')||d.score>=90;return `<div class="dup${sure?' sure':''}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:start"><span><b>${esc(d.prenom)} ${esc(d.nom)}</b><br><small class="mut">${esc(d.num||'')} · ${d.sexe==='F'?'Femme':'Homme'}${d.age!=null?' · '+d.age+' ans':''} · ${esc(d.pharmacy||'')}${d.tel?' · '+esc(d.tel):''}</small></span><span class="lv ${sure?'lv1':'lv2'}">${sure?'Très probable':'Possible'}</span></div>
+ <div class="row" style="gap:6px">${d.raisons.map(r=>`<span class="chip">${esc(r)}</span>`).join('')}</div>
+ <div class="row">${d.can_read?`<button class="btn s p" data-act="dupopen" data-id="${d.id}">Ouvrir cette fiche</button>`:`<span class="note">Fiche d’une autre pharmacie : demandez-lui de vous la partager (n° ${esc(d.num||'')}).</span>`}<button class="btn s" data-act="dupno" data-id="${d.id}">Ce n’est pas lui</button></div></div>`}).join('')}</div>`}
 function validate(){
- if(step===0){if(!F.nom.trim()||!F.prenom.trim())return 'Le nom et le prénom sont obligatoires.';if(!F.sexe)return 'Indiquez le sexe.';if(!F.dob&&num(F.age)==null)return 'Indiquez la date de naissance ou l’âge.';const a=ageOf(F);if(a<0||a>120)return 'L’âge semble incorrect.'}
- if(step===1){const bad=[F.tel,F.urgTel].find(t=>t&&!/^[+\d][\d\s.-]{5,}$/.test(t.trim()));if(bad)return 'Numéro de téléphone invalide : '+bad}
+ if(step===0){if(!F.nom.trim()||!F.prenom.trim())return 'Le nom et le prénom sont obligatoires.';if(!F.sexe)return 'Indiquez le sexe.';if(!F.dob&&num(F.age)==null)return 'Indiquez la date de naissance ou l’âge.';const a=ageOf(F);if(a<0||a>120)return 'L’âge semble incorrect.';
+  if(![F.tel,F.cin,F.passeport].some(x=>(x||'').trim()))return 'Renseignez au moins le téléphone, la CIN ou le numéro de passeport.';
+  if(F.tel&&!/^[+\d][\d\s.-]{5,}$/.test(F.tel.trim()))return 'Numéro de téléphone invalide : '+F.tel;
+  const sure=dupSure();if(sure)return `Ce patient semble déjà exister (${sure.raisons.join(', ')} identiques, n° ${sure.num}). Ouvrez sa fiche ou touchez « Ce n’est pas lui » pour continuer.`}
+ if(step===1){const bad=[F.urgTel].find(t=>t&&!/^[+\d][\d\s.-]{5,}$/.test(t.trim()));if(bad)return 'Numéro de téléphone invalide : '+bad}
  if(step===2&&F.terr.grossesse&&F.sexe!=='F')return 'La grossesse ne peut être cochée que pour une femme.';
  return '';
 }
@@ -794,6 +815,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;close
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.acc;if(k){e.target.open?AOPEN.add(k):AOPEN.delete(k)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lienNew'){e.preventDefault();$('[data-act=lienok]').click();return}if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
+ if(view==='nouveau'&&step===0&&e.target.dataset&&['nom','prenom','tel','cin','passeport','adresse'].includes(e.target.dataset.f)){F[e.target.dataset.f]=e.target.value;clearTimeout(dupT);dupT=setTimeout(dupCheck,450)}
  const t=e.target;
  if(t.dataset&&t.dataset.s&&SD){const v=num(t.value);if(v!=null){if(t.dataset.i!=null)SD[t.dataset.s][+t.dataset.i]=v;else SD[t.dataset.s]=v}refreshSeuils();return}
  if(['simSys','simDia','simGly'].includes(t.id)){refreshSeuils();return}
@@ -832,7 +854,9 @@ document.addEventListener('click',e=>{
  if(act==='done'){const a=S.alerts.find(x=>x.id===id);sheet(`<h2>Traiter l’alerte</h2><p>${esc(a.type)} ${esc(a.value)} : ${esc(a.msg)}</p><label>Action menée<textarea id="dcom" placeholder="Ex. patient appelé, orienté vers le médecin traitant"></textarea></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="done2" data-id="${a.id}">${ic('check')}Marquer traitée</button></div>`);return}
  if(act==='done2'){const a=S.alerts.find(x=>x.id===id),p=S.patients.find(x=>x.id===a.pid),c=$('#dcom').value.trim();closeSheet();run(async()=>{await chk(sb.from('dp_alerts').update({status:'traitée',comment:c,handled_by:S.me}).eq('id',id));await log(p,'alerte '+a.type.toLowerCase()+' traitée')},'Alerte traitée');return}
  if(act==='close'){closeSheet();return}
- if(act==='next'){readForm();const er=validate();if(er){$('#ferr').textContent=er;return}step++;render(true);return}
+ if(act==='dupno'){DUP.no.add(id);$('#dups').innerHTML=dupBox();const fe=$('#ferr');if(fe)fe.textContent='';return}
+ if(act==='dupopen'){F=null;editing=false;openP(id);return}
+ if(act==='next'){readForm();const go1=()=>{const er=validate();if(er){$('#ferr').textContent=er;return}step++;render(true)};if(step===0){clearTimeout(dupT);dupCheck().then(go1)}else go1();return}
  if(act==='prev'){readForm();step--;render(true);return}
  if(act==='cancelnew'){const back=editing?F.id:null;F=null;editing=false;if(back)openP(back);else go('patients');return}
  if(act==='addall'){readForm();const l=$('#alLab').value.trim();if(!l){$('#ferr').textContent='Saisissez le nom de l’allergène.';return}F.allergies.push({label:l,sev:$('#alSev').value});render();return}
@@ -851,12 +875,13 @@ document.addEventListener('click',e=>{
  if(act==='rmimg'){readForm();F.images.splice(+id,1);render();return}
  if(act==='rmphoto'){F.photo='';F.photoPath=null;F.photoImg=null;render();return}
  if(act==='savep'){readForm();
+  if(![F.tel,F.cin,F.passeport].some(x=>(x||'').trim())){step=0;render(true);$('#ferr').textContent='Renseignez au moins le téléphone, la CIN ou le numéro de passeport.';return}
   if(F.terr.grossesse&&F.sexe!=='F')F.terr.grossesse=0;
   if(!editing&&(!S.cur||S.cur==='all')){toast('Choisissez d’abord une pharmacie dans l’en-tête.');return}
   const D=F,wasEdit=editing;
   run(async()=>{const pid=await savePatient(D,wasEdit);F=null;editing=false;curPid=pid;mesPid=pid;view='patient'},wasEdit?'Dossier mis à jour':'Dossier créé',true);
   return}
- if(act==='edit'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));editing=true;step=0;view='nouveau';render(true);return}
+ if(act==='edit'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));editing=true;step=0;DUP={list:[],key:'',no:new Set()};view='nouveau';render(true);return}
  if(act==='savem'){const p=S.patients.find(x=>x.id===mesPid),v=readM();
   if(![v.poids,v.sys,v.dia,v.gly,v.temp,v.pouls].some(x=>x)){toast('Saisissez au moins une valeur.');return}
   if((v.sys&&!v.dia)||(!v.sys&&v.dia)){toast('Saisissez la tension systolique et diastolique.');return}
