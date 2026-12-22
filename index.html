@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DOCPHARMA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0a7a5a">
 <meta name="claude:search" content="Application d'une application de dossier pharmaceutique patient pour pharmacies. On y crée des fiches patients avec photo et galerie d'images, on saisit poids, taille, tension et glycémie avec alertes colorées selon l'âge et l'état, et on suit un tableau de bord avec graphiques. Interface mobile et tablette vert pharmacie et blanc, avec plusieurs pharmacies, rôles et partage de patients.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1613);--card:light-dark(#ffffff,#13211d);--soft:light-dark(#eef6f2,#182b26);--ink:light-dark(#0f1f1a,#e7f1ed);--mut:light-dark(#566a63,#9cb2aa);--line:light-dark(#dce6e1,#25372f);--pri:light-dark(#0a7a5a,#33c493);--prik:light-dark(#ffffff,#06251b);--head:#06573f;--headbg:light-dark(rgba(236,247,242,.92),rgba(19,33,29,.92));--headink:light-dark(#06573f,#e7f1ed);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);--alert:light-dark(#dc2626,#f87171);--urg:light-dark(#7c3aed,#a78bfa)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[data-pn]:empty{display:none}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0}
@@ -894,9 +899,64 @@ function vReglages(){
   <p class="note">À la création, un mot de passe provisoire s’affiche une seule fois : la personne choisit le sien à la première connexion. L’accès d’un client patient se crée depuis sa fiche.</p></section>`:''}
  <details class="card"><summary style="cursor:pointer;font-weight:800">Qui peut faire quoi ?</summary><div class="list" style="margin-top:12px">${DROITS.map(([k,t])=>`<p><b>${ROLES[k]}</b>${me().role===k?' <span class="lv lv0">Vous</span>':''}<br><span class="mut">${t}</span></p>`).join('')}<p class="note">Pharmacie suspendue : tout reste consultable, plus rien ne peut être ajouté ni modifié. Les messages restent lisibles ; l’équipe peut seulement écrire au super admin.</p></div></details>
  ${vSeuils()}
- <section class="card"><h2>Mon compte</h2><p>${esc(me().name)} · ${esc((S.profiles[S.me]||{}).email||(session&&session.user.email)||'')}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
+ <section class="card"><h2>Mon compte</h2><p>${esc(me().name)} · ${esc((S.profiles[S.me]||{}).email||(session&&session.user.email)||'')}</p>${pnSlot('row')}<div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
 const DROITS=[['super_admin','Crée, modifie, suspend ou réactive les pharmacies. Gère tous les comptes et voit toutes les pharmacies. Tient l’annuaire des organisations de santé, de leurs services et conseillers. Écrit à tous les professionnels, sans lire les échanges entre une pharmacie et ses patients.'],['pharmacien','Gère sa pharmacie : informations générales, seuils d’alerte, équipe, partages et accès des patients. Saisit aussi les données et les rendez-vous.'],['assistant','Saisit les données : dossiers, constantes, photos, rendez-vous et suivi des alertes. Échange avec l’équipe et les patients. Ne gère ni les comptes ni les réglages.'],['conseiller','Répond aux patients qui contactent son service et leur fixe un rendez-vous, pour eux ou pour un proche. Ne voit aucun dossier.'],['patient','Consulte uniquement son propre dossier, sans rien modifier. Peut écrire à sa pharmacie, l’appeler ou la joindre sur WhatsApp, et demander un rendez-vous à un conseiller.']];
+/* ---------- notifications (application fermée) ----------
+ Le choix est gardé par compte sur cet appareil : 1 = activées, 0 = « Plus tard ». L'abonnement est retiré à la
+ déconnexion et repris à la connexion suivante du même compte. */
+const PN={st:'',busy:false,reg:null,key:null};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pnApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pnAll=()=>{try{return JSON.parse(localStorage.getItem('dp-push')||'{}')||{}}catch(e){return{}}};
+const pnSet=v=>{const o=pnAll();o[S.me]=v;try{localStorage.setItem('dp-push',JSON.stringify(o))}catch(e){}};
+const pnB64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+if('serviceWorker' in navigator){
+ PN.reg=navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready);PN.reg.catch(e=>console.warn('Notifications :',e));
+ navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(!session||!S.me)return;/* une saisie en cours n'est pas interrompue */if(d.dp==='go'&&$('#auth').hidden&&$('#sheet').hidden&&!NW&&!['nouveau','mesure'].includes(view)&&VIEWS.includes(d.view))go(d.view);if(d.dp)msgPoll()});
+}
+const pnCan=()=>!!PN.reg&&'PushManager' in window&&'Notification' in window;
+const pnSub=async()=>pnCan()?(await PN.reg).pushManager.getSubscription():null;
+async function pnReg(){
+ if(!PN.key)PN.key=await chk(sb.rpc('dp_push_key'));
+ if(!PN.key)throw new Error('le service de notifications n’est pas encore prêt');
+ const pm=(await PN.reg).pushManager;let s=await pm.getSubscription();
+ if(s&&s.options.applicationServerKey&&pnB64(s.options.applicationServerKey)!==PN.key){await s.unsubscribe();s=null}
+ if(!s)s=await pm.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PN.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});
+ const j=s.toJSON();await chk(sb.rpc('dp_push_on',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}));
+}
+// À chaque ouverture : état de cet appareil, et abonnement remis à jour si le compte l'avait activé
+async function pnStart(){
+ const u=S.me;let st;
+ if(!pnCan())st=IOS&&!pnApp()?'ios':'non';
+ else if(Notification.permission==='denied')st='bloque';
+ else if(Notification.permission==='granted'&&pnAll()[u]===1){try{await pnReg();st='on'}catch(e){console.warn('Notifications :',e);st='off'}}
+ else st='off';
+ if(S.me!==u)return;PN.st=st;pnDraw();
+}
+async function pnClear(){try{if(!pnCan())return;const r=await PN.reg;(await r.getNotifications()).forEach(n=>n.close());const s=await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){console.warn('Notifications :',e)}}
+const PNT={
+ off:['Être prévenu sur cet appareil',' : une notification arrive même quand DOCPHARMA est fermée. Elle ne montre aucune donnée de santé.'],
+ on:['Notifications activées','Cet appareil vous prévient même quand DOCPHARMA est fermée. La déconnexion les arrête.'],
+ ios:['Être prévenu sur votre iPhone ou iPad','Apple demande d’abord d’ajouter DOCPHARMA à l’écran d’accueil : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite DOCPHARMA avec la nouvelle icône, connectez-vous et activez les notifications.'],
+ bloque:['Notifications bloquées','Elles sont refusées sur cet appareil. Sur Android : touchez l’icône à gauche de l’adresse du site, puis Autorisations, Notifications, Autoriser. Sur iPhone : Réglages, Notifications, DOCPHARMA. Rouvrez ensuite DOCPHARMA.'],
+ non:['Notifications indisponibles ici','Ce navigateur ne les permet pas. Ouvrez DOCPHARMA dans Chrome sur Android, ou mettez à jour votre iPhone (iOS 16.4 au minimum).']};
+const pnTxt=()=>(PN.st==='off'?isClient()?'Nouveau message, rendez-vous fixé, reporté ou annulé, rappels':isCouns()?'Nouveau message, demande ou annulation de rendez-vous':'Nouveau message d’un patient ou d’un collègue':'')+PNT[PN.st][1];
+const pnBtns=home=>PN.st==='off'?`<button class="btn s p" data-act="pnon" ${PN.busy?'disabled':''}>${ic('bell')}Activer les notifications</button>${home?'<button class="btn s" data-act="pnlater">Plus tard</button>':''}`:PN.st==='on'?`<button class="btn s" data-act="pntest">Envoyer un essai</button><button class="btn s" data-act="pnoff" ${PN.busy?'disabled':''}>Désactiver</button>`:home?'<button class="btn s" data-act="pnlater">Plus tard</button>':'';
+// Proposition sur l'accueil : seulement si le compte n'a pas encore répondu sur cet appareil
+const pnHome=()=>{const t=PNT[PN.st];return (PN.st==='off'||PN.st==='ios')&&pnAll()[S.me]===undefined?`<section class="card" role="region" aria-label="Notifications"><h2>${t[0]}</h2><p>${pnTxt()}</p><div class="row">${pnBtns(true)}</div></section>`:''};
+const pnRow=()=>{const t=PNT[PN.st];return t?`<div class="list"><h3>${t[0]}</h3><p class="note">${pnTxt()}</p><div class="row">${pnBtns()}</div></div>`:''};
+const pnSlot=k=>`<div data-pn="${k}">${k==='home'?pnHome():pnRow()}</div>`;
+function pnDraw(){document.querySelectorAll('[data-pn]').forEach(el=>{el.innerHTML=el.dataset.pn==='home'?pnHome():pnRow()})}
+async function pnAct(act){
+ if(act==='pnlater'){pnSet(0);pnDraw();toast('Vous pourrez les activer dans « Mon compte ».');return}
+ if(PN.busy)return;PN.busy=true;
+ try{
+  if(act==='pnon'){const p=await Notification.requestPermission();if(p==='denied'){PN.st='bloque';return}if(p!=='granted'){toast('Notifications non autorisées.');return}await pnReg();pnSet(1);PN.st='on';toast('Notifications activées sur cet appareil')}
+  if(act==='pnoff'){const s=await pnSub();if(s){await chk(sb.rpc('dp_push_off',{p_endpoint:s.endpoint}));await s.unsubscribe()}pnSet(0);PN.st='off';toast('Notifications désactivées sur cet appareil')}
+  if(act==='pntest'){const s=await pnSub();if(!s){PN.st='off';return}await chk(sb.rpc('dp_push_test',{p_endpoint:s.endpoint}));toast('Essai envoyé : il arrive dans quelques secondes.')}
+ }catch(e){console.error(e);toast('Notifications : '+(e.message||e))}finally{PN.busy=false;pnDraw()}
+}
 /* ---------- espace du client patient ---------- */
 const MSG_CLIENT=['Valeur dans les normes.','À surveiller : parlez-en à votre pharmacien.','Valeur anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin.','Valeur très anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin sans attendre.'];
 function vMoi(){
@@ -908,6 +968,7 @@ function vMoi(){
   pds:{label:'Évolution du poids',dec:1,series:[{name:'Poids (kg)',c:'#0a7a5a',pts:vs.filter(v=>num(v.poids)).map(v=>({x:new Date(v.date).getTime(),y:num(v.poids)}))}]}};
  const cell=(l,v)=>`<div><p class="note">${l}</p><b style="overflow-wrap:anywhere">${esc(v||'—')}</b></div>`;
  return `<div class="head"><div><p class="mut">Mon dossier</p><h1>Bonjour ${esc(p.prenom)}</h1></div></div>
+ ${pnSlot('home')}
  ${p.allergies.length?`<div class="allerg">${ic('warn')}Mes allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:''}
  ${rdvClient()}
  <section class="card"><div class="head"><h2>Ma pharmacie</h2></div><div class="fg">${cell('Nom',f.name)}${cell('Adresse',[f.adresse,f.city].filter(Boolean).join(', '))}${cell('Horaires',f.horaires)}</div>
@@ -919,7 +980,7 @@ function vMoi(){
  <section class="card"><div class="row" style="align-items:flex-start;gap:18px">${avatar(p,'xl')}<div style="flex:1;display:grid;gap:6px;min-width:220px"><h2>${esc(pName(p))}</h2><p><span class="idnum">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans</p>${terr.length?`<div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}</div></div>
   <div class="fg">${cell('Téléphone',p.tel)}${cell('Adresse',p.adresse)}${cell('N° CIN',p.cin)}${p.passeport?cell('N° de passeport',p.passeport):''}${cell('Contact d’urgence',[p.urgNom,p.urgLien&&'('+p.urgLien+')',p.urgTel].filter(Boolean).join(' '))}${cell('Prescripteur',p.presc)}${cell('Structure d’origine',p.struct)}</div>
   <p class="note">Une information est fausse ou a changé ? Écrivez à votre pharmacie, elle la corrigera.</p></section>
- <section class="card"><h2>Mon compte</h2><p class="mut">Vous vous connectez avec le n° ${esc(p.num)}. Ne partagez pas votre mot de passe.</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
+ <section class="card"><h2>Mon compte</h2><p class="mut">Vous vous connectez avec le n° ${esc(p.num)}. Ne partagez pas votre mot de passe.</p>${pnSlot('row')}<div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
 /* ---------- messagerie ---------- */
 const AG={v:null,d:null,svc:null,sel:null};
@@ -1501,7 +1562,7 @@ function rdvClient(){
  const L=S.rdv,due=L.filter(r=>remNew(r,r.seen_rem)),o=[...rdvIn(L,'avenir'),...rdvIn(L,'prendre')],f=[...rdvIn(L,'clore'),...rdvIn(L,'fini')];
  return `${due.map(r=>`<div class="soon" role="status">${ic('bell')}<div style="flex:1;display:grid;gap:8px"><span>Rappel : rendez-vous ${r.status==='fixe'?'':'à prendre avant '}${r.day===today()||daysTo(r.day)===1?inDays(daysTo(r.day))+', ':''}${r.status==='fixe'&&daysTo(r.day)>1?'le ':'le '}${esc(rdvWhen(r))}${rdvPlace(r)?', '+esc(rdvPlace(r)):''}${r.proche_nom?', pour '+esc(r.proche_nom):''}.${r.note?' À savoir : '+esc(r.note):''}</span><div><button class="btn s" data-act="rack" data-id="${r.id}|${remDue(r)}">${ic('check')}J’ai vu</button></div></div></div>`).join('')}
  <section class="card"><div class="head"><h2>Mes rendez-vous</h2><button class="btn s p" data-go="annuaire">${ic('search')}Trouver un conseiller</button></div>${o.length?`<div class="list">${o.map(rdvCard).join('')}</div>`:'<p class="empty">Aucun rendez-vous prévu. Cherchez un hôpital, une clinique, un cabinet ou un laboratoire pour en demander un.</p>'}
- ${o.some(r=>r.status==='fixe')?'<p class="note">Les rappels s’affichent ici quand vous ouvrez DOCPHARMA. Pour être prévenu sans ouvrir l’application, touchez « Ajouter à mon téléphone » : le rendez-vous et ses rappels vont dans l’agenda de votre téléphone. Si la date change, refaites-le.</p>':''}
+ ${o.some(r=>r.status==='fixe')?'<p class="note">Les rappels s’affichent ici, et arrivent sur votre téléphone si vous activez les notifications (voir « Mon compte »). Vous pouvez aussi toucher « Ajouter à mon téléphone » : le rendez-vous et ses rappels vont dans l’agenda du téléphone. Si la date change, refaites-le.</p>':''}
  ${f.length?`<details><summary class="mut" style="cursor:pointer">Rendez-vous passés (${f.length})</summary><div class="list" style="margin-top:10px">${f.slice(0,20).map(rdvCard).join('')}</div></details>`:''}</section>`;
 }
 /* annuaire vu par le client patient */
@@ -1699,7 +1760,7 @@ function render(top){
  for(const k in CH)delete CH[k];
  chartRO.disconnect();
  renderTop();renderNav();
- $('#main').innerHTML=isClient()?(view==='messages'?vMessages():view==='annuaire'?vAnnuaire():vMoi()):isCouns()?(view==='messages'?vMessages():vAgenda()):banner()+(VF[view]||vTableau)();
+ $('#main').innerHTML=isClient()?(view==='messages'?vMessages():view==='annuaire'?vAnnuaire():vMoi()):isCouns()?(view==='messages'?vMessages():pnSlot('home')+vAgenda()):banner()+(VF[view]?view==='tableau'?pnSlot('home'):'':pnSlot('home'))+(VF[view]||vTableau)();
  if(REC&&!$('#mrec'))recEnd(false);if(view==='messages')afterMessages();msgBadge();
  document.querySelectorAll('.chart').forEach(el=>{chartRO.observe(el);drawChart(el)});
  if(top)window.scrollTo(0,0);
@@ -1841,9 +1902,10 @@ document.addEventListener('click',e=>{
  if(act==='resetpw'){sheet(`<h2>Nouveau mot de passe pour ${esc(profName(id))} ?</h2><p>Vérifiez d’abord l’identité de la personne. L’ancien mot de passe ne fonctionnera plus, y compris dans les autres outils de l’établissement qui utilisent ce compte.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="resetpw2" data-id="${id}">Générer</button></div>`);return}
  if(act==='resetpw2'){closeSheet();run(async()=>{const r=await adminCall({action:'reset_password',user_id:id});creds({...r,email:(S.profiles[id]||{}).email||''},profName(id))},'Mot de passe provisoire créé');return}
  if(act==='accall'){const L=[...b.closest('.list').querySelectorAll('details.acc')],o=L.some(d=>!d.open);L.forEach(d=>d.open=o);b.textContent=o?'Tout replier':'Tout déplier';return}
- if(act==='acct'){const u=me();sheet(`<h2>${esc(u.name)}</h2><p class="mut">${esc((S.profiles[S.me]||{}).email||(S.patients.find(x=>x.id===S.mine)||{}).num||'')} · ${ROLES[u.role]}${S.cur&&S.cur!=='all'?' · '+esc(phName(S.cur)):''}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button><button class="btn p" data-act="close">Fermer</button></div>`);return}
+ if(act==='acct'){const u=me();sheet(`<h2>${esc(u.name)}</h2><p class="mut">${esc((S.profiles[S.me]||{}).email||(S.patients.find(x=>x.id===S.mine)||{}).num||'')} · ${ROLES[u.role]}${S.cur&&S.cur!=='all'?' · '+esc(phName(S.cur)):''}</p>${pnSlot('row')}<div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button><button class="btn p" data-act="close">Fermer</button></div>`);return}
  if(act==='chpw'){closeSheet();showAuth('setpw');return}
- if(act==='logout'){closeSheet();sb.auth.signOut();return}
+ if(act==='logout'){closeSheet();sb.auth.signOut({scope:'local'}).then(({error})=>{if(error)toast('Déconnexion impossible : vérifiez votre connexion internet.')});return}
+ if(act.startsWith('pn')){pnAct(act);return}
  if(act==='retry'){if(session)start(session);else showAuth('login');return}
  if(act==='eye'){const i=b.parentNode.querySelector('input'),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=EYE[show?1:0];b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');return}
  if(act==='copy'){navigator.clipboard.writeText(b.dataset.txt).then(()=>toast('Copié'),()=>toast('Copie impossible : notez les informations à la main.'));return}
@@ -1877,7 +1939,7 @@ async function start(sess){
  const pr=S.profiles[S.me];
  if(!S.admin&&!isClient()&&!isCouns()&&!myPhIds().length){showAuth('noaccess');return}
  if(pr&&pr.must_change_password){showAuth('setpw');return}
- hideAuth();msgReset();msgPoll();msgPurge();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(isCouns()&&view!=='messages')view='agenda';if(view==='nouveau')startNew();render(true);
+ hideAuth();msgReset();msgPoll();msgPurge();pnStart();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(isCouns()&&view!=='messages')view='agenda';if(view==='nouveau')startNew();render(true);
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
@@ -1885,7 +1947,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='fforgot'){const v=$('#fmail').value.trim();if(!v)return;btn.disabled=true;const {error}=await sb.rpc('dp_request_password_reset',{p_login:v});btn.disabled=false;if(error){console.error(error);$('#lerr').textContent='La demande n’est pas partie. Vérifiez votre connexion internet puis réessayez.';return}showAuth('forgotok',v)}
  if(f.id==='fsetpw'){const a=$('#np1').value,b2=$('#np2').value;if(a.length<8){$('#lerr').textContent='Au moins 8 caractères.';return}if(a!==b2){$('#lerr').textContent='Les deux mots de passe ne correspondent pas.';return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;if(error){$('#lerr').textContent=/same/i.test(error.message)?'Choisissez un mot de passe différent du provisoire.':error.message;return}await sb.from('dp_profiles').update({must_change_password:false}).eq('id',S.me);toast('Mot de passe enregistré');start(session)}
 });
-sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
+sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;PN.st='';pnClear();msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
 (async()=>{showAuth('loading');try{const {data}=await sb.auth.getSession();if(data.session)start(data.session);else showAuth('login')}catch(e){showAuth('login',e.message)}})();
 }
 </script>
