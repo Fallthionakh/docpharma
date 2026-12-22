@@ -125,6 +125,11 @@ details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t 
 .gal .rm{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center;cursor:pointer}
 .gal input{min-height:40px;padding:6px 8px;font-size:14px}
 .viewer{background:#000;border-radius:14px;display:grid;place-items:center;min-height:200px}
+.sheet .panel:has(.mv){width:min(960px,100%);max-height:97%;padding:16px}
+.mv{--z:1;height:66vh;overflow:auto;overscroll-behavior:contain}.mv.pdf,.mv.docx,.mv.txt{background:#e5e7eb;color:#111;place-items:start stretch}.mv .vmsg{place-self:center;color:#fff;padding:24px;text-align:center}.mv.pdf .vmsg,.mv.docx .vmsg,.mv.txt .vmsg{color:#111}
+.mv .pages{width:calc(100%*var(--z));display:grid;gap:10px;padding:10px;box-sizing:border-box}.mv .pg{background:#fff}.mv .pg canvas{width:100%;height:100%;display:block}
+.mv iframe{border:0;width:100%;height:66vh;background:#fff}.mv pre{margin:0;padding:16px;background:#fff;min-height:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace}
+.mv.img img{max-height:66vh}.mv.img.zoom{place-items:start}.mv.img.zoom img{max-width:none;max-height:none;width:calc(100%*var(--z))}
 .viewer img{max-width:100%;max-height:62vh;object-fit:contain;display:block}
 .thb{border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600}
 .thb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}.thb.diff{background:color-mix(in srgb,var(--warn) 16%,var(--card))}
@@ -194,14 +199,15 @@ th{color:var(--mut);font-weight:700}
 .tray{display:flex;flex-wrap:wrap;gap:8px}.tray:empty{display:none}
 .tray>span{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:12px;padding:6px;font-size:13px;font-weight:600;max-width:100%}
 .tray img{width:56px;height:56px;object-fit:cover;border-radius:8px}.tray audio{height:40px;width:220px;max-width:60vw}
-.tray em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
-.tray button{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:50%;flex:none}
-.mrec{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:14px;padding:10px 14px}.mrec b{flex:1;font-variant-numeric:tabular-nums}
+.tray .tw{flex-basis:100%;font-weight:600}.tray em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.tray .apv{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 4px}
+.tray .arm{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:50%;flex:none}
+.mrec{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 10px}.mrec .btn{padding-inline:11px;flex:none}.mrec b{flex:1;min-width:40px;font-variant-numeric:tabular-nums}
 .mrec i{width:12px;height:12px;border-radius:50%;background:var(--alert)}@media(prefers-reduced-motion:no-preference){.mrec i{animation:rec 1.2s infinite}}@keyframes rec{50%{opacity:.25}}
 .bimg{display:grid;gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));width:min(260px,64vw)}.bimg button{padding:0;border:0;background:none;cursor:zoom-in;aspect-ratio:1;border-radius:10px;overflow:hidden}
 .bimg button:only-child,.bimg button:nth-last-child(1):nth-child(odd){grid-column:1/-1}.bimg img{width:100%;height:100%;object-fit:cover;display:block;background:rgba(0,0,0,.12)}
 .bb audio{width:min(260px,62vw);height:44px;display:block}.bb video{width:min(280px,64vw);max-height:320px;border-radius:10px;background:#000;display:block}
-.bfile{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;text-decoration:none;min-height:46px}.bfile span{display:grid}.bfile b{overflow-wrap:anywhere}
+.bfile{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;text-align:left;font:inherit;border:0;cursor:pointer;min-height:46px}.bfile span{display:grid}.bfile b{overflow-wrap:anywhere}
 .dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
 .dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
 .phi{flex-wrap:wrap}.phi .t{min-width:200px}[hidden]{display:none!important}
@@ -907,7 +913,7 @@ function mFiles(m){
  return (im.length?`<div class="bimg">${im.map(f=>`<button data-act="mview" data-id="${esc(f.path)}" aria-label="Agrandir ${esc(f.name)}"><img src="${esc(mUrl(f))}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'')
  +ot.map(f=>/^audio\//.test(f.type)?`<audio controls preload="metadata" src="${esc(mUrl(f))}"></audio>${f.dur?`<small>Message vocal · ${fDur(f.dur)}</small>`:`<small>${esc(f.name)}</small>`}`
   :/^video\/(mp4|webm|quicktime)$/.test(f.type)?`<video controls preload="metadata" playsinline src="${esc(mUrl(f))}"></video><small>${esc(f.name)}</small>`
-  :`<a class="bfile" href="${esc(f.type==='application/pdf'?mUrl(f):mDown(f))}" target="_blank" rel="noopener">${ic('file')}<span><b>${esc(f.name)}</b><small>${fSize(f.size)} · ${f.type==='application/pdf'?'Ouvrir':'Télécharger'}</small></span></a>`).join('');
+  :`<button class="bfile" data-act="mview" data-id="${esc(f.path)}">${ic('file')}<span><b>${esc(f.name)}</b><small>${fSize(f.size)} · ${fKind(f)?'Ouvrir':'Télécharger'}</small></span></button>`).join('');
 }
 // from : seuls les messages à partir de cet indice (ajout en bas sans couper un audio en lecture)
 function mBubHtml(from=0){
@@ -924,15 +930,62 @@ async function mSign(msgs){
  for(let i=0;i<need.length;i+=100){const {data,error}=await sb.storage.from(MBUCKET).createSignedUrls(need.slice(i,i+100),4*3600);if(error){console.error(error);return false}(data||[]).forEach(d=>{if(d.signedUrl)map[d.path]={u:d.signedUrl,t:Date.now()}})}
  return true;
 }
-/* visionneuse des images de la discussion */
-const mImgs=()=>MS.msgs.flatMap(m=>(m.files||[]).filter(f=>isImg(f.type)).map(f=>({...f,at:m.at,who:m.sender===S.me?'vous':m.sender_name})));
-function mViewer(){
- const L=mImgs(),i=L.findIndex(f=>f.path===MV),f=L[i];if(!f){MV=null;closeSheet();return}
- sheet(`<div class="head"><h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2><span class="mut">${i+1} / ${L.length}</span></div><div class="viewer"><img src="${esc(mUrl(f))}" alt="${esc(f.name)}"></div><p class="note">Envoyée par ${esc(f.who)} le ${fdt(f.at)}</p>
- <div class="row" style="justify-content:space-between"><div class="row"><button class="btn" data-act="mvgo" data-id="-1" ${i?'':'disabled'} aria-label="Image précédente">${ic('back')}</button><button class="btn" data-act="mvgo" data-id="1" ${i<L.length-1?'':'disabled'} aria-label="Image suivante"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
- <div class="row"><a class="btn s" href="${esc(mDown(f))}">${ic('down')}Télécharger</a><button class="btn s p" data-act="mvx">Fermer</button></div></div>`);
+/* visionneuse : images, PDF, Word (.docx) et texte, sans quitter l’application. Le fichier n’est envoyé à aucun service. */
+const CDN='https://cdn.jsdelivr.net/npm/',PDFJS=CDN+'pdfjs-dist@6.5.438/',MAMMOTH=CDN+'mammoth@1.13.1/mammoth.browser.min.js';
+const fKind=f=>isImg(f.type)?'img':f.type==='application/pdf'||/\.pdf$/i.test(f.name)?'pdf':/wordprocessingml\.document$/.test(f.type)||/\.docx$/i.test(f.name)?'docx':/^text\/(plain|csv)/.test(f.type)||/\.(txt|csv)$/i.test(f.name)?'txt':'';
+let vTok=0,vEnd=null;
+const vStop=()=>{vTok++;MV=null;if(vEnd){vEnd();vEnd=null}};
+const isAV=t=>/^(audio\/|video\/(mp4|webm|quicktime)$)/.test(t);
+const mvList=()=>MS.msgs.flatMap(m=>(m.files||[]).filter(f=>!isAV(f.type)).map(f=>({id:f.path,name:f.name,type:f.type,url:mUrl(f),down:mDown(f),info:`Envoyé par ${m.sender===S.me?'vous':m.sender_name} le ${fdt(m.at)}`})));
+const attList=k=>attOf(k).filter(a=>!isAV(a.type)).map(a=>({id:a.url,name:a.name,type:a.type,url:a.url,info:'Pas encore envoyé'}));
+function vOpen(L,id){const i=L.findIndex(f=>f.id===id);if(i<0)return;vStop();MV={L,i,z:1};vShow()}
+function vShow(){
+ const {L,i}=MV,f=L[i],k=fKind(f);
+ sheet(`<div class="head"><h2 style="overflow-wrap:anywhere">${esc(f.name)}</h2>${L.length>1?`<span class="mut">${i+1} / ${L.length}</span>`:''}</div><div class="viewer mv ${k}" id="vbody" tabindex="0" aria-label="Contenu du fichier">${k==='img'?`<img src="${esc(f.url)}" alt="${esc(f.name)}">`:`<p class="vmsg" role="status">${k?'Ouverture…':'Ce type de fichier ne s’affiche pas ici. Téléchargez-le pour l’ouvrir avec une application de votre appareil.'}</p>`}</div><p class="note">${esc(f.info)}</p>
+ <div class="row" style="justify-content:space-between"><div class="row">${L.length>1?`<button class="btn s" data-act="mvgo" data-id="-1" ${i?'':'disabled'} aria-label="Fichier précédent">${ic('back')}</button><button class="btn s" data-act="mvgo" data-id="1" ${i<L.length-1?'':'disabled'} aria-label="Fichier suivant"><svg class="ic" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`:''}${k==='img'||k==='pdf'?`<button class="btn s" data-act="mvz" data-id="-1" aria-label="Réduire">−</button><button class="btn s" data-act="mvz" data-id="1" aria-label="Agrandir">+</button>`:''}</div>
+ <div class="row">${f.down?`<a class="btn s" href="${esc(f.down)}">${ic('down')}Télécharger</a>`:''}<button class="btn s p" data-act="mvx">Fermer</button></div></div>`);
+ if(k&&k!=='img')vFill(f,k,vTok);
 }
-function mvGo(d){const L=mImgs(),n=L[L.findIndex(f=>f.path===MV)+d];if(n){MV=n.path;mViewer()}}
+function mvGo(d){if(!MV||!MV.L[MV.i+d])return;const L=MV.L,i=MV.i+d;vStop();MV={L,i,z:1};vShow()}
+function mvZoom(d){
+ const b=$('#vbody');if(!MV||!b)return;const o=MV.z,z=MV.z=Math.min(4,Math.max(1,o+d*(o+d*.5>2?1:.5))),x=(b.scrollLeft+b.clientWidth/2)/b.scrollWidth,y=(b.scrollTop+b.clientHeight/2)/b.scrollHeight;
+ b.style.setProperty('--z',z);b.classList.toggle('zoom',z>1);b.scrollLeft=x*b.scrollWidth-b.clientWidth/2;b.scrollTop=y*b.scrollHeight-b.clientHeight/2;
+}
+const loadJs=u=>new Promise((ok,ko)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=()=>{x.remove();ko(new Error('chargement impossible'))};document.head.append(x)});
+async function vFill(f,k,tok){
+ const on=()=>tok===vTok&&$('#vbody'),b=$('#vbody');
+ try{
+  const r=await fetch(f.url);if(!r.ok)throw new Error('fichier introuvable');const buf=await r.arrayBuffer();if(!on())return;
+  if(k==='pdf')return await vPdf(buf,b,on);
+  if(k==='docx'){
+   if(!window.mammoth)await loadJs(MAMMOTH);const {value}=await mammoth.convertToHtml({arrayBuffer:buf});if(!on())return;
+   // Cadre isolé : aucun script ni chargement extérieur possible depuis le document
+   const x=document.createElement('iframe');x.setAttribute('sandbox','');x.title=f.name;
+   x.srcdoc=`<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline'"><style>body{font:16px/1.5 sans-serif;margin:16px;overflow-wrap:anywhere}img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}</style>${value||'<p>Document vide.</p>'}`;
+   b.replaceChildren(x);return}
+  let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1252').decode(buf)}
+  const x=document.createElement('pre');x.textContent=t.slice(0,300000)+(t.length>300000?'\n… Suite dans le fichier téléchargé.':'');b.replaceChildren(x);
+ }catch(e){console.warn('Aperçu :',e);if(on())b.innerHTML=`<p class="vmsg">${e&&e.name==='PasswordException'?'Ce PDF est protégé par un mot de passe.':'Aperçu impossible.'} ${f.down?'Téléchargez le fichier pour l’ouvrir avec une application de votre appareil.':'Le fichier peut quand même être envoyé.'}</p>`}
+}
+// Chrome sur Android n’affiche pas les PDF dans une page : on dessine les pages nous-mêmes, au fil du défilement
+async function vPdf(buf,b,on){
+ const lib=await import(PDFJS+'legacy/build/pdf.min.mjs');if(!on())return;
+ lib.GlobalWorkerOptions.workerSrc=PDFJS+'legacy/build/pdf.worker.min.mjs';
+ const task=lib.getDocument({data:buf,isEvalSupported:false,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/',wasmUrl:PDFJS+'wasm/',iccUrl:PDFJS+'iccs/'});
+ let io;vEnd=()=>{if(io)io.disconnect();task.destroy().catch(()=>{})};
+ const doc=await task.promise;if(!on())return;
+ const v1=(await doc.getPage(1)).getViewport({scale:1});if(!on())return;
+ const wrap=document.createElement('div');wrap.className='pages';
+ const draw=async el=>{
+  if(el.busy||el.firstChild)return;el.busy=true;
+  try{const p=await doc.getPage(+el.dataset.p),v=p.getViewport({scale:1}),c=document.createElement('canvas'),vp=p.getViewport({scale:Math.min(2.5,Math.max(1,1600/v.width))});
+   el.style.aspectRatio=v.width+'/'+v.height;c.width=vp.width;c.height=vp.height;c.setAttribute('role','img');c.setAttribute('aria-label','Page '+el.dataset.p);
+   await p.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise;if(on()&&el.vis)el.replaceChildren(c)
+  }catch(e){if(on())console.warn('Page PDF :',e)}finally{el.busy=false}};
+ io=new IntersectionObserver(es=>es.forEach(({target:t,isIntersecting:x})=>{t.vis=x;if(x)draw(t);else t.replaceChildren()}),{root:b,rootMargin:'600px 0px'});
+ for(let n=1;n<=doc.numPages;n++){const d=document.createElement('div');d.className='pg';d.dataset.p=n;d.style.aspectRatio=v1.width+'/'+v1.height;wrap.append(d)}
+ b.replaceChildren(wrap);wrap.childNodes.forEach(d=>io.observe(d));
+}
 /* conservation : tout est effacé du serveur après 3 mois */
 const mEnd=at=>{const d=new Date(at),j=d.getDate();d.setMonth(d.getMonth()+3);if(d.getDate()!==j)d.setDate(0);return d};
 const keepNote=()=>`<p class="note"><b>Messages gardés 3 mois.</b> Passé ce délai, les textes, images, vocaux et fichiers sont supprimés définitivement et ne sont plus récupérables.${isClient()?'':' Reportez dans la fiche du patient ce qui doit être conservé.'}</p>`;
@@ -960,9 +1013,10 @@ async function mExport(){
 }
 /* préparation d’un envoi */
 const attOf=k=>MS.att[k]||(MS.att[k]=[]);
-const trayHtml=k=>attOf(k).map((a,i)=>`<span>${isImg(a.type)?`<img src="${a.url}" alt="">`:a.dur?`<audio controls src="${a.url}"></audio>`:ic('file')}${a.dur?fDur(a.dur):`<em>${esc(a.name)}</em>${fSize(a.blob.size)}`}<button data-act="mrm" data-key="${k}" data-id="${i}" aria-label="Retirer ${esc(a.name)}">${ic('x')}</button></span>`).join('');
+const trayHtml=k=>{const L=attOf(k),n=L.length,on=MS.sending&&MS.sending.k===k;return L.map((a,i)=>`<span>${a.dur?`<audio controls src="${a.url}"></audio>${fDur(a.dur)}`:`<button class="apv" data-act="aview" data-key="${k}" data-id="${a.url}" aria-label="Voir ${esc(a.name)}">${isImg(a.type)?`<img src="${a.url}" alt="">`:ic('file')}<em>${esc(a.name)}</em>${fSize(a.blob.size)}</button>`}${on?'':`<button class="arm" data-act="mrm" data-key="${k}" data-id="${i}" aria-label="Retirer ${esc(a.name)}">${ic('x')}</button>`}</span>`).join('')
+ +(!n?'':on?`<p class="tw" role="status">Envoi en cours… ${Math.min(MS.sending.i+1,n)} / ${n}. Gardez cette page ouverte.</p>`:k==='new'?'<p class="tw">Pas encore envoyé : choisissez les destinataires, puis touchez « Envoyer ».</p>':`<p class="tw">Pas encore envoyé</p><button class="btn p tw" data-act="msend">${ic('send')}Envoyer ${n>1?`les ${n} pièces jointes`:'la pièce jointe'}</button>`)};
 const trayRefresh=k=>document.querySelectorAll('.tray').forEach(t=>{if(t.dataset.key===k)t.innerHTML=trayHtml(k)});
-const recHtml=()=>`<div class="mrec" id="mrec"><i></i><b role="timer" aria-label="Enregistrement en cours"><span id="mrect">${fDur(REC.sec)}</span></b><button class="btn s" data-act="mreccancel">Annuler</button><button class="btn s p" data-act="mrecstop">${ic('check')}Terminer</button></div>`;
+const recHtml=()=>`<div class="mrec" id="mrec"><i></i><b role="timer" aria-label="Enregistrement en cours"><span id="mrect">${fDur(REC.sec)}</span></b><button class="btn s" data-act="mreccancel" aria-label="Annuler l’enregistrement">${ic('x')}</button>${REC.key==='new'?`<button class="btn s p" data-act="mrecstop">${ic('check')}Terminer</button>`:`<button class="btn s" data-act="mrecstop">Réécouter</button><button class="btn s p" data-act="mrecsend">Envoyer</button>`}</div>`;
 const toolsHtml=(k,extra)=>REC&&REC.key===k?recHtml():`<div class="mtools"><label class="btn s">${ic('clip')}Fichier<input type="file" multiple hidden data-att="${k}"></label><label class="btn s">${ic('cam')}Photo<input type="file" accept="image/*" capture="environment" hidden data-att="${k}"></label><button class="btn s" data-act="mrec" data-id="${k}">${ic('mic')}Vocal</button>${extra}</div>`;
 const toolsRefresh=k=>document.querySelectorAll('.mtw').forEach(t=>{if(t.dataset.key===k)t.innerHTML=toolsHtml(k,t.dataset.send?SENDB:'')});
 const SENDB=`<button class="btn p" data-act="msend" aria-label="Envoyer">${ic('send')}</button>`;
@@ -984,38 +1038,43 @@ async function attAdd(k,files){
   const b=await mShrink(f);if(tok!==msgTok)return;
   if(!b.size){toast(`« ${f.name} » est vide.`);continue}
   if(b.size>MAXF){toast(`« ${f.name} » dépasse 10 Mo : fichier non ajouté.`);continue}
-  const type=b.type||'application/octet-stream',name=b!==f?(f.name||'photo').replace(/\.[^.]*$/,'')+'.jpg':f.name||'fichier';
+  const type=b.type||'application/octet-stream',base=(f.name||'').replace(/\.[^.]*$/,''),name=b!==f?(/^\d{9,}$/.test(base)||!base?'Photo':base)+'.jpg':f.name||'fichier'; // l’appareil photo Android ne donne qu’un long numéro
   L.push({blob:b,type,name,url:URL.createObjectURL(b)});trayRefresh(k);
  }
 }
 /* message vocal */
+const recBad=new Set(); // formats annoncés par le navigateur mais qui n’enregistrent rien
 async function recStart(k){
  if(REC)return;
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Ce navigateur ne permet pas d’enregistrer un message vocal.');return}
  if(attOf(k).length>=MAXN){toast('Dix fichiers au maximum par message.');return}
  const R=REC={key:k,sec:0,parts:[]};let st;
- try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){console.error(e);if(REC===R)REC=null;toast(e.name==='NotAllowedError'?'Micro refusé : autorisez-le dans les réglages du navigateur pour ce site.':'Aucun micro disponible.');return}
+ const ask=setTimeout(()=>toast('Acceptez l’accès au micro pour enregistrer.'),1200);
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true}).finally(()=>clearTimeout(ask))}catch(e){console.error(e);if(REC===R)REC=null;toast(e.name==='NotAllowedError'?'Micro refusé : autorisez-le dans les réglages du navigateur pour ce site.':'Aucun micro disponible.');return}
  if(REC!==R||!document.querySelector('.mtw')){st.getTracks().forEach(t=>t.stop());if(REC===R)REC=null;return}
- const mt=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
+ const mt=['audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/mp4'].filter(m=>!recBad.has(m)).find(m=>MediaRecorder.isTypeSupported(m));
  const m=new MediaRecorder(st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:32000});
- Object.assign(R,{st,m,t0:Date.now()});
+ Object.assign(R,{st,m,mt,t0:Date.now()});
  m.ondataavailable=e=>{if(e.data.size)R.parts.push(e.data)};
  R.tick=setInterval(()=>{R.sec=(Date.now()-R.t0)/1e3;const x=$('#mrect');if(x)x.textContent=fDur(R.sec);if(R.sec>=MAXREC){toast('Durée maximale de 5 minutes atteinte.');recEnd(true)}},250);
  m.start(1000);toolsRefresh(k);
 }
-function recEnd(keep){
+function recEnd(keep,send){
  const R=REC;if(!R)return;REC=null;clearInterval(R.tick);if(!R.m)return;
  const sec=Math.max(1,Math.round((Date.now()-R.t0)/1e3)),tok=msgTok;
  R.m.onstop=()=>{R.st.getTracks().forEach(t=>t.stop());if(!keep||tok!==msgTok)return;
-  const type=(R.m.mimeType||'audio/webm').split(';')[0],b=new Blob(R.parts,{type});if(!b.size){toast('Enregistrement vide, réessayez.');return}
-  attOf(R.key).push({blob:b,type,dur:sec,name:'Message vocal.'+(type==='audio/mp4'?'m4a':type==='audio/ogg'?'ogg':'webm'),url:URL.createObjectURL(b)});trayRefresh(R.key)};
- R.m.stop();toolsRefresh(R.key);
+  const type=(R.m.mimeType||'audio/webm').split(';')[0],b=new Blob(R.parts,{type});if(!b.size){if(R.mt)recBad.add(R.mt);toast('Rien n’a été enregistré. Réessayez.');return}
+  attOf(R.key).push({blob:b,type,dur:sec,name:'Message vocal.'+(type==='audio/mp4'?'m4a':type==='audio/ogg'?'ogg':'webm'),url:URL.createObjectURL(b)});trayRefresh(R.key);
+  const x=$('#mtxt');if(send&&x&&x.dataset.key===R.key)msgAct('msend')};
+ if(R.m.state==='inactive')R.m.onstop();else R.m.stop();
+ toolsRefresh(R.key);
 }
 // Dépose les fichiers puis appelle send(liste) ; en cas d’échec, retire ce qui a été déposé et garde la préparation.
 async function withFiles(k,send){
- const L=[...attOf(k)],up=[];
+ const M=MS,L=[...attOf(k)],up=[];
  try{
   for(const a of L){
+   M.sending={k,i:up.length};trayRefresh(k);
    const ext=(/\.([a-z0-9]{1,8})$/i.exec(a.name)||[])[1],path=S.me+'/'+crypto.randomUUID()+(ext?'.'+ext.toLowerCase():'');
    // Une page web ou un SVG joint ne doit jamais s’ouvrir comme une page
    const ct=/html|svg|xml|javascript/i.test(a.type)&&!/openxml/i.test(a.type)?'application/octet-stream':a.type;
@@ -1027,6 +1086,7 @@ async function withFiles(k,send){
   L.forEach(a=>URL.revokeObjectURL(a.url));MS.att[k]=attOf(k).filter(a=>!L.includes(a));trayRefresh(k);
   return v;
  }catch(e){if(up.length)sb.storage.from(MBUCKET).remove(up.map(u=>u.path)).catch(()=>{});throw e}
+ finally{M.sending=null;trayRefresh(k)}
 }
 function vMessages(){
  if(isClient()){
@@ -1128,12 +1188,15 @@ function msgAct(act,id,el){
  if(act==='nfl'){NW.f=id;NW.sel.clear();render();return true}
  if(act==='nall'||act==='nnone'){nShown().forEach(d=>act==='nall'?NW.sel.add(d.id):NW.sel.delete(d.id));$('#nlist').innerHTML=nListHtml();nRefresh();return true}
  if(act==='mexp'){el.disabled=true;mExport().catch(e=>{console.error(e);toast('Téléchargement impossible : '+(e.message||e))}).finally(()=>{el.disabled=false});return true}
- if(act==='mview'){MV=id;mViewer();return true}
+ if(act==='mview'){vOpen(mvList(),id);return true}
+ if(act==='aview'){vOpen(attList(el.dataset.key),id);return true}
+ if(act==='mvz'){mvZoom(+id);return true}
  if(act==='mvgo'){mvGo(+id);return true}
- if(act==='mvx'){MV=null;closeSheet();return true}
+ if(act==='mvx'){closeSheet();return true}
  if(act==='mrec'){recStart(id);return true}
  if(act==='mreccancel'){recEnd(false);return true}
  if(act==='mrecstop'){recEnd(true);return true}
+ if(act==='mrecsend'){recEnd(true,true);return true}
  if(act==='mrm'){const k=el.dataset.key,[a]=attOf(k).splice(+id,1);if(a)URL.revokeObjectURL(a.url);trayRefresh(k);return true}
  if(act==='msend'){
   const x=$('#mtxt'),key=x.dataset.key,body=x.value.trim(),cl=isClient(),cur=MS.cur;if(MS.busy)return true;if(!body&&!attOf(key).length){x.focus();return true}
@@ -1141,7 +1204,7 @@ function msgAct(act,id,el){
   msgDo($('[data-act=msend]'),async()=>{
    await withFiles(key,async fs=>{const p={p_body:body,...(fs.length?{p_files:fs}:{})};if(cl)MS.cur=await chk(sb.rpc('dp_msg_to_pharmacy',p));else await chk(sb.rpc('dp_msg_send',{p_thread:cur,...p}))});
    $('#toast').hidden=true;
-   delete MS.drafts[key];const y=$('#mtxt');if(y&&y.dataset.key===key){y.value='';y.focus()}
+   delete MS.drafts[key];const y=$('#mtxt');if(y&&y.dataset.key===key){y.value='';if(body)y.focus()}
    await msgPoll(true)});
   return true}
  if(act==='nsend'){
@@ -1163,7 +1226,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 // Un vocal WebM n’indique pas sa durée : aller à la fin une fois oblige le navigateur à la calculer
 document.addEventListener('loadedmetadata',e=>{const x=e.target;if(x.tagName==='AUDIO'&&x.duration===Infinity){x.addEventListener('timeupdate',()=>{x.currentTime=0},{once:true});x.currentTime=1e7}},true);
 document.addEventListener('paste',e=>{const t=e.target,k=t.id==='mtxt'?t.dataset.key:t.id==='nbody'?'new':'',fs=k&&e.clipboardData?[...e.clipboardData.files]:[];if(fs.length&&!e.clipboardData.getData('text/plain')){e.preventDefault();attAdd(k,fs)}});
-document.addEventListener('keydown',e=>{if(MV&&!$('#sheet').hidden){if(e.key==='ArrowLeft')mvGo(-1);if(e.key==='ArrowRight')mvGo(1);if(e.key==='Escape')MV=null}});
+document.addEventListener('keydown',e=>{if(MV&&!$('#sheet').hidden){if(e.key==='ArrowLeft')mvGo(-1);if(e.key==='ArrowRight')mvGo(1);if(e.key==='Escape')closeSheet()}});
 function msgInput(t){
  if(t.id==='mtxt'){MS.drafts[t.dataset.key]=t.value;return true}
  if(!NW)return false;
@@ -1207,13 +1270,13 @@ function openP(pid){const p=S.patients.find(x=>x.id===pid);curPid=pid;if(p&&p.ph
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel input,#panel select,#panel textarea');if(f)f.focus()}
-const closeSheet=()=>{$('#sheet').hidden=true};
+const closeSheet=()=>{$('#sheet').hidden=true;if(MV){vStop();$('#panel').innerHTML=''}};
 function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
 
 /* ---------- événements ---------- */
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true);if(h==='messages')msgPoll()}});
 $('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';NW=null;save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=MV=null;closeSheet()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.acc;if(k){e.target.open?AOPEN.add(k):AOPEN.delete(k)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lienNew'){e.preventDefault();$('[data-act=lienok]').click();return}if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
