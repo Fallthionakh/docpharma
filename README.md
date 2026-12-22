@@ -7,6 +7,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - Fiche patient : identité, âge et tranche d'âge, téléphone, contact d'urgence, prescripteur, structure d'origine, date, terrain (grossesse, diabète, HTA…), allergies.
 - Photo de profil par la caméra et galerie de plusieurs images (ordonnances, résultats, plaies) avec agrandissement.
 - Constantes : poids, taille, IMC, tension, glycémie, pouls, température, avec alerte en couleur selon l'âge et l'état. Seuils modifiables dans l'application.
+- Messagerie : le client patient écrit à sa pharmacie, l'appelle ou ouvre WhatsApp ; les professionnels s'écrivent entre eux ; envoi ciblé ou groupé.
 - Tableau de bord : alertes à traiter, patients à recontrôler, graphiques.
 
 ## Fonctionnement
@@ -22,6 +23,14 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Client patient** : consulte uniquement son dossier. Il se connecte avec son n° de dossier (`DP-AAAA-NNNNNN`) et un mot de passe ; aucun email n'est nécessaire. Il ne voit ni les alertes internes, ni les partages, ni le journal.
 
 **Pharmacie suspendue** : lecture seule pour tous. La règle est appliquée par la base de données (`003_profils_suspension_patients.sql`), pas seulement par l'écran.
+
+## Messagerie
+- **Patient et pharmacie** : une discussion par dossier, lue par toute l'équipe de la pharmacie. Un envoi à plusieurs patients arrive dans la discussion de chacun ; aucun ne voit les autres.
+- **Professionnels** : message direct, groupe, ou message séparé à plusieurs personnes. On peut joindre ses collègues, les super admins et, entre titulaires, les autres pharmacies.
+- Le super admin ne lit pas les échanges entre une pharmacie et ses patients. Un message envoyé n'est ni modifiable ni supprimable.
+- Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
+- Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
+- Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs ; pas de notification quand l'application est fermée. Règles : `004_messagerie.sql`.
 
 ## Mise en ligne
 Le site est servi par GitHub Pages depuis la branche `main`.

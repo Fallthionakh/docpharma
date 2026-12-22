@@ -175,7 +175,23 @@ th{color:var(--mut);font-weight:700}
 .empty{padding:24px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:16px}
 @media(prefers-reduced-motion:no-preference){.item,.btn{transition:border-color .15s,background .15s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
-.susp{align-items:flex-start;flex-wrap:nowrap}@media(min-width:900px){.app:has(#nav[hidden]){grid-template-areas:"top" "main";grid-template-columns:minmax(0,1fr)}}.phi{flex-wrap:wrap}.phi .t{min-width:200px}[hidden]{display:none!important}
+.susp{align-items:flex-start;flex-wrap:nowrap}@media(min-width:900px){.app:has(#nav[hidden]){grid-template-areas:"top" "main";grid-template-columns:minmax(0,1fr)}}.mbtn{position:relative;background:var(--card);border:1px solid var(--line);color:var(--ink);min-height:40px;min-width:44px;border-radius:999px;padding:6px 12px;flex:none}
+.mbtn i{position:absolute;top:-5px;right:-3px;background:var(--alert);color:#fff;font:800 11px/18px Manrope,system-ui,sans-serif;border-radius:9px;padding:0 5px;min-width:18px;text-align:center}:root .mbtn i{color:light-dark(#fff,#0c1613)}
+.btn.wa{background:#0b7a43;border-color:#0b7a43;color:#fff}
+@media(max-width:899px){.nav a.desk{display:none}.msgw.open .mside{display:none}.msgw:not(.open) .mconv{display:none}}
+.msgw{display:grid;gap:20px;align-items:start}@media(min-width:900px){.msgw{grid-template-columns:320px minmax(0,1fr)}}
+.item.cur{border-color:var(--pri);background:var(--soft)}
+.item .t small.l1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdot{flex:none;background:var(--alert);color:light-dark(#fff,#0c1613);font-size:12px;font-weight:800;border-radius:10px;padding:0 7px;line-height:20px}
+.mbub{display:flex;flex-direction:column;gap:8px;overflow-y:auto;height:clamp(200px,calc(100dvh - 430px),620px);padding:4px 2px;overscroll-behavior:contain}
+.mbub .day{align-self:center;font-size:12px;font-weight:700;color:var(--mut);padding:4px 10px}
+.bb{align-self:flex-start;max-width:min(85%,560px);background:var(--soft);border-radius:16px 16px 16px 4px;padding:9px 13px;display:grid;gap:2px}
+.bb.me{align-self:flex-end;background:var(--pri);color:var(--prik);border-radius:16px 16px 4px 16px}
+.bb p{white-space:pre-wrap;overflow-wrap:anywhere}.bb small{font-size:12px;opacity:.85}.bb b{font-size:13px}
+.mcomp{display:flex;gap:10px;align-items:flex-end}.mcomp textarea{min-height:50px;max-height:160px;flex:1;resize:none}
+.dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+.dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
+.phi{flex-wrap:wrap}.phi .t{min-width:200px}[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -185,6 +201,7 @@ th{color:var(--mut);font-weight:700}
   <div class="brand"><b><svg width="20" height="20" viewBox="0 0 20 20"><path d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6z" fill="#0a7a5a"/></svg></b>DOCPHARMA</div>
   <div class="who">
    <select id="selPh" aria-label="Pharmacie active"></select>
+   <button id="msgbtn" class="btn s mbtn" data-act="msgs" aria-label="Messagerie"></button>
    <button id="acct" class="btn s" data-act="acct"></button>
   </div>
  </header>
@@ -211,6 +228,8 @@ const fr=(v,d=2)=>v==null?'—':(+v).toLocaleString('fr-FR',{maximumFractionDigi
 const I={
  home:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+ msg:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.7-.8L3 21l1.9-4.7A8.1 8.1 0 0 1 3 11.5 8.7 8.7 0 0 1 12 3a8.7 8.7 0 0 1 9 8.5z"/><path d="M8 10h8M8 14h5"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
  act:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  set:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
@@ -365,7 +384,7 @@ async function load(){
  const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false})]);
  const bad=rs.find(r=>r.error);if(bad)throw bad.error;
  const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl]=rs.map(r=>r.data||[]);
- S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
+ S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
  S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
  S.profiles=Object.fromEntries(pr.map(x=>[x.id,x]));
  S.admin=sa.some(x=>x.user_id===S.me);
@@ -462,7 +481,7 @@ const lvColor=l=>['#15803d','#b45309','#dc2626','#7c3aed'][Math.max(0,l)];
 
 /* ---------- état de vue ---------- */
 let view='tableau',curPid=null,mesPid=null,F=null,step=0,editing=false,ptab='own',pq='',pf='',atab='open',ctab='ta';
-const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure'];
+const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure','messages'];
 
 /* ---------- vues ---------- */
 function vTableau(){
@@ -568,7 +587,7 @@ function vPatient(){
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
- <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${((p.ph===S.cur&&canManage())||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
+ <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${((p.ph===S.cur&&canManage())||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
  <div class="fg">
   <div><p class="note">Téléphone</p><b>${esc(p.tel||'—')}</b></div>
   <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
@@ -793,7 +812,7 @@ function vReglages(){
  const nb=f=>S.patients.filter(p=>p.ph===f.id).length;
  const last=f=>S.statusLog.find(l=>l.pharmacy_id===f.id);
  const mine=S.admin?null:S.ph.find(f=>f.id===S.cur);
- const infos=f=>`<div class="fg">${[['Nom',f.name],['Ville',f.city],['Adresse',f.adresse],['Téléphone',f.tel],['Email',f.email],['Horaires',f.horaires]].map(([l,v])=>`<div><p class="note">${l}</p><b style="overflow-wrap:anywhere">${esc(v||'—')}</b></div>`).join('')}</div>`;
+ const infos=f=>`<div class="fg">${[['Nom',f.name],['Ville',f.city],['Adresse',f.adresse],['Téléphone',f.tel],['WhatsApp',f.whatsapp],['Email',f.email],['Horaires',f.horaires]].map(([l,v])=>`<div><p class="note">${l}</p><b style="overflow-wrap:anywhere">${esc(v||'—')}</b></div>`).join('')}</div>`;
  return `<h1>Réglages</h1>
  ${S.admin?`<section class="card"><div class="head"><h2>Pharmacies</h2><button class="btn p" data-act="addph">${ic('plus')}Créer une pharmacie</button></div>
   ${S.ph.length?`<div class="list">${S.ph.map(f=>{const l=last(f);return `<div class="item phi" style="cursor:default"><span class="t"><b>${esc(f.name)} ${f.active?'<span class="lv lv0">Active</span>':'<span class="lv lv2">Suspendue</span>'}</b><small>${esc([f.city,f.tel].filter(Boolean).join(' · '))}${f.city||f.tel?' · ':''}${nb(f)} patient${nb(f)>1?'s':''} · ${S.members.filter(m=>m.pharmacy_id===f.id).length} comptes</small>${!f.active&&l?`<small>Suspendue le ${fdate(l.at)} : ${esc(l.motif)}</small>`:''}</span><div class="row"><button class="btn s" data-act="editph" data-id="${f.id}">${ic('edit')}Modifier</button>${f.active?`<button class="btn s d" data-act="phoff" data-id="${f.id}">Suspendre</button>`:`<button class="btn s p" data-act="phon" data-id="${f.id}">Réactiver</button>`}</div></div>`}).join('')}</div>`:'<p class="empty">Aucune pharmacie pour le moment. Créez la première avec le bouton ci-dessus.</p>'}</section>`:''}
@@ -801,11 +820,11 @@ function vReglages(){
  ${mp.length?`<section class="card"><h2>${S.admin?'Comptes par pharmacie':'Mon équipe'}</h2>
   ${mp.map(f=>{const ms=S.members.filter(m=>m.pharmacy_id===f.id),ok=S.admin||f.active;return `<div class="head"><h3>${esc(f.name)}</h3>${ok?`<button class="btn s" data-act="addmem" data-id="${f.id}">${ic('plus')}Créer un compte</button>`:''}</div><div class="list">${ms.map(m=>`<div class="item" style="cursor:default"><span class="t"><b>${esc(profName(m.user_id))}${m.user_id===S.me?' (vous)':''}</b><small>${ROLES[m.role]} · ${esc((S.profiles[m.user_id]||{}).email||'')}</small></span>${ok?`<div class="row"><button class="btn s" data-act="edmem" data-id="${m.user_id}|${f.id}">Modifier</button>${m.user_id!==S.me?`${S.admin?`<button class="btn s" data-act="resetpw" data-id="${m.user_id}">Nouveau mot de passe</button>`:''}<button class="btn s d" data-act="rmmem" data-id="${m.user_id}|${f.id}">Retirer</button>`:''}</div>`:''}</div>`).join('')||'<p class="note">Aucun compte pour cette pharmacie.</p>'}</div>`}).join('')}
   <p class="note">À la création, un mot de passe provisoire s’affiche une seule fois : la personne choisit le sien à la première connexion. L’accès d’un client patient se crée depuis sa fiche.</p></section>`:''}
- <details class="card"><summary style="cursor:pointer;font-weight:800">Qui peut faire quoi ?</summary><div class="list" style="margin-top:12px">${DROITS.map(([k,t])=>`<p><b>${ROLES[k]}</b>${me().role===k?' <span class="lv lv0">Vous</span>':''}<br><span class="mut">${t}</span></p>`).join('')}<p class="note">Pharmacie suspendue : tout reste consultable, plus rien ne peut être ajouté ni modifié.</p></div></details>
+ <details class="card"><summary style="cursor:pointer;font-weight:800">Qui peut faire quoi ?</summary><div class="list" style="margin-top:12px">${DROITS.map(([k,t])=>`<p><b>${ROLES[k]}</b>${me().role===k?' <span class="lv lv0">Vous</span>':''}<br><span class="mut">${t}</span></p>`).join('')}<p class="note">Pharmacie suspendue : tout reste consultable, plus rien ne peut être ajouté ni modifié. Les messages restent lisibles ; l’équipe peut seulement écrire au super admin.</p></div></details>
  ${vSeuils()}
  <section class="card"><h2>Mon compte</h2><p>${esc(me().name)} · ${esc((S.profiles[S.me]||{}).email||(session&&session.user.email)||'')}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
-const DROITS=[['super_admin','Crée, modifie, suspend ou réactive les pharmacies. Gère tous les comptes et voit toutes les pharmacies.'],['pharmacien','Gère sa pharmacie : informations générales, seuils d’alerte, équipe, partages et accès des patients. Saisit aussi les données.'],['assistant','Saisit les données : dossiers, constantes, photos et suivi des alertes. Ne gère ni les comptes ni les réglages.'],['patient','Consulte uniquement son propre dossier. Ne modifie rien.']];
+const DROITS=[['super_admin','Crée, modifie, suspend ou réactive les pharmacies. Gère tous les comptes et voit toutes les pharmacies. Écrit à tous les professionnels, sans lire les échanges entre une pharmacie et ses patients.'],['pharmacien','Gère sa pharmacie : informations générales, seuils d’alerte, équipe, partages et accès des patients. Saisit aussi les données.'],['assistant','Saisit les données : dossiers, constantes, photos et suivi des alertes. Échange avec l’équipe et les patients. Ne gère ni les comptes ni les réglages.'],['patient','Consulte uniquement son propre dossier, sans rien modifier. Peut écrire à sa pharmacie, l’appeler ou la joindre sur WhatsApp.']];
 /* ---------- espace du client patient ---------- */
 const MSG_CLIENT=['Valeur dans les normes.','À surveiller : parlez-en à votre pharmacien.','Valeur anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin.','Valeur très anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin sans attendre.'];
 function vMoi(){
@@ -818,30 +837,192 @@ function vMoi(){
  const cell=(l,v)=>`<div><p class="note">${l}</p><b style="overflow-wrap:anywhere">${esc(v||'—')}</b></div>`;
  return `<div class="head"><div><p class="mut">Mon dossier</p><h1>Bonjour ${esc(p.prenom)}</h1></div></div>
  ${p.allergies.length?`<div class="allerg">${ic('warn')}Mes allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:''}
+ <section class="card"><div class="head"><h2>Ma pharmacie</h2></div><div class="fg">${cell('Nom',f.name)}${cell('Adresse',[f.adresse,f.city].filter(Boolean).join(', '))}${cell('Horaires',f.horaires)}</div>
+  <div class="row"><button class="btn p" data-act="msgs">${ic('msg')}Écrire un message${unreadAll()?` <span class="mdot">${unreadAll()}</span>`:''}</button>${contactBtns(f)}</div></section>
  <section class="card"><div class="head"><h2>Ma dernière mesure</h2>${lv?`<span class="mut">${fdt(lv.date)}</span>`:''}</div>${lv?`<div class="list">${evaluate(p,lv).map(x=>`<div class="alrt" style="--c:${LV[x.level][1]}"><div class="row" style="justify-content:space-between"><b>${esc(x.type)} : ${esc(x.value)}</b>${x.level===3?'<span class="lv lv3">Très anormal</span>':badge(x.level)}</div><p>${MSG_CLIENT[x.level]}</p></div>`).join('')}</div>${lv.notes?`<p><b>Conseils et notes :</b> ${esc(lv.notes)}</p>`:''}<p class="note">Ces repères ne remplacent pas l’avis d’un médecin. En cas de malaise, allez aux urgences les plus proches.</p>`:'<p class="empty">Aucune mesure pour le moment.</p>'}</section>
  ${vs.length?`<section class="card"><div class="head"><h2>Évolution</h2><div class="tabs">${[['ta','Tension'],['gly','Glycémie'],['pds','Poids']].map(([k,l])=>`<button class="chip ${ctab===k?'on':''}" data-ctab="${k}">${l}</button>`).join('')}</div></div>${chartDiv('pc',ser[ctab])}</section>
  <section class="card"><h2>Toutes mes mesures</h2><div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Tension</th><th>Glycémie</th><th>Poids</th><th>Notes</th></tr></thead><tbody>${vs.slice().reverse().map(v=>`<tr><td>${fdt(v.date)}</td><td>${v.sys?esc(v.sys)+'/'+esc(v.dia):'—'}</td><td>${v.gly?fr(num(v.gly))+' g/L '+({jeun:'à jeun',post:'après repas'}[v.ctx]||''):'—'}</td><td>${v.poids?fr(num(v.poids),1)+' kg':'—'}</td><td>${esc(v.notes||'—')}</td></tr>`).join('')}</tbody></table></div></section>`:''}
  <section class="card"><h2>Mes photos et documents <span class="mut">(${p.images.length})</span></h2>${gallery(p.id,false)}</section>
  <section class="card"><div class="row" style="align-items:flex-start;gap:18px">${avatar(p,'xl')}<div style="flex:1;display:grid;gap:6px;min-width:220px"><h2>${esc(pName(p))}</h2><p><span class="idnum">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans</p>${terr.length?`<div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>`:''}</div></div>
   <div class="fg">${cell('Téléphone',p.tel)}${cell('Adresse',p.adresse)}${cell('N° CIN',p.cin)}${p.passeport?cell('N° de passeport',p.passeport):''}${cell('Contact d’urgence',[p.urgNom,p.urgLien&&'('+p.urgLien+')',p.urgTel].filter(Boolean).join(' '))}${cell('Prescripteur',p.presc)}${cell('Structure d’origine',p.struct)}</div>
-  <p class="note">Une information est fausse ou a changé ? Signalez-le à votre pharmacie, elle la corrigera.</p></section>
- <section class="card"><h2>Ma pharmacie</h2><div class="fg">${cell('Nom',f.name)}${cell('Adresse',[f.adresse,f.city].filter(Boolean).join(', '))}${cell('Horaires',f.horaires)}</div>${f.tel?`<div class="row"><a class="btn p" href="tel:${esc(f.tel.replace(/\s/g,''))}">${ic('phone')}Appeler ${esc(f.tel)}</a></div>`:''}</section>
+  <p class="note">Une information est fausse ou a changé ? Écrivez à votre pharmacie, elle la corrigera.</p></section>
  <section class="card"><h2>Mon compte</h2><p class="mut">Vous vous connectez avec le n° ${esc(p.num)}. Ne partagez pas votre mot de passe.</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
+}
+/* ---------- messagerie ---------- */
+let MS,NW=null,msgTok=0;
+function msgReset(){msgTok++;MS={th:[],cur:null,msgs:[],contacts:null,drafts:{},err:'',busy:false};NW=null}
+msgReset();
+const inTeam=ph=>S.members.some(m=>m.user_id===S.me&&m.pharmacy_id===ph);
+const unreadAll=()=>MS.th.reduce((n,t)=>n+t.unread,0);
+// Numéro au format international (Sénégal par défaut), '' si inutilisable
+const waNorm=v=>{let d=String(v||'').replace(/\D/g,'').replace(/^00/,'');if(d.length===9&&/^[37]/.test(d))d='221'+d;return d.length>=10&&d.length<=15&&d[0]!=='0'?d:''};
+// À défaut de numéro WhatsApp déclaré, on utilise le téléphone seulement si c'est un mobile sénégalais
+const waOf=f=>{const w=waNorm(f.whatsapp);if(w)return w;const t=waNorm(f.tel);return /^2217\d{8}$/.test(t)?t:''};
+function contactBtns(f,small){const w=waOf(f),c=small?'btn s':'btn';
+ return `${f.tel?`<a class="${c}" href="tel:${esc(f.tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler${small?'':' '+esc(f.tel)}</a>`:''}${w?`<a class="${c} wa" href="https://wa.me/${w}?text=${encodeURIComponent('Bonjour '+f.name+', ')}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''}`}
+function msgBadge(){
+ const n=unreadAll(),b=$('#msgbtn'),d=$('#navmsg');
+ b.innerHTML=ic('msg')+(n?`<i>${n>99?'99+':n}</i>`:'');b.setAttribute('aria-label',n?`Messagerie, ${n} non lu${n>1?'s':''}`:'Messagerie');
+ if(d){d.hidden=!n;d.textContent=n}
+}
+const thPatient=t=>S.patients.find(p=>p.id===t.patient_id);
+function thName(t){
+ if(t.kind==='patient'){if(isClient())return phName(t.pharmacy_id);const p=thPatient(t);return p?pName(p):'Patient'}
+ const o=t.members.filter(m=>m.id!==S.me).map(m=>m.name);
+ return t.title||o.slice(0,3).join(', ')+(o.length>3?' +'+(o.length-3):'')||'Discussion';
+}
+const thSub=t=>t.kind==='patient'?'Client patient'+(myPhIds().length>1?' · '+phName(t.pharmacy_id):''):t.kind==='groupe'?`Groupe · ${t.members.length} participants`:'Message direct';
+const mInit=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
+const mAv=(n,g)=>`<span class="av" style="background:${COLORS[(n.charCodeAt(0)+n.length)%COLORS.length]}">${g?ic('users'):esc(mInit(n))}</span>`;
+function mListHtml(){
+ if(MS.err)return `<p class="empty">${esc(MS.err)}</p>`;
+ return MS.th.map(t=>{const n=thName(t),p=t.kind==='patient'&&thPatient(t);return `<button class="item ${t.id===MS.cur?'cur':''}" data-act="mopen" data-id="${t.id}">${p?avatar(p):mAv(n,t.kind==='groupe')}<span class="t"><b>${esc(n)}</b><small>${esc(thSub(t))} · ${fdt(t.last_at)}</small><small class="l1">${t.last_mine?'Vous : ':t.kind==='groupe'?esc(t.last_name)+' : ':''}${esc(t.last_body||'')}</small></span>${t.unread?`<span class="mdot" aria-label="${t.unread} non lu${t.unread>1?'s':''}">${t.unread}</span>`:''}</button>`}).join('')||'<p class="empty">Aucune discussion pour le moment. Commencez avec « Nouveau message ».</p>';
+}
+function mBubHtml(){
+ const t=MS.th.find(x=>x.id===MS.cur),pt=t&&t.kind==='patient',cl=isClient();let day='';
+ return MS.msgs.map(m=>{
+  const right=pt?m.from_patient===cl:m.sender===S.me,d=ymd(m.at),sep=d!==day?`<span class="day">${d===today()?'Aujourd’hui':fdate(m.at)}</span>`:'';day=d;
+  const who=m.sender===S.me?'':m.sender_name;
+  return `${sep}<div class="bb ${right?'me':''}">${who?`<b>${esc(who)}</b>`:''}<p>${esc(m.body)}</p><small>${new Date(m.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small></div>`}).join('')||`<p class="empty">${cl?'Écrivez votre premier message à la pharmacie.':'Aucun message.'}</p>`;
+}
+const mComp=(key,open,closed)=>open?`<div class="mcomp"><textarea id="mtxt" data-key="${key}" maxlength="2000" rows="2" placeholder="Votre message" aria-label="Votre message">${esc(MS.drafts[key]||'')}</textarea><button class="btn p" data-act="msend" aria-label="Envoyer">${ic('send')}</button></div>`:`<p class="note">${closed}</p>`;
+function vMessages(){
+ if(isClient()){
+  const p=S.patients.find(x=>x.id===S.mine);if(!p)return '<p class="empty">Dossier introuvable.</p>';
+  const f=S.ph.find(x=>x.id===p.ph)||{};
+  return `<div class="row"><button class="btn s" data-go="tableau">${ic('back')}Mon dossier</button></div>
+  <section class="card"><div class="head"><h1 style="font-size:24px">${esc(f.name)}</h1><div class="row">${contactBtns(f,true)}</div></div>
+  <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
+  ${mComp('moi',f.active,'La messagerie de la pharmacie est fermée pour le moment. Vos messages restent lisibles.')}
+  <p class="note">Toute l’équipe de la pharmacie peut lire cette discussion. La réponse n’est pas immédiate : en cas de malaise ou d’urgence, n’attendez pas, allez aux urgences les plus proches.</p></section>`;
+ }
+ if(NW)return vNewMsg();
+ const t=MS.th.find(x=>x.id===MS.cur),p=t&&t.kind==='patient'&&thPatient(t);
+ return `<div class="head"><h1>Messages</h1><button class="btn p" data-act="mnew">${ic('plus')}Nouveau message</button></div>
+ <div class="msgw ${t?'open':''}"><div class="list mside" id="mlist">${mListHtml()}</div>
+ <section class="card mconv">${t?`<div class="row" style="flex-wrap:nowrap"><button class="btn s" data-act="mback" aria-label="Retour aux discussions">${ic('back')}</button><div style="flex:1"><h2>${esc(thName(t))}</h2><p class="note">${t.kind==='groupe'?esc(t.members.map(m=>m.id===S.me?'Vous':m.name).join(', ')):esc(thSub(t))}</p></div>${p?`<button class="btn s" data-pid="${p.id}">Voir la fiche</button>`:''}</div>
+  <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
+  ${mComp(t.id,t.can_post,'Discussion fermée : vous pouvez la relire, mais plus y écrire.')}
+  ${t.kind==='patient'?'<p class="note">Toute l’équipe de la pharmacie voit cette discussion et peut y répondre.</p>':''}`:'<p class="empty">Choisissez une discussion, ou commencez un nouveau message.</p>'}</section></div>`;
+}
+/* nouveau message : ciblé ou groupé */
+const NFL=[['','Tous'],['hta','HTA'],['diabete','Diabète'],['grossesse','Grossesse'],['agee','65 ans et +']];
+const canPt=()=>!!S.cur&&S.cur!=='all'&&inTeam(S.cur)&&phOn(S.cur);
+function nDest(){
+ if(NW.to==='pt')return own().filter(p=>S.accounts.has(p.id)&&(!NW.f||(NW.f==='agee'?(ageOf(p)??0)>=65:p.terr[NW.f]))).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>({id:p.id,n:pName(p),s:p.num}));
+ const by=new Map();for(const c of MS.contacts||[]){const l=ROLES[c.role]+(c.pharmacy_name?' · '+c.pharmacy_name:'');by.has(c.user_id)?by.get(c.user_id).s+=' ; '+l:by.set(c.user_id,{id:c.user_id,n:c.full_name,s:l})}
+ return [...by.values()];
+}
+const nShown=()=>{const q=NW.q.trim().toLowerCase();return nDest().filter(d=>!q||(d.n+' '+d.s).toLowerCase().includes(q))};
+function nListHtml(){
+ if(NW.to==='staff'&&!MS.contacts)return '<p class="note">Chargement…</p>';
+ return nShown().map(d=>`<label class="ck"><input type="checkbox" data-dest="${d.id}" ${NW.sel.has(d.id)?'checked':''}><span>${esc(d.n)}<small>${esc(d.s)}</small></span></label>`).join('')||`<p class="empty">${NW.to==='pt'?'Aucun patient joignable ici. Un patient reçoit les messages quand son accès est créé depuis sa fiche.':'Aucun destinataire.'}</p>`;
+}
+function nOptHtml(){
+ const n=NW.sel.size;if(n<2)return '';
+ if(NW.to==='pt')return `<p class="note">Chaque patient reçoit le message dans sa propre discussion. Aucun ne voit les autres destinataires.</p>`;
+ return `<div class="seg" role="radiogroup" aria-label="Type d’envoi"><label><input type="radio" name="ngrp" value="1" ${NW.grp&&!curOff()?'checked':''} ${curOff()?'disabled':''}>Discussion de groupe</label><label><input type="radio" name="ngrp" value="0" ${NW.grp&&!curOff()?'':'checked'}>Message séparé à chacun</label></div>${NW.grp&&!curOff()?`<label>Nom du groupe <small>facultatif</small><input id="ntitle" maxlength="80" value="${esc(NW.title)}" placeholder="Ex. Garde du week-end" autocomplete="off"></label>`:''}`;
+}
+const nBtn=()=>{const n=NW.sel.size;return `${ic('send')}Envoyer${n?` à ${n} destinataire${n>1?'s':''}`:''}`};
+function vNewMsg(){
+ return `<div class="row"><button class="btn s" data-act="ncancel">${ic('back')}Messages</button></div><h1>Nouveau message</h1>
+ <section class="card"><h2>À qui ?</h2>${canPt()?`<div class="tabs"><button class="chip ${NW.to==='pt'?'on':''}" data-act="nto" data-id="pt">Patients</button><button class="chip ${NW.to==='staff'?'on':''}" data-act="nto" data-id="staff">Professionnels</button></div>`:''}
+ <label>Rechercher<input id="nq" type="search" value="${esc(NW.q)}" autocomplete="off"></label>
+ ${NW.to==='pt'?`<div class="tabs">${NFL.map(([k,l])=>`<button class="chip ${NW.f===k?'on':''}" data-act="nfl" data-id="${k}">${l}</button>`).join('')}</div>`:''}
+ <div class="row"><button class="btn s" data-act="nall">Tout sélectionner</button><button class="btn s" data-act="nnone">Tout désélectionner</button></div>
+ <div class="dest" id="nlist">${nListHtml()}</div></section>
+ <section class="card"><h2>Message</h2><div class="list" id="nopt">${nOptHtml()}</div><label>Texte<textarea id="nbody" maxlength="2000" rows="5">${esc(NW.body)}</textarea></label>
+ <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button></div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p></section>`;
+}
+const nRefresh=()=>{const o=$('#nopt'),b=$('#nsend');if(o)o.innerHTML=nOptHtml();if(b)b.innerHTML=nBtn()};
+const mBottom=()=>{const b=$('#mbub');if(b)b.scrollTop=b.scrollHeight};
+function afterMessages(){mBottom();if(NW&&!MS.contacts)msgContacts()}
+async function msgContacts(){const k=msgTok;try{const c=await chk(sb.rpc('dp_msg_contacts'));if(k!==msgTok)return;MS.contacts=c||[];const l=$('#nlist');if(l&&NW)l.innerHTML=nListHtml()}catch(e){console.error(e);toast('Erreur : '+(e.message||e))}}
+function newMsg(to,sel){NW={to:to||(canPt()?'pt':'staff'),sel:new Set(sel||[]),q:'',f:'',grp:true,title:'',body:''};MS.contacts=null}
+function showMessages(){if(location.hash==='#messages'){view='messages';render(true)}else location.hash='messages'}
+/* chargement : relevé régulier tant que l’application est affichée */
+async function msgPoll(force){
+ if(!session||!S.me||(document.hidden&&!force))return;
+ const k=msgTok;
+ try{
+  const th=await chk(sb.rpc('dp_msg_threads'));if(k!==msgTok)return;
+  const had=MS.th.find(t=>t.id===MS.cur);
+  MS.th=th||[];MS.err='';
+  if(isClient())MS.cur=(MS.th[0]||{}).id||null;
+  const now=MS.th.find(t=>t.id===MS.cur);
+  if(MS.cur&&!now){MS.cur=null;MS.msgs=[];if(view==='messages'&&!NW)render()}
+  else if(had&&now&&had.can_post!==now.can_post&&view==='messages'&&!NW)render();
+  if(view==='messages'&&!NW){if(MS.cur)await msgFetch(MS.cur,k);const l=$('#mlist');if(l){const h=mListHtml();if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h}}}
+ }catch(e){if(k!==msgTok)return;console.error(e);if(!MS.th.length){MS.err='Messagerie indisponible pour le moment. Vérifiez votre connexion.';const l=$('#mlist');if(l)l.innerHTML=mListHtml()}}
+ msgBadge();
+}
+async function msgFetch(id,k){
+ const m=(await chk(sb.from('dp_messages').select('id,sender,sender_name,from_patient,body,at').eq('thread_id',id).order('id',{ascending:false}).limit(200))).reverse();
+ if(k!==msgTok||MS.cur!==id)return;
+ const last=x=>x.length?x[x.length-1].id:0,chg=last(m)!==last(MS.msgs)||m.length!==MS.msgs.length;MS.msgs=m;
+ const b=$('#mbub');if(b&&chg){const low=b.scrollHeight-b.scrollTop-b.clientHeight<80;b.innerHTML=mBubHtml();if(low||(m.length&&m[m.length-1].sender===S.me))mBottom()}
+ const t=MS.th.find(x=>x.id===id);
+ if(t&&t.unread&&b&&!document.hidden){t.unread=0;await chk(sb.rpc('dp_msg_read',{p_thread:id,p_last:last(m)}))}
+}
+setInterval(()=>{if(view==='messages')msgPoll()},8000);
+setInterval(()=>{if(view!=='messages')msgPoll()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)msgPoll()});
+function openThread(id){NW=null;MS.cur=id;MS.msgs=[];showMessages();msgPoll()}
+async function msgDo(btn,fn){if(MS.busy)return;MS.busy=true;if(btn)btn.disabled=true;try{await fn()}catch(e){console.error(e);toast('Non envoyé : '+(e.message||e))}finally{MS.busy=false;if(btn)btn.disabled=false}}
+function msgAct(act,id){
+ if(act==='msgs'){NW=null;if(!isClient())MS.cur=null;showMessages();msgPoll();return true}
+ if(act==='mopen'){openThread(id);return true}
+ if(act==='mback'){MS.cur=null;MS.msgs=[];render(true);return true}
+ if(act==='mnew'){newMsg();render(true);return true}
+ if(act==='ncancel'){NW=null;render(true);return true}
+ if(act==='msgpt'){const t=MS.th.find(x=>x.patient_id===id);if(t)openThread(t.id);else{newMsg('pt',[id]);showMessages()}return true}
+ if(act==='nto'){NW.to=id;NW.sel.clear();NW.q='';NW.f='';render();return true}
+ if(act==='nfl'){NW.f=id;NW.sel.clear();render();return true}
+ if(act==='nall'||act==='nnone'){nShown().forEach(d=>act==='nall'?NW.sel.add(d.id):NW.sel.delete(d.id));$('#nlist').innerHTML=nListHtml();nRefresh();return true}
+ if(act==='msend'){
+  const x=$('#mtxt'),key=x.dataset.key,body=x.value.trim(),cl=isClient(),cur=MS.cur;if(!body){x.focus();return true}
+  msgDo($('[data-act=msend]'),async()=>{
+   if(cl)MS.cur=await chk(sb.rpc('dp_msg_to_pharmacy',{p_body:body}));else await chk(sb.rpc('dp_msg_send',{p_thread:cur,p_body:body}));
+   delete MS.drafts[key];const y=$('#mtxt');if(y&&y.dataset.key===key){y.value='';y.focus()}
+   await msgPoll(true)});
+  return true}
+ if(act==='nsend'){
+  const body=NW.body.trim(),sel=[...NW.sel],n=sel.length,N=NW;if(!n){toast('Choisissez au moins un destinataire.');return true}if(!body){toast('Écrivez le message.');return true}
+  msgDo($('#nsend'),async()=>{
+   let open=null;
+   if(N.to==='pt')await chk(sb.rpc('dp_msg_to_patients',{p_patients:sel,p_body:body}));
+   else{const g=n>1&&N.grp&&!curOff();const v=await chk(sb.rpc('dp_msg_to_staff',{p_users:sel,p_body:body,p_group:g,p_title:g?N.title:''}));if(g||n===1)open=v}
+   if(NW===N)NW=null;await msgPoll(true);
+   if(N.to==='pt'&&n===1)open=(MS.th.find(t=>t.patient_id===sel[0])||{}).id;
+   MS.cur=open||null;MS.msgs=[];if(view==='messages')render(true);if(open)msgPoll(true);
+   toast(n>1?`Message envoyé à ${n} destinataires`:'Message envoyé')});
+  return true}
+ return false;
+}
+function msgInput(t){
+ if(t.id==='mtxt'){MS.drafts[t.dataset.key]=t.value;return true}
+ if(!NW)return false;
+ if(t.id==='nbody'){NW.body=t.value;return true}
+ if(t.id==='ntitle'){NW.title=t.value;return true}
+ if(t.id==='nq'){NW.q=t.value;$('#nlist').innerHTML=nListHtml();return true}
+ if(t.dataset.dest){t.checked?NW.sel.add(t.dataset.dest):NW.sel.delete(t.dataset.dest);nRefresh();return true}
+ if(t.name==='ngrp'){NW.grp=t.value==='1';nRefresh();return true}
+ return false;
 }
 /* ---------- rendu ---------- */
 function renderTop(){
  const ids=myPhIds(),phs=S.ph.filter(f=>ids.includes(f.id));$('#selPh').hidden=isClient()||(!phs.length&&!S.admin);$('#nav').hidden=isClient();
  $('#selPh').innerHTML=(isAdmin()?`<option value="all" ${S.cur==='all'?'selected':''}>Toutes les pharmacies</option>`:'')+phs.map(f=>`<option value="${f.id}" ${S.cur===f.id?'selected':''}>${esc(f.name)}${f.active?'':' (suspendue)'}</option>`).join('');
- $('#acct').innerHTML=`${ic('users')}<span>${esc(me().name)}</span>`;$('#acct').title=me().name;
+ $('#acct').innerHTML=`${ic('users')}<span>${esc(me().name)}</span>`;$('#acct').title=me().name;msgBadge();
 }
 function renderNav(){
  if(isClient()){$('#nav').innerHTML='';$('#fab').innerHTML='';return}
  const ids=new Set(visible().map(p=>p.id)),n=S.alerts.filter(a=>ids.has(a.pid)&&a.status!=='traitée'&&a.level>=2).length;
  const on=v=>view===v||(v==='patients'&&view==='patient')?'on':'';
- $('#nav').innerHTML=[['tableau','home','Accueil'],['patients','users','Patients'],['mesure','act','Constantes'],['alertes','bell','Alertes'],['reglages','set','Réglages']].map(([v,i,l])=>`<a href="#${v}" class="${on(v)} ${v==='mesure'?'mid':''}" ${v==='mesure'?'data-act="mesure"':''}><span class="c">${ic(i)}</span>${l}${v==='alertes'&&n?`<span class="dot">${n}</span>`:''}</a>`).join('');
+ $('#nav').innerHTML=[['tableau','home','Accueil'],['patients','users','Patients'],['mesure','act','Constantes'],['alertes','bell','Alertes'],['messages','msg','Messages'],['reglages','set','Réglages']].map(([v,i,l])=>`<a href="#${v}" class="${on(v)} ${v==='mesure'?'mid':v==='messages'?'desk':''}" ${v==='mesure'?'data-act="mesure"':''}><span class="c">${ic(i)}</span>${l}${v==='alertes'&&n?`<span class="dot">${n}</span>`:''}${v==='messages'?`<span class="dot" id="navmsg" hidden></span>`:''}</a>`).join('');
  $('#fab').innerHTML=(view==='patients'&&!curOff())||(view==='patient'&&canEdit(S.patients.find(x=>x.id===curPid)||{}))?`<button class="btn p" data-act="mesure" ${view==='patient'?`data-id="${curPid}"`:''}>${ic('act')}Constantes</button>`:'';
 }
-const VF={tableau:vTableau,patients:vPatients,patient:vPatient,nouveau:vNouveau,mesure:vMesure,alertes:vAlertes,reglages:vReglages};
+const VF={tableau:vTableau,patients:vPatients,patient:vPatient,nouveau:vNouveau,mesure:vMesure,alertes:vAlertes,reglages:vReglages,messages:vMessages};
 function banner(){
  if(!curOff())return '';
  const l=S.statusLog.find(x=>x.pharmacy_id===S.cur);
@@ -851,7 +1032,8 @@ function render(top){
  for(const k in CH)delete CH[k];
  chartRO.disconnect();
  renderTop();renderNav();
- $('#main').innerHTML=isClient()?vMoi():banner()+VF[view]();
+ $('#main').innerHTML=isClient()?(view==='messages'?vMessages():vMoi()):banner()+VF[view]();
+ if(view==='messages')afterMessages();msgBadge();
  document.querySelectorAll('.chart').forEach(el=>{chartRO.observe(el);drawChart(el)});
  if(top)window.scrollTo(0,0);
 }
@@ -864,12 +1046,13 @@ const closeSheet=()=>{$('#sheet').hidden=true};
 function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
 
 /* ---------- événements ---------- */
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true)}});
-$('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true);if(h==='messages')msgPoll()}});
+$('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';NW=null;save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.acc;if(k){e.target.open?AOPEN.add(k):AOPEN.delete(k)}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lienNew'){e.preventDefault();$('[data-act=lienok]').click();return}if(e.key==='Escape'){VW=null;closeSheet()}if(VW&&!$('#sheet').hidden&&e.target.tagName!=='INPUT'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const n=imgsOf(VW.src).length;VW.i=(VW.i+(e.key==='ArrowRight'?1:-1)+n)%n;viewer()}});
 document.addEventListener('input',e=>{
+ if(msgInput(e.target))return;
  if(view==='nouveau'&&step===0&&e.target.dataset&&['nom','prenom','tel','cin','passeport','adresse'].includes(e.target.dataset.f)){F[e.target.dataset.f]=e.target.value;clearTimeout(dupT);dupT=setTimeout(dupCheck,450)}
  const t=e.target;
  if(t.dataset&&t.dataset.s&&SD){const v=num(t.value);if(v!=null){if(t.dataset.i!=null)SD[t.dataset.s][+t.dataset.i]=v;else SD[t.dataset.s]=v}refreshSeuils();return}
@@ -903,6 +1086,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,id=b.dataset.id;
  if(act!=='mesure'||b.tagName==='A')e.preventDefault();
+ if(msgAct(act,id))return;
  if(act==='mesure'){e.preventDefault();mesPid=id||null;if(location.hash==='#mesure'){view='mesure';render(true)}else location.hash='mesure';return}
  if(act==='backm'){if(mesPid)openP(mesPid);else go('tableau');return}
  if(act==='ack'){run(async()=>{await chk(sb.from('dp_alerts').update({status:'vue'}).eq('id',id))});return}
@@ -948,12 +1132,12 @@ document.addEventListener('click',e=>{
   sheet(`<h2>Partager ${esc(pName(p))}</h2><label>Avec la pharmacie<select id="shTo">${others.map(f=>`<option value="${f.id}">${esc(f.name)}, ${esc(f.city)}</option>`).join('')}</select></label><label>Motif<input id="shMot" placeholder="Ex. patient en déplacement"></label><div class="seg"><label><input type="radio" name="shAcc" value="r" checked>Lecture seule</label><label><input type="radio" name="shAcc" value="rw">Lecture et écriture</label></div><label>Expire le <small>facultatif</small><input id="shExp" type="date" min="${today()}"></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="share2" data-id="${p.id}">${ic('share')}Partager</button></div>`);return}
  if(act==='share2'){const p=S.patients.find(x=>x.id===id),m=$('#shMot').value.trim();if(!m){toast('Indiquez le motif du partage.');return}const to=$('#shTo').value,acc=document.querySelector('input[name=shAcc]:checked').value,exp=$('#shExp').value||null;closeSheet();run(async()=>{await chk(sb.from('dp_patient_shares').insert({patient_id:p.id,from_pharmacy:p.ph,to_pharmacy:to,motif:m,access:acc,expires:exp}));await log(p,'dossier partagé avec '+phName(to))},'Dossier partagé');return}
  if(act==='revoke'){const s=S.shares.find(x=>x.id===id),p=S.patients.find(x=>x.id===s.pid);run(async()=>{await chk(sb.from('dp_patient_shares').update({revoked:true}).eq('id',id));await log(p,'partage avec '+phName(s.to)+' révoqué')},'Partage révoqué');return}
- const phForm=(f={})=>`<label>Nom<input id="ePh" value="${esc(f.name)}" autocomplete="off"></label><div class="fg"><label>Ville<input id="eCity" value="${esc(f.city)}" autocomplete="off"></label><label>Téléphone<input id="eTel" type="tel" value="${esc(f.tel)}" autocomplete="off"></label></div><label>Adresse<input id="eAdr" value="${esc(f.adresse)}" autocomplete="off"></label><label>Email de la pharmacie<input id="ePhMail" type="email" value="${esc(f.email)}" autocomplete="off"></label><label>Horaires<input id="eHor" value="${esc(f.horaires)}" placeholder="Ex. lun-sam 8h-20h, garde le dimanche" autocomplete="off"></label>`;
- const phRead=()=>({name:$('#ePh').value.trim(),city:$('#eCity').value.trim(),tel:$('#eTel').value.trim(),adresse:$('#eAdr').value.trim(),email:$('#ePhMail').value.trim(),horaires:$('#eHor').value.trim()});
+ const phForm=(f={})=>`<label>Nom<input id="ePh" value="${esc(f.name)}" autocomplete="off"></label><div class="fg"><label>Ville<input id="eCity" value="${esc(f.city)}" autocomplete="off"></label><label>Téléphone<input id="eTel" type="tel" value="${esc(f.tel)}" autocomplete="off"></label><label>WhatsApp <small>si différent du téléphone</small><input id="eWa" type="tel" value="${esc(f.whatsapp)}" placeholder="Ex. 77 123 45 67" autocomplete="off"></label></div><p class="note">Vos patients voient les boutons « Appeler » et « WhatsApp » avec ces numéros.</p><label>Adresse<input id="eAdr" value="${esc(f.adresse)}" autocomplete="off"></label><label>Email de la pharmacie<input id="ePhMail" type="email" value="${esc(f.email)}" autocomplete="off"></label><label>Horaires<input id="eHor" value="${esc(f.horaires)}" placeholder="Ex. lun-sam 8h-20h, garde le dimanche" autocomplete="off"></label>`;
+ const phRead=()=>({name:$('#ePh').value.trim(),city:$('#eCity').value.trim(),tel:$('#eTel').value.trim(),whatsapp:$('#eWa').value.trim(),adresse:$('#eAdr').value.trim(),email:$('#ePhMail').value.trim(),horaires:$('#eHor').value.trim()});
  if(act==='addph'){sheet(`<h2>Créer une pharmacie</h2>${phForm()}<h3>Pharmacien titulaire</h3><div class="fg"><label>Nom et prénom<input id="nTit" autocomplete="off"></label><label>Email de connexion<input id="nMail" type="email" autocomplete="off"></label></div><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="addph2">${ic('check')}Créer</button></div>`);return}
- if(act==='addph2'){const d=phRead();if(!d.name){toast('Le nom est obligatoire.');return}const tn=$('#nTit').value.trim(),tm=$('#nMail').value.trim();if((tn||tm)&&!(tn&&tm)){toast('Pour le titulaire, indiquez le nom et l’email.');return}closeSheet();run(async()=>{const f=await chk(sb.from('dp_pharmacies').insert(d).select().single());S.cur=f.id;save();if(tn){const r=await adminCall({action:'create_user',email:tm,full_name:tn,pharmacy_id:f.id,role:'pharmacien'});creds(r,tn)}},'Pharmacie créée');return}
+ if(act==='addph2'){const d=phRead();if(!d.name){toast('Le nom est obligatoire.');return}if(d.whatsapp&&!waNorm(d.whatsapp)){toast('Numéro WhatsApp à vérifier (ex. 77 123 45 67).');return}const tn=$('#nTit').value.trim(),tm=$('#nMail').value.trim();if((tn||tm)&&!(tn&&tm)){toast('Pour le titulaire, indiquez le nom et l’email.');return}closeSheet();run(async()=>{const f=await chk(sb.from('dp_pharmacies').insert(d).select().single());S.cur=f.id;save();if(tn){const r=await adminCall({action:'create_user',email:tm,full_name:tn,pharmacy_id:f.id,role:'pharmacien'});creds(r,tn)}},'Pharmacie créée');return}
  if(act==='editph'){const f=S.ph.find(x=>x.id===id);sheet(`<h2>Informations de la pharmacie</h2>${phForm(f)}<div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="editph2" data-id="${f.id}">${ic('check')}Enregistrer</button></div>`);return}
- if(act==='editph2'){const d=phRead();if(!d.name){toast('Le nom est obligatoire.');return}closeSheet();run(async()=>{const r=await chk(sb.from('dp_pharmacies').update(d).eq('id',id).select());if(!r.length)throw new Error('modification refusée')},'Pharmacie mise à jour');return}
+ if(act==='editph2'){const d=phRead();if(!d.name){toast('Le nom est obligatoire.');return}if(d.whatsapp&&!waNorm(d.whatsapp)){toast('Numéro WhatsApp à vérifier (ex. 77 123 45 67).');return}closeSheet();run(async()=>{const r=await chk(sb.from('dp_pharmacies').update(d).eq('id',id).select());if(!r.length)throw new Error('modification refusée')},'Pharmacie mise à jour');return}
  if(act==='phoff'){sheet(`<h2>Suspendre ${esc(phName(id))} ?</h2><p>La pharmacie passe en lecture seule : son équipe et les patients consultent toujours les dossiers, mais plus rien ne peut être ajouté ni modifié. Vous pourrez la réactiver à tout moment.</p><label>Motif <small>visible par l’équipe de la pharmacie</small><input id="offMot" autocomplete="off"></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="phoff2" data-id="${id}">Suspendre</button></div>`);return}
  if(act==='phoff2'){const m=$('#offMot').value.trim();if(!m){toast('Indiquez le motif de la suspension.');return}closeSheet();run(async()=>{await chk(sb.rpc('dp_set_pharmacy_status',{p_pharmacy:id,p_active:false,p_motif:m}))},'Pharmacie suspendue');return}
  if(act==='phon'){run(async()=>{await chk(sb.rpc('dp_set_pharmacy_status',{p_pharmacy:id,p_active:true,p_motif:''}))},'Pharmacie réactivée');return}
@@ -1020,14 +1204,14 @@ async function start(sess){
  const pr=S.profiles[S.me];
  if(!S.admin&&!isClient()&&!myPhIds().length){showAuth('noaccess');return}
  if(pr&&pr.must_change_password){showAuth('setpw');return}
- hideAuth();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(view==='nouveau')startNew();render(true);
+ hideAuth();msgReset();msgPoll();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(view==='nouveau')startNew();render(true);
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
  if(f.id==='flogin'){btn.disabled=true;const {data,error}=await sb.auth.signInWithPassword({email:loginMail($('#lmail').value),password:$('#lpw').value});btn.disabled=false;if(error){$('#lerr').textContent=/invalid login/i.test(error.message)?'Identifiant ou mot de passe incorrect.':error.message;return}start(data.session)}
  if(f.id==='fsetpw'){const a=$('#np1').value,b2=$('#np2').value;if(a.length<8){$('#lerr').textContent='Au moins 8 caractères.';return}if(a!==b2){$('#lerr').textContent='Les deux mots de passe ne correspondent pas.';return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;if(error){$('#lerr').textContent=/same/i.test(error.message)?'Choisissez un mot de passe différent du provisoire.':error.message;return}await sb.from('dp_profiles').update({must_change_password:false}).eq('id',S.me);toast('Mot de passe enregistré');start(session)}
 });
-sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;S.patients=[];S.vitals=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
+sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;msgReset();S.patients=[];S.vitals=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
 (async()=>{showAuth('loading');try{const {data}=await sb.auth.getSession();if(data.session)start(data.session);else showAuth('login')}catch(e){showAuth('login',e.message)}})();
 }
 </script>
