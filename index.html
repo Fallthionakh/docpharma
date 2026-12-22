@@ -210,7 +210,7 @@ th{color:var(--mut);font-weight:700}
 .bfile{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;text-align:left;font:inherit;border:0;cursor:pointer;min-height:46px}.bfile span{display:grid}.bfile b{overflow-wrap:anywhere}
 .dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
 .dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
-.phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:1fr 1fr}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}[hidden]{display:none!important}
+.phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:1fr 1fr}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}.rfl{display:grid;gap:8px;justify-items:start}.rfl audio{height:44px;width:min(260px,100%)}.sheet .tray span.apv{cursor:default}[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -409,7 +409,7 @@ async function load(){
  const bad=rs.find(r=>r&&r.error);if(bad)throw bad.error;
  const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv]=rs.map(r=>(r&&r.data)||[]);
  S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
- S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
+ S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;await mSign(rv);S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
  S.profiles=Object.fromEntries(pr.map(x=>[x.id,x]));
  S.admin=sa.some(x=>x.user_id===S.me);
  S.members=mb;
@@ -929,12 +929,12 @@ const fSize=n=>n>=1048576?fr(n/1048576,1)+' Mo':Math.max(1,Math.round(n/1024))+'
 const fDur=n=>Math.floor(n/60)+':'+String(Math.round(n)%60).padStart(2,'0');
 const mUrl=f=>(MS.urls[f.path]||{}).u||'';
 const mDown=f=>mUrl(f)?mUrl(f)+'&download='+encodeURIComponent(f.name):'';
-function mFiles(m){
+function mFiles(m,act='mview',rid=''){
  const L=m.files||[],im=L.filter(f=>isImg(f.type)),ot=L.filter(f=>!isImg(f.type));
- return (im.length?`<div class="bimg">${im.map(f=>`<button data-act="mview" data-id="${esc(f.path)}" aria-label="Agrandir ${esc(f.name)}"><img src="${esc(mUrl(f))}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'')
+ return (im.length?`<div class="bimg">${im.map(f=>`<button data-act="${act}" data-rid="${rid}" data-id="${esc(f.path)}" aria-label="Agrandir ${esc(f.name)}"><img src="${esc(mUrl(f))}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'')
  +ot.map(f=>/^audio\//.test(f.type)?`<audio controls preload="metadata" src="${esc(mUrl(f))}"></audio>${f.dur?`<small>Message vocal · ${fDur(f.dur)}</small>`:`<small>${esc(f.name)}</small>`}`
   :/^video\/(mp4|webm|quicktime)$/.test(f.type)?`<video controls preload="metadata" playsinline src="${esc(mUrl(f))}"></video><small>${esc(f.name)}</small>`
-  :`<button class="bfile" data-act="mview" data-id="${esc(f.path)}">${ic('file')}<span><b>${esc(f.name)}</b><small>${fSize(f.size)} · ${fKind(f)?'Ouvrir':'Télécharger'}</small></span></button>`).join('');
+  :`<button class="bfile" data-act="${act}" data-rid="${rid}" data-id="${esc(f.path)}">${ic('file')}<span><b>${esc(f.name)}</b><small>${fSize(f.size)} · ${fKind(f)?'Ouvrir':'Télécharger'}</small></span></button>`).join('');
 }
 // from : seuls les messages à partir de cet indice (ajout en bas sans couper un audio en lecture)
 function mBubHtml(from=0){
@@ -1034,10 +1034,10 @@ async function mExport(){
 }
 /* préparation d’un envoi */
 const attOf=k=>MS.att[k]||(MS.att[k]=[]);
-const trayHtml=k=>{const L=attOf(k),n=L.length,on=MS.sending&&MS.sending.k===k;return L.map((a,i)=>`<span>${a.dur?`<audio controls src="${a.url}"></audio>${fDur(a.dur)}`:`<button class="apv" data-act="aview" data-key="${k}" data-id="${a.url}" aria-label="Voir ${esc(a.name)}">${isImg(a.type)?`<img src="${a.url}" alt="">`:ic('file')}<em>${esc(a.name)}</em>${fSize(a.blob.size)}</button>`}${on?'':`<button class="arm" data-act="mrm" data-key="${k}" data-id="${i}" aria-label="Retirer ${esc(a.name)}">${ic('x')}</button>`}</span>`).join('')
- +(!n?'':on?`<p class="tw" role="status">Envoi en cours… ${Math.min(MS.sending.i+1,n)} / ${n}. Gardez cette page ouverte.</p>`:k==='new'?'<p class="tw">Pas encore envoyé : choisissez les destinataires, puis touchez « Envoyer ».</p>':`<p class="tw">Pas encore envoyé</p><button class="btn p tw" data-act="msend">${ic('send')}Envoyer ${n>1?`les ${n} pièces jointes`:'la pièce jointe'}</button>`)};
+const trayHtml=k=>{const L=attOf(k),n=L.length,on=MS.sending&&MS.sending.k===k;return L.map((a,i)=>`<span>${a.dur?`<audio controls src="${a.url}"></audio>${fDur(a.dur)}`:k==='rdv'?`<span class="apv">${isImg(a.type)?`<img src="${a.url}" alt="">`:ic('file')}<em>${esc(a.name)}</em>${fSize(a.blob.size)}</span>`:`<button class="apv" data-act="aview" data-key="${k}" data-id="${a.url}" aria-label="Voir ${esc(a.name)}">${isImg(a.type)?`<img src="${a.url}" alt="">`:ic('file')}<em>${esc(a.name)}</em>${fSize(a.blob.size)}</button>`}${on?'':`<button class="arm" data-act="mrm" data-key="${k}" data-id="${i}" aria-label="Retirer ${esc(a.name)}">${ic('x')}</button>`}</span>`).join('')
+ +(!n?'':on?`<p class="tw" role="status">Envoi en cours… ${Math.min(MS.sending.i+1,n)} / ${n}. Gardez cette page ouverte.</p>`:k==='rdv'?'<p class="tw">Joint quand vous touchez le bouton en bas du formulaire.</p>':k==='new'?'<p class="tw">Pas encore envoyé : choisissez les destinataires, puis touchez « Envoyer ».</p>':`<p class="tw">Pas encore envoyé</p><button class="btn p tw" data-act="msend">${ic('send')}Envoyer ${n>1?`les ${n} pièces jointes`:'la pièce jointe'}</button>`)};
 const trayRefresh=k=>document.querySelectorAll('.tray').forEach(t=>{if(t.dataset.key===k)t.innerHTML=trayHtml(k)});
-const recHtml=()=>`<div class="mrec" id="mrec"><i></i><b role="timer" aria-label="Enregistrement en cours"><span id="mrect">${fDur(REC.sec)}</span></b><button class="btn s" data-act="mreccancel" aria-label="Annuler l’enregistrement">${ic('x')}</button>${REC.key==='new'?`<button class="btn s p" data-act="mrecstop">${ic('check')}Terminer</button>`:`<button class="btn s" data-act="mrecstop">Réécouter</button><button class="btn s p" data-act="mrecsend">Envoyer</button>`}</div>`;
+const recHtml=()=>`<div class="mrec" id="mrec"><i></i><b role="timer" aria-label="Enregistrement en cours"><span id="mrect">${fDur(REC.sec)}</span></b><button class="btn s" data-act="mreccancel" aria-label="Annuler l’enregistrement">${ic('x')}</button>${REC.key==='new'||REC.key==='rdv'?`<button class="btn s p" data-act="mrecstop">${ic('check')}Terminer</button>`:`<button class="btn s" data-act="mrecstop">Réécouter</button><button class="btn s p" data-act="mrecsend">Envoyer</button>`}</div>`;
 const toolsHtml=(k,extra)=>REC&&REC.key===k?recHtml():`<div class="mtools"><label class="btn s">${ic('clip')}Fichier<input type="file" multiple hidden data-att="${k}"></label><label class="btn s">${ic('cam')}Photo<input type="file" accept="image/*" capture="environment" hidden data-att="${k}"></label><button class="btn s" data-act="mrec" data-id="${k}">${ic('mic')}Vocal</button>${extra}</div>`;
 const toolsRefresh=k=>document.querySelectorAll('.mtw').forEach(t=>{if(t.dataset.key===k)t.innerHTML=toolsHtml(k,t.dataset.send?SENDB:'')});
 const SENDB=`<button class="btn p" data-act="msend" aria-label="Envoyer">${ic('send')}</button>`;
@@ -1307,7 +1307,7 @@ function rdvCard(r){
  ${cl?'':`<p><b>${esc(r.patient_name)}</b>${S.cur==='all'&&!co?` <span class="mut">${esc(phName((S.patients.find(p=>p.id===r.patient_id)||{}).ph))}</span>`:''}</p>`}
  ${r.proche_nom?`<p>Pour ${cl?'mon proche':'un proche'} : <b>${esc(r.proche_nom)}</b>${r.proche_lien?' ('+esc(r.proche_lien)+')':''}${r.proche_tel?' · '+esc(r.proche_tel):''}</p>`:''}
  ${pl?`<p>${esc(pl)}${r.counselor_name&&!co?' · '+esc(r.counselor_name):''}</p>`:''}
- ${r.motif?`<p class="mut">Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p class="mut">À savoir : ${esc(r.note)}</p>`:''}
+ ${r.motif?`<p class="mut">Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p class="mut">À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
  ${rdvOpen(r)&&r.day&&!late?`<p class="note">${inDays(daysTo(r.day)).replace(/^./,x=>x.toUpperCase())} · ${r.remind.length?'rappels '+r.remind.map(k=>REML[k]).join(', '):'sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
  ${b.length?`<div class="row">${b.join('')}</div>`:''}</div>`;
 }
@@ -1360,6 +1360,13 @@ function vAnnuaire(){
 /* discussion liée à un rendez-vous */
 const rdvTh=r=>MS.th.find(t=>t.kind==='conseil'&&t.counselor===r.counselor&&t.service_id===r.service_id&&(isClient()||t.conseil_patient===r.patient_id));
 /* formulaires */
+// Vocal, photo ou fichier joint au rendez-vous : mêmes outils et mêmes limites que la messagerie
+function rfClear(){if(REC&&REC.key==='rdv')recEnd(false);if(MS&&!(MS.sending&&MS.sending.k==='rdv')){(MS.att.rdv||[]).forEach(a=>URL.revokeObjectURL(a.url));MS.att.rdv=[]}}
+const rfKeep=()=>RF.keep.map((f,i)=>`<span>${/^audio\//.test(f.type)?`<audio controls src="${esc(mUrl(f))}"></audio>`:`<span class="apv">${isImg(f.type)?`<img src="${esc(mUrl(f))}" alt="">`:ic('file')}<em>${esc(f.name)}</em></span>`}<button class="arm" data-act="rfrm" data-id="${i}" aria-label="Retirer ${esc(f.name)}">${ic('x')}</button></span>`).join('');
+const rfHtml=(files,note)=>{rfClear();RF.keep=[...files];return `<fieldset class="fs"><legend>Vocal, photo ou fichier <small class="mut">facultatif</small></legend><div class="tray" id="rkeep">${rfKeep()}</div><div class="tray" data-key="rdv"></div><div class="mtw" data-key="rdv">${toolsHtml('rdv','')}</div><p class="note">${note} Gardé jusqu’à 3 mois après le rendez-vous.</p></fieldset>`};
+const rfBad=()=>{if(REC){toast('Terminez d’abord l’enregistrement.');return true}if(RF.keep&&RF.keep.length+attOf('rdv').length>10){toast('Dix fichiers au maximum.');return true}return false};
+// Envoie les fichiers puis enregistre ; en cas d’échec le formulaire reste ouvert, rien n’est perdu
+const rfSend=async(f,fn)=>{if(attOf('rdv').length)toast('Envoi en cours…');const v=await withFiles('rdv',up=>fn([...(f.keep||[]).map(x=>({path:x.path})),...up]));if(RF===f)closeSheet();return v};
 const remChecks=L=>`<fieldset class="fs"><legend>Rappeler au patient</legend><div class="seg">${[30,7,3].map(k=>`<label><input type="checkbox" data-rem="${k}" ${L.includes(k)?'checked':''}>${REML[k]}</label>`).join('')}</div></fieldset>`;
 const readRem=()=>[...document.querySelectorAll('[data-rem]:checked')].map(x=>+x.dataset.rem);
 const dayFields=(r,req)=>`<div class="fg"><label>${req?'Date':'<span id="rdl">Date</span>'}<input id="rday" type="date" min="${today()}" value="${esc(r.day||'')}"></label><label id="rhw">Heure <input id="rheure" type="time" value="${esc(r.heure||'')}"></label></div>`;
@@ -1377,6 +1384,7 @@ function rdvForm(r,pid){
  <label><span id="rll">Lieu</span><input id="rlieu" maxlength="200" value="${esc(x.lieu||'')}" placeholder="Ex. Cabinet du Dr…, 2e étage" autocomplete="off"></label>
  <label>Motif<input id="rmotif" maxlength="300" value="${esc(x.motif||'')}" placeholder="Ex. contrôle tension, bilan sanguin" autocomplete="off"></label>
  <label>À savoir pour le patient <small>facultatif</small><input id="rnote" maxlength="500" value="${esc(x.note||'')}" placeholder="Ex. venir à jeun, apporter l’ordonnance" autocomplete="off"></label>
+ ${rfHtml(x.files||[],'Le patient peut l’ouvrir, et aussi le conseiller à qui il confie ce rendez-vous.')}
  ${remChecks(x.remind)}<p class="note">Le patient voit ce rendez-vous dans son espace${p&&!S.accounts.has(p.id)?'. Il n’a pas encore d’accès : vous serez averti ici pour l’appeler ou lui écrire sur WhatsApp':''}.</p>
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rsave">${ic('check')}Enregistrer</button></div>`);
  rdvSync();
@@ -1390,6 +1398,7 @@ function rdvFixForm(r,t){
  ${dayFields(x,true)}
  <label>Motif<input id="rmotif" maxlength="300" value="${esc(x.motif||'')}" autocomplete="off"></label>
  <label>À savoir pour le patient <small>facultatif</small><input id="rnote" maxlength="500" value="${esc(x.note||'')}" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
+ ${rfHtml(x.files||[],'Le patient le reçoit dans la discussion et sur son rendez-vous.')}
  ${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
 }
@@ -1405,7 +1414,8 @@ function rdvAskForm(u,s){
  <fieldset class="fs"><legend>Votre demande</legend><div class="seg"><label><input type="radio" name="rkind" value="moi" checked>Rendez-vous pour moi</label><label><input type="radio" name="rkind" value="proche">Rendez-vous pour un proche</label><label><input type="radio" name="rkind" value="q">Une question</label></div></fieldset>
  <div id="rpro" class="fg" hidden><label>Nom et prénom du proche<input id="rpn" maxlength="120" autocomplete="off"></label><label>Lien <small>facultatif</small><input id="rpl" maxlength="60" placeholder="Ex. mère, enfant" autocomplete="off"></label><label>Son téléphone <small>facultatif</small><input id="rpt2" type="tel" maxlength="30" autocomplete="off"></label></div>
  <label>Votre message<textarea id="rmsg" maxlength="1500" rows="4" placeholder="Motif et jours qui vous conviennent">${esc(n&&n.motif||'')}</textarea></label>
- <p class="note">Le conseiller voit votre nom et cette discussion, jamais votre dossier. Votre pharmacie ne lit pas la discussion ; elle voit vos rendez-vous, sauf ceux d’un proche. En cas d’urgence, n’attendez pas de réponse : allez aux urgences les plus proches.</p>
+ ${rfHtml([],'Vous pouvez envoyer un vocal sans rien écrire. Seul le conseiller le reçoit.')}
+ <p class="note">Le conseiller voit votre nom et cette discussion, jamais votre dossier. Votre pharmacie ne lit pas la discussion ; elle voit vos rendez-vous et leur motif écrit, sauf ceux d’un proche. En cas d’urgence, n’attendez pas de réponse : allez aux urgences les plus proches.</p>
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rask2">${ic('send')}Envoyer</button></div>`);
 }
 /* fichier agenda (.ics) : le rendez-vous et ses rappels entrent dans l’agenda du téléphone, qui prévient même application fermée */
@@ -1432,7 +1442,9 @@ function vAnnAdmin(){
 }
 const orgForm=o=>sheet(`<h2>${o?'Modifier l’organisation':'Ajouter une organisation de santé'}</h2><label>Type<select id="oType">${Object.entries(ORGT).map(([k,l])=>`<option value="${k}" ${o&&o.type===k?'selected':''}>${l}</option>`).join('')}</select></label><label>Nom<input id="oNom" maxlength="120" value="${esc(o?o.name:'')}" autocomplete="off"></label><div class="fg"><label>Ville<input id="oVille" value="${esc(o?o.city:'')}" autocomplete="off"></label><label>Téléphone<input id="oTel" type="tel" value="${esc(o?o.tel:'')}" autocomplete="off"></label></div><label>Adresse<input id="oAdr" value="${esc(o?o.adresse:'')}" autocomplete="off"></label>${o?'':'<label>Services <small>un par ligne</small><textarea id="oSvc" rows="4" placeholder="Cardiologie\nMaternité\nImagerie"></textarea></label>'}<div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="osave" data-id="${o?o.id:''}">${ic('check')}Enregistrer</button></div>`);
 const lines=v=>[...new Map(v.split('\n').map(x=>x.trim().slice(0,120)).filter(Boolean).reverse().map(x=>[x.toLowerCase(),x])).values()].reverse();
-function rdvAct(act,id){
+function rdvAct(act,id,el){
+ if(act==='rview'){const r=R0(el.dataset.rid);if(r)vOpen(r.files.filter(f=>!isAV(f.type)).map(f=>({id:f.path,name:f.name,type:f.type,url:mUrl(f),down:mDown(f),info:'Joint au rendez-vous par '+({pharmacie:'la pharmacie',patient:'le patient',conseil:'le conseiller'}[f.by]||'')})),id);return true}
+ if(act==='rfrm'){RF.keep.splice(+id,1);$('#rkeep').innerHTML=rfKeep();return true}
  const R=id&&S.rdv.find(r=>r.id===id.split('|')[0]);
  if(act==='rtab'){rtab=id;render();return true}
  if(act==='atype'){AQ.t=id;render();return true}
@@ -1443,14 +1455,15 @@ function rdvAct(act,id){
   if(!pid){toast('Choisissez le patient.');return true}if(fx&&!day){toast('Indiquez la date du rendez-vous.');return true}if(!org&&!lieu){toast('Indiquez le lieu du rendez-vous.');return true}
   const p={org_id:org,service_id:org?$('#rsvc').value:'',lieu,motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),fixe:fx,day,heure:fx?$('#rheure').value:'',remind:readRem()};
   if(day&&day<today()&&!(R0(rid)&&R0(rid).day===day)){toast('Cette date est déjà passée.');return true}
-  closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_save',{p_id:rid,p_patient:pid,p}));await log({id:pid},rid?'rendez-vous modifié':'rendez-vous enregistré');rtab=fx?'avenir':'prendre'},'Rendez-vous enregistré');return true}
+  if(rfBad())return true;const f=RF;
+  run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_save',{p_id:rid,p_patient:pid,p:{...p,files}})));await log({id:pid},rid?'rendez-vous modifié':'rendez-vous enregistré');rtab=fx?'avenir':'prendre'},'Rendez-vous enregistré');return true}
  if(act==='rfix'){rdvFixForm(R);return true}
  if(act==='rfixth'){const t=MS.th.find(x=>x.id===id);if(t){const w=S.rdv.filter(r=>r.is_counselor&&r.status==='a_prendre'&&rdvTh(r)===t);
    if(w.length)sheet(`<h2>Fixer un rendez-vous</h2><p>Quelle demande de ${esc(thName(t))} ?</p><div class="list">${w.map(r=>`<button class="item" data-act="rfix" data-id="${r.id}"><span class="t"><b>${r.proche_nom?'Pour '+esc(r.proche_nom):'Pour '+esc(r.patient_name)}</b><small>${esc(r.motif)}</small></span></button>`).join('')}<button class="item" data-act="rfixnew" data-id="${t.id}"><span class="t"><b>Autre rendez-vous</b><small>Sans lien avec ces demandes</small></span></button></div><div class="row"><button class="btn" data-act="close">Annuler</button></div>`);
    else rdvFixForm(null,t)}return true}
  if(act==='rfixnew'){rdvFixForm(null,MS.th.find(x=>x.id===id));return true}
  if(act==='rfix2'){const day=$('#rday').value;if(whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
-  const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p}));rtab='avenir';await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
+  const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};if(rfBad())return true;run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p:{...p,files}})));rtab='avenir';await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
  if(act==='rclose'){const s=id.split('|')[1];run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
  if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
  if(act==='rcancel2'){closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:id,p_status:'annule'}));if(!isClient()&&!R.is_counselor)await log({id:R.patient_id},'rendez-vous annulé');msgPoll(true)},'Rendez-vous annulé');return true}
@@ -1458,9 +1471,9 @@ function rdvAct(act,id){
  if(act==='rics'){rdvIcs(R);return true}
  if(act==='rneed'){const s=svcOf(R.service_id),o=orgOf(R.org_id),has=f=>S.couns.some(f);AQ={q:s&&has(c=>c.service_id===s.id)?s.name+' '+o.name:o&&has(c=>(svcOf(c.service_id)||{}).org_id===o.id)?o.name:'',t:'',need:R.id};go('annuaire');return true}
  if(act==='rask'){rdvAskForm(...id.split('|'));return true}
- if(act==='rask2'){const k=$('[name=rkind]:checked').value,b=$('#rmsg').value.trim(),f=RF,pn=$('#rpn').value.trim();if(k==='proche'&&!pn){toast('Indiquez le nom du proche.');return true}if(!b){toast('Écrivez votre message.');$('#rmsg').focus();return true}
+ if(act==='rask2'){const k=$('[name=rkind]:checked').value,b=$('#rmsg').value.trim(),f=RF,pn=$('#rpn').value.trim();if(k==='proche'&&!pn){toast('Indiquez le nom du proche.');return true}if(rfBad())return true;if(!b&&!attOf('rdv').length){toast('Écrivez votre message ou enregistrez un vocal.');$('#rmsg').focus();return true}
   const rv=k==='q'?null:k==='moi'?{proche_nom:''}:{proche_nom:pn,proche_lien:$('#rpl').value.trim(),proche_tel:$('#rpt2').value.trim()};
-  closeSheet();run(async()=>{const t=await chk(sb.rpc('dp_rdv_ask',{p_counselor:f.u,p_service:f.s,p_body:b,p_rdv:rv,p_need:k==='moi'?f.need:null}));AQ.need=null;await msgPoll(true);openThread(t)},'Message envoyé');return true}
+  run(async()=>{const t=await rfSend(f,files=>chk(sb.rpc('dp_rdv_ask',{p_counselor:f.u,p_service:f.s,p_body:b,p_rdv:rv,p_need:k==='moi'?f.need:null,p_files:files})));AQ.need=null;await msgPoll(true);openThread(t)},'Message envoyé');return true}
  if(act==='ropen'){closeSheet();openThread(id);return true}
  if(act==='rchat'){const t=rdvTh(R);if(t)openThread(t.id);return true}
  if(act==='mph'){MS.cv=null;MS.cur=null;MS.msgs=[];render(true);msgPoll();return true}
@@ -1489,8 +1502,9 @@ document.addEventListener('change',e=>{const t=e.target;
 // Nouveaux rendez-vous et rappels : relevés en même temps que les messages, sans déranger une saisie en cours
 async function rdvPoll(k){
  const L=await chk(sb.rpc('dp_rdv_list'));if(k!==msgTok)return;
- const sig=JSON.stringify(L)+today();if(sig===rdvSig)return;const first=!rdvSig;rdvSig=sig;S.rdv=L||[];
- if(first)return;
+ const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify(L)+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;rdvSig=sig;S.rdv=L||[];
+ if(first&&!fresh)return;
+ if([...document.querySelectorAll('#main audio')].some(x=>!x.paused)){rdvSig='-';return}
  if((view==='agenda'||(isClient()&&view==='tableau'))&&$('#sheet').hidden)render();else renderNav();
 }
 /* ---------- rendu ---------- */
@@ -1528,7 +1542,7 @@ function openP(pid){const p=S.patients.find(x=>x.id===pid);curPid=pid;if(p&&p.ph
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
 function sheet(html){$('#panel').innerHTML=html;$('#sheet').hidden=false;const f=$('#panel input,#panel select,#panel textarea');if(f)f.focus()}
-const closeSheet=()=>{$('#sheet').hidden=true;if(MV){vStop();$('#panel').innerHTML=''}};
+const closeSheet=()=>{$('#sheet').hidden=true;rfClear();if(MV){vStop();$('#panel').innerHTML=''}};
 function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
 
 /* ---------- événements ---------- */
@@ -1573,7 +1587,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,id=b.dataset.id;
  if(act!=='mesure'||b.tagName==='A')e.preventDefault();
- if(msgAct(act,id,b)||rdvAct(act,id))return;
+ if(msgAct(act,id,b)||rdvAct(act,id,b))return;
  if(act==='mesure'){e.preventDefault();mesPid=id||null;if(location.hash==='#mesure'){view='mesure';render(true)}else location.hash='mesure';return}
  if(act==='backm'){if(mesPid)openP(mesPid);else go('tableau');return}
  if(act==='ack'){run(async()=>{await chk(sb.from('dp_alerts').update({status:'vue'}).eq('id',id))});return}
