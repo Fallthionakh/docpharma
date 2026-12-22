@@ -1,6 +1,7 @@
-// DOCPHARMA : création, modification de comptes et réinitialisation de mot de passe.
+// DOCPHARMA : création, modification de comptes (équipe et clients patients) et réinitialisation de mot de passe.
 // Appelée par l'application avec le jeton du compte connecté. Seul un super admin
-// ou le pharmacien titulaire de la pharmacie concernée peut agir.
+// ou le pharmacien titulaire de la pharmacie concernée peut agir ; le titulaire d'une
+// pharmacie suspendue ne peut rien modifier.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const cors = {
@@ -17,6 +18,12 @@ function tempPassword() {
   crypto.getRandomValues(buf);
   return Array.from(buf, (n) => chars[n % chars.length]).join("") + "!7";
 }
+
+// Comptes patients : adresse technique dérivée du n° de dossier. Le domaine « .invalid » est réservé et
+// n'existe pas : aucun email (ex. lien de réinitialisation) ne peut donc arriver chez un tiers.
+const PATIENT_DOMAIN = "patient.docpharma.invalid";
+const patientEmail = (num: string) => `${num.toLowerCase()}@${PATIENT_DOMAIN}`;
+const isPatientEmail = (email: string) => email.endsWith("@" + PATIENT_DOMAIN);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -36,7 +43,9 @@ Deno.serve(async (req) => {
     if (isSuper) return true;
     const { data } = await admin.from("dp_pharmacy_members").select("role")
       .eq("user_id", caller).eq("pharmacy_id", ph).maybeSingle();
-    return data?.role === "pharmacien";
+    if (data?.role !== "pharmacien") return false;
+    const { data: f } = await admin.from("dp_pharmacies").select("active").eq("id", ph).maybeSingle();
+    return f?.active === true;
   };
 
   let body: Record<string, string> = {};
@@ -48,8 +57,9 @@ Deno.serve(async (req) => {
     const pharmacy_id = String(body.pharmacy_id || "");
     const role = body.role === "pharmacien" ? "pharmacien" : "assistant";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+    if (isPatientEmail(email)) return json({ error: "Cette adresse est réservée aux comptes patients" }, 400);
     if (!full_name) return json({ error: "Le nom est obligatoire" }, 400);
-    if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie" }, 403);
+    if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie, ou elle est suspendue" }, 403);
 
     const { data: found } = await admin.rpc("dp_user_id_by_email", { p_email: email });
     let userId = (found as string | null) || undefined;
@@ -81,7 +91,7 @@ Deno.serve(async (req) => {
 
   if (body.action === "update_member") {
     const userId = String(body.user_id || ""), pharmacy_id = String(body.pharmacy_id || "");
-    if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie" }, 403);
+    if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie, ou elle est suspendue" }, 403);
     const { data: mem } = await admin.from("dp_pharmacy_members").select("role")
       .eq("user_id", userId).eq("pharmacy_id", pharmacy_id).maybeSingle();
     if (!mem) return json({ error: "Ce compte n'appartient pas à cette pharmacie" }, 404);
@@ -114,6 +124,7 @@ Deno.serve(async (req) => {
         // L'email est l'identifiant de connexion, partagé avec les autres applications : super admin seulement.
         if (!isSuper) return json({ error: "Seul le super admin peut changer l'email de connexion" }, 403);
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+        if (isPatientEmail(email)) return json({ error: "Cette adresse est réservée aux comptes patients" }, 400);
         const { data: other } = await admin.rpc("dp_user_id_by_email", { p_email: email });
         if (other && other !== userId) return json({ error: "Cet email est déjà utilisé par un autre compte" }, 409);
         const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
@@ -134,6 +145,63 @@ Deno.serve(async (req) => {
     if (error) return json({ error: error.message }, 400);
     await admin.from("dp_profiles").update({ must_change_password: true }).eq("id", userId);
     return json({ ok: true, password });
+  }
+
+  // ---------- Comptes des clients patients ----------
+  if (["create_patient_account", "reset_patient_password", "remove_patient_account"].includes(body.action)) {
+    const patient_id = String(body.patient_id || "");
+    const { data: pt } = await admin.from("dp_patients").select("id,num,nom,prenom,pharmacy_id").eq("id", patient_id).maybeSingle();
+    // Même réponse si le dossier n'existe pas ou n'est pas géré par l'appelant.
+    if (!pt || !(await managerOf(pt.pharmacy_id))) {
+      return json({ error: "Vous ne gérez pas ce dossier, ou la pharmacie est suspendue" }, 403);
+    }
+    const { data: acc } = await admin.from("dp_patient_accounts").select("user_id").eq("patient_id", pt.id).maybeSingle();
+    const trace = async (action: string) => {
+      const [{ data: pr }, { data: ph }] = await Promise.all([
+        admin.from("dp_profiles").select("full_name").eq("id", caller).maybeSingle(),
+        admin.from("dp_pharmacies").select("name").eq("id", pt.pharmacy_id).maybeSingle(),
+      ]);
+      await admin.from("dp_audit_log").insert({
+        patient_id: pt.id, user_id: caller, user_name: pr?.full_name || "", pharmacy_name: ph?.name || "", action,
+      });
+    };
+
+    if (body.action === "create_patient_account") {
+      if (acc) return json({ error: "Ce patient a déjà un accès" }, 409);
+      const full_name = `${pt.prenom} ${pt.nom}`, password = tempPassword();
+      const { data, error } = await admin.auth.admin.createUser({
+        email: patientEmail(pt.num), password, email_confirm: true, user_metadata: { full_name, app: "docpharma-patient" },
+      });
+      if (error || !data.user) return json({ error: "Création impossible : " + (error?.message || "") }, 400);
+      const uid = data.user.id;
+      const { error: e1 } = await admin.from("dp_profiles")
+        .insert({ id: uid, full_name, email: "", must_change_password: true });
+      const { error: e2 } = e1 ? { error: e1 } : await admin.from("dp_patient_accounts")
+        .insert({ patient_id: pt.id, user_id: uid, created_by: caller });
+      if (e2) {
+        await admin.auth.admin.deleteUser(uid);
+        return json({ error: "Création impossible : " + e2.message }, 400);
+      }
+      await trace("accès patient créé");
+      return json({ ok: true, login: pt.num, password });
+    }
+
+    if (!acc) return json({ error: "Ce patient n'a pas d'accès" }, 404);
+
+    if (body.action === "reset_patient_password") {
+      const password = tempPassword();
+      const { error } = await admin.auth.admin.updateUserById(acc.user_id, { password });
+      if (error) return json({ error: error.message }, 400);
+      await admin.from("dp_profiles").update({ must_change_password: true }).eq("id", acc.user_id);
+      await trace("nouveau mot de passe patient");
+      return json({ ok: true, login: pt.num, password });
+    }
+
+    // Suppression du compte technique, dédié à ce dossier ; le dossier lui-même est conservé.
+    const { error } = await admin.auth.admin.deleteUser(acc.user_id);
+    if (error) return json({ error: error.message }, 400);
+    await trace("accès patient retiré");
+    return json({ ok: true });
   }
 
   return json({ error: "Action inconnue" }, 400);
