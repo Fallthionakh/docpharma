@@ -405,9 +405,9 @@ const myPhIds=()=>S.admin?S.ph.map(f=>f.id):S.members.filter(m=>m.user_id===S.me
 function applySet(){const f=S.ph.find(x=>x.id===S.cur);S.set={...clone(DEF),...((f&&f.thresholds)||{})};S.set.recontrole=f&&f.recontrole?f.recontrole:DEF.recontrole}
 async function load(){
  const q=t=>sb.from(t).select('*');
- const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list')]);
- const bad=rs.find(r=>r.error);if(bad)throw bad.error;
- const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv]=rs.map(r=>r.data||[]);
+ const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq()]);
+ const bad=rs.find(r=>r&&r.error);if(bad)throw bad.error;
+ const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv]=rs.map(r=>(r&&r.data)||[]);
  S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
  S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
  S.profiles=Object.fromEntries(pr.map(x=>[x.id,x]));
@@ -424,6 +424,19 @@ async function load(){
  if(S.admin&&!mine.length)S.cur='all';
  if(isClient()){const p=S.patients.find(x=>x.id===S.mine);S.cur=p?p.ph:null}
  applySet();if(!isClient())save();
+}
+// Demandes « mot de passe oublié » : un échec ici ne doit pas empêcher d'ouvrir l'application
+async function loadPwReq(){const {data,error}=await sb.from('dp_password_requests').select('*').order('requested_at');if(error)console.error(error);else S.pwReq=data||[]}
+async function pwPoll(){if(document.hidden||!session||isClient()||!managedPh().length)return;await loadPwReq();const el=$('#pwreq');if(el)el.innerHTML=pwReqCard()}
+setInterval(pwPoll,60000);
+function pwReqCard(){
+ const L=(S.pwReq||[]).filter(r=>r.user_id!==S.me).map(r=>{
+  if(r.patient_id){const p=S.patients.find(x=>x.id===r.patient_id);return p&&canAccess(p)?{r,name:pName(p),sub:'Client patient · '+p.num+' · '+phName(p.ph),tel:p.tel,act:'pareset',id:p.id}:null}
+  if(!S.admin)return null;
+  const m=S.members.filter(x=>x.user_id===r.user_id),cs=S.couns.filter(x=>x.user_id===r.user_id);
+  return {r,name:profName(r.user_id),sub:([...m.map(x=>ROLES[x.role]+' · '+phName(x.pharmacy_id)),...cs.map(x=>ROLES.conseiller+' · '+svcLabel(x.service_id))].join(', ')||ROLES.super_admin)+' · '+((S.profiles[r.user_id]||{}).email||''),act:'resetpw',id:r.user_id}}).filter(Boolean);
+ if(!L.length)return '';
+ return `<section class="card" style="border-color:var(--pri)"><h2>${L.length>1?L.length+' mots de passe oubliés':'Mot de passe oublié'}</h2><p class="note">Vérifiez l’identité de la personne, en face à face ou en l’appelant à son numéro habituel, avant de lui donner un nouveau mot de passe.</p><div class="list">${L.map(x=>`<div class="item phi" style="cursor:default"><span class="t"><b>${esc(x.name)}</b><small style="overflow-wrap:anywhere">${esc(x.sub)}</small><small>Demande du ${fdt(x.r.requested_at)}${x.tel?' · Tél. '+esc(x.tel):''}</small></span><div class="row"><button class="btn s p" data-act="${x.act}" data-id="${x.id}">Nouveau mot de passe</button><button class="btn s" data-act="pwskip" data-id="${x.r.user_id}">Ignorer</button></div></div>`).join('')}</div></section>`;
 }
 async function uploadData(pid,dataUrl){const blob=await (await fetch(dataUrl)).blob();const path=pid+'/'+crypto.randomUUID()+'.jpg';await chk(sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg'}));return path}
 async function savePatient(D,wasEdit){
@@ -527,6 +540,7 @@ function vTableau(){
  const where=S.cur==='all'?'Toutes les pharmacies':phName(S.cur);
  return `<div class="head"><div><p class="mut">${esc(where)} · ${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${hot.length?hot.length+' alerte'+(hot.length>1?'s':'')+' à traiter maintenant':'Aucune alerte urgente'}</h1></div>
  ${curOff()?'':`<div class="row"><button class="btn p" data-act="mesure">${ic('act')}Prendre les constantes</button><button class="btn" data-go="nouveau">${ic('plus')}Nouveau patient</button></div>`}</div>
+ <div id="pwreq">${pwReqCard()}</div>
  <div class="kpis">
   <div class="kpi hero"><b>${pts.length}</b><span>Patients suivis${shared().length?' (dont '+shared().length+' partagés)':''}</span></div>
   <div class="kpi"><b>${nw(t0)} · ${nw(n-7*DAY)} · ${nw(n-30*DAY)}</b><span>Nouveaux patients : jour · semaine · mois</span></div>
@@ -839,6 +853,7 @@ function vReglages(){
  const mine=S.admin?null:S.ph.find(f=>f.id===S.cur);
  const infos=f=>`<div class="fg">${[['Nom',f.name],['Ville',f.city],['Adresse',f.adresse],['Téléphone',f.tel],['WhatsApp',f.whatsapp],['Email',f.email],['Horaires',f.horaires]].map(([l,v])=>`<div><p class="note">${l}</p><b style="overflow-wrap:anywhere">${esc(v||'—')}</b></div>`).join('')}</div>`;
  return `<h1>Réglages</h1>
+ <div id="pwreq">${pwReqCard()}</div>
  ${S.admin?`<section class="card"><div class="head"><h2>Pharmacies</h2><button class="btn p" data-act="addph">${ic('plus')}Créer une pharmacie</button></div>
   ${S.ph.length?`<div class="list">${S.ph.map(f=>{const l=last(f);return `<div class="item phi" style="cursor:default"><span class="t"><b>${esc(f.name)} ${f.active?'<span class="lv lv0">Active</span>':'<span class="lv lv2">Suspendue</span>'}</b><small>${esc([f.city,f.tel].filter(Boolean).join(' · '))}${f.city||f.tel?' · ':''}${nb(f)} patient${nb(f)>1?'s':''} · ${S.members.filter(m=>m.pharmacy_id===f.id).length} comptes</small>${!f.active&&l?`<small>Suspendue le ${fdate(l.at)} : ${esc(l.motif)}</small>`:''}</span><div class="row"><button class="btn s" data-act="editph" data-id="${f.id}">${ic('edit')}Modifier</button>${f.active?`<button class="btn s d" data-act="phoff" data-id="${f.id}">Suspendre</button>`:`<button class="btn s p" data-act="phon" data-id="${f.id}">Réactiver</button>`}</div></div>`}).join('')}</div>`:'<p class="empty">Aucune pharmacie pour le moment. Créez la première avec le bouton ci-dessus.</p>'}</section>`:''}
  ${S.admin?vAnnAdmin():''}
@@ -1639,7 +1654,10 @@ document.addEventListener('click',e=>{
   closeSheet();run(async()=>{await adminCall(body)},'Compte modifié');return}
  if(act==='rmmem'){const [u,ph]=id.split('|');sheet(`<h2>Retirer ce compte ?</h2><p>${esc(profName(u))} n’aura plus accès aux patients de ${esc(phName(ph))}.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rmmem2" data-id="${esc(id)}">Retirer</button></div>`);return}
  if(act==='rmmem2'){const [u,ph]=id.split('|');closeSheet();run(async()=>{await adminCall({action:'remove_member',user_id:u,pharmacy_id:ph})},'Compte retiré');return}
- if(act==='resetpw'){sheet(`<h2>Nouveau mot de passe pour ${esc(profName(id))} ?</h2><p>L’ancien mot de passe ne fonctionnera plus, y compris dans les autres outils de l’établissement qui utilisent ce compte.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="resetpw2" data-id="${id}">Générer</button></div>`);return}
+ if(act==='pwskip'){run(()=>chk(sb.from('dp_password_requests').delete().eq('user_id',id)),'Demande classée');return}
+ if(act==='forgot'){showAuth('forgot',$('#lmail').value);return}
+ if(act==='tologin'){showAuth('login');return}
+ if(act==='resetpw'){sheet(`<h2>Nouveau mot de passe pour ${esc(profName(id))} ?</h2><p>Vérifiez d’abord l’identité de la personne. L’ancien mot de passe ne fonctionnera plus, y compris dans les autres outils de l’établissement qui utilisent ce compte.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="resetpw2" data-id="${id}">Générer</button></div>`);return}
  if(act==='resetpw2'){closeSheet();run(async()=>{const r=await adminCall({action:'reset_password',user_id:id});creds({...r,email:(S.profiles[id]||{}).email||''},profName(id))},'Mot de passe provisoire créé');return}
  if(act==='accall'){const L=[...b.closest('.list').querySelectorAll('details.acc')],o=L.some(d=>!d.open);L.forEach(d=>d.open=o);b.textContent=o?'Tout replier':'Tout déplier';return}
  if(act==='acct'){const u=me();sheet(`<h2>${esc(u.name)}</h2><p class="mut">${esc((S.profiles[S.me]||{}).email||(S.patients.find(x=>x.id===S.mine)||{}).num||'')} · ${ROLES[u.role]}${S.cur&&S.cur!=='all'?' · '+esc(phName(S.cur)):''}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button><button class="btn p" data-act="close">Fermer</button></div>`);return}
@@ -1660,7 +1678,9 @@ function showAuth(mode,msg=''){
  const a=$('#auth');a.hidden=false;
  const box=c=>`<div class="abox"><div class="brand">${LOGO}DOCPHARMA</div>${c}</div>`;
  if(mode==='loading')a.innerHTML=box('<p class="mut">Chargement…</p>');
- if(mode==='login')a.innerHTML=box(`<h1>Connexion</h1><p class="mut">Dossier pharmaceutique du patient</p><form id="flogin" class="list"><label>Email ou n° de dossier<input id="lmail" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" required></label><label>Mot de passe<input id="lpw" type="password" autocomplete="current-password" required></label><p id="lerr" class="note" style="color:var(--alert)">${esc(msg)}</p><button class="btn p" type="submit">Se connecter</button></form><p class="note">Client patient : utilisez le n° de dossier remis par votre pharmacie (ex. DP-2026-000012).</p><p class="note">Mot de passe oublié : adressez-vous à votre pharmacie, ou à l’administrateur si vous travaillez en pharmacie.</p><p class="note"><a href="demo.html">Voir la version de démonstration</a></p>`);
+ if(mode==='login')a.innerHTML=box(`<h1>Connexion</h1><p class="mut">Dossier pharmaceutique du patient</p><form id="flogin" class="list"><label>Email ou n° de dossier<input id="lmail" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" required></label><label>Mot de passe<input id="lpw" type="password" autocomplete="current-password" required></label><p id="lerr" class="note" style="color:var(--alert)">${esc(msg)}</p><button class="btn p" type="submit">Se connecter</button><button class="btn" type="button" data-act="forgot">Mot de passe oublié ?</button></form><p class="note">Client patient : utilisez le n° de dossier remis par votre pharmacie (ex. DP-2026-000012).</p><p class="note"><a href="demo.html">Voir la version de démonstration</a></p>`);
+ if(mode==='forgot')a.innerHTML=box(`<h1>Mot de passe oublié</h1><p class="mut">Indiquez votre identifiant. Un responsable vérifiera votre identité puis vous donnera un mot de passe provisoire.</p><form id="fforgot" class="list"><label>Email ou n° de dossier<input id="fmail" type="text" inputmode="email" autocapitalize="none" spellcheck="false" autocomplete="username" value="${esc(msg)}" required></label><p id="lerr" class="note" style="color:var(--alert)" role="alert"></p><button class="btn p" type="submit">Envoyer la demande</button><button class="btn" type="button" data-act="tologin">Retour à la connexion</button></form>`);
+ if(mode==='forgotok')a.innerHTML=box(`<h1>Demande envoyée</h1><p>Si un compte correspond à <b style="overflow-wrap:anywhere">${esc(msg)}</b>, ${/@/.test(msg)?'l’administrateur de DOCPHARMA':'votre pharmacie'} voit maintenant votre demande.</p><p class="mut">${/@/.test(msg)?'Contactez-le':'Passez à la pharmacie ou appelez-la'} pour recevoir votre mot de passe provisoire. Aucun email ne vous sera envoyé. Vous choisirez votre propre mot de passe à la connexion.</p><button class="btn p" data-act="tologin">Retour à la connexion</button>`);
  if(mode==='setpw')a.innerHTML=box(`<h1>Choisir votre mot de passe</h1><p class="mut">Au moins 8 caractères. Il remplace le mot de passe provisoire.</p><form id="fsetpw" class="list"><label>Nouveau mot de passe<input id="np1" type="password" autocomplete="new-password" required></label><label>Confirmer<input id="np2" type="password" autocomplete="new-password" required></label><p id="lerr" class="note" style="color:var(--alert)"></p><button class="btn p" type="submit">Enregistrer</button></form>`);
  if(mode==='noaccess')a.innerHTML=box(`<h1>Accès en attente</h1><p>Votre compte n’est rattaché à aucune pharmacie. Demandez au pharmacien titulaire ou à l’administrateur de vous ajouter.</p><button class="btn" data-act="logout">Se déconnecter</button>`);
  if(mode==='error')a.innerHTML=box(`<h1>Connexion impossible</h1><p>${esc(msg)}</p><button class="btn p" data-act="retry">Réessayer</button><button class="btn" data-act="logout">Se déconnecter</button>`);
@@ -1680,7 +1700,8 @@ async function start(sess){
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
- if(f.id==='flogin'){btn.disabled=true;const {data,error}=await sb.auth.signInWithPassword({email:loginMail($('#lmail').value),password:$('#lpw').value});btn.disabled=false;if(error){$('#lerr').textContent=/invalid login/i.test(error.message)?'Identifiant ou mot de passe incorrect.':error.message;return}start(data.session)}
+ if(f.id==='flogin'){btn.disabled=true;const {data,error}=await sb.auth.signInWithPassword({email:loginMail($('#lmail').value),password:$('#lpw').value});btn.disabled=false;if(error){$('#lerr').textContent=/invalid login/i.test(error.message)?'Identifiant ou mot de passe incorrect.':error.message;return}sb.from('dp_password_requests').delete().eq('user_id',data.user.id).then(()=>{});start(data.session)}
+ if(f.id==='fforgot'){const v=$('#fmail').value.trim();if(!v)return;btn.disabled=true;const {error}=await sb.rpc('dp_request_password_reset',{p_login:v});btn.disabled=false;if(error){console.error(error);$('#lerr').textContent='La demande n’est pas partie. Vérifiez votre connexion internet puis réessayez.';return}showAuth('forgotok',v)}
  if(f.id==='fsetpw'){const a=$('#np1').value,b2=$('#np2').value;if(a.length<8){$('#lerr').textContent='Au moins 8 caractères.';return}if(a!==b2){$('#lerr').textContent='Les deux mots de passe ne correspondent pas.';return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;if(error){$('#lerr').textContent=/same/i.test(error.message)?'Choisissez un mot de passe différent du provisoire.':error.message;return}await sb.from('dp_profiles').update({must_change_password:false}).eq('id',S.me);toast('Mot de passe enregistré');start(session)}
 });
 sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});

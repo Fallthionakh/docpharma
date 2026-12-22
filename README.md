@@ -26,6 +26,11 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 
 **Pharmacie suspendue** : lecture seule pour tous. La règle est appliquée par la base de données (`003_profils_suspension_patients.sql`), pas seulement par l'écran.
 
+## Mot de passe oublié
+- Bouton « Mot de passe oublié ? » sur l'écran de connexion, avec l'email ou le n° de dossier. La réponse est la même que le compte existe ou non.
+- La demande apparaît sur le tableau de bord et dans Réglages : au titulaire (et au super admin) pour un client patient, au super admin seul pour un professionnel ou un conseiller, car son compte peut servir à d'autres applications.
+- Le responsable vérifie l'identité puis génère un mot de passe provisoire ; la personne choisit le sien à la connexion. Aucun email n'est envoyé. Règles : `010_mot_de_passe_oublie.sql`.
+
 ## Messagerie
 - **Patient et pharmacie** : une discussion par dossier, lue par toute l'équipe de la pharmacie. Un envoi à plusieurs patients arrive dans la discussion de chacun ; aucun ne voit les autres.
 - **Professionnels** : message direct, groupe, ou message séparé à plusieurs personnes. On peut joindre ses collègues, les super admins et, entre titulaires, les autres pharmacies.
