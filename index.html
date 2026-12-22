@@ -239,6 +239,10 @@ th{color:var(--mut);font-weight:700}
 .selb{position:sticky;bottom:12px;z-index:12;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--pri);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.selb b{flex:1;min-width:90px}
 .lgd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blst{max-height:210px;overflow:auto;display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}.cap2{min-height:28px}
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.rcd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;border-radius:8px}.rcd summary::-webkit-details-marker{display:none}
+.rct{display:grid;gap:3px;overflow-wrap:anywhere}.rct>b{display:block}.rcb{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--pri);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;min-height:36px}.rcb i{font-style:normal}.rcb .ic{width:16px;height:16px}
+.rcd summary:hover .rcb{border-color:var(--pri)}.rcd details:not([open]) .f,.rcd details[open] .o{display:none}.rcd details[open] .rcb .ic{transform:rotate(180deg)}
+.pls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.pls .pst{white-space:normal;padding:3px 9px}.pls .ic{width:13px;height:13px;stroke-width:2.4}.rcx{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:899px){.selb{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 .ev.gh small{display:none}
 @media(max-width:600px){.agt{gap:8px}.agt h2{flex-basis:100%}.agt .row{gap:6px}.agt>.btn{margin-left:auto}.agt .btn.s{padding-inline:9px}.agt>.btn svg{display:none}.mo .agc{min-height:66px;padding:3px}.mo .agf{display:grid;justify-items:center}.ags .pst,.mo .pst{padding:1px 5px;font-size:11.5px}.agv{width:100%}.agv button{flex:1;padding-inline:6px}}
@@ -1324,24 +1328,37 @@ const rdvTeam=()=>{const ids=new Set(visible().map(p=>p.id));return S.rdv.filter
 const rdvMine=()=>S.rdv.filter(r=>r.is_counselor);
 const rdvTold=()=>rdvTeam().filter(r=>remNew(r,r.told_rem)&&remNew(r,r.seen_rem));
 const rdvEdit=r=>{const p=S.patients.find(x=>x.id===r.patient_id);return !!p&&canEdit(p)};
+// Pastilles de la carte repliée : l’échéance, puis ce qui demande attention. Une consigne est montrée entière ou annoncée, jamais coupée :
+// « pas besoin d’être à jeun » tronqué dirait le contraire.
+function rdvPills(r,co,late){
+ const P=[],n=r.day?daysTo(r.day):null,a=r.files.filter(f=>/^audio\//.test(f.type)).length,o=r.files.length-a,add=(c,t,i)=>P.push(`<span class="pst ${c}">${i?ic(i):''}${t}</span>`);
+ if(late)add('lv1','À clôturer','warn');else add(RST[r.status][1],RST[r.status][0]);
+ if(rdvOpen(r)&&n!==null&&n>=0)add(n<=3?'lv1':'lvx',inDays(n).replace(/^./,x=>x.toUpperCase()),'cal');
+ if(co&&r.lu!=null&&r.status==='fixe'&&!late)add(r.lu?'lv0':'lv1',r.lu?'Vu par le patient':'Pas encore vu',r.lu?'check':'warn');
+ if(r.note&&rdvOpen(r))add('lv3',r.note.length<=60?esc(r.note):'Consigne à lire','bell');
+ if(a)add('lvx',a>1?a+' vocaux':'Vocal','mic');if(o)add('lvx',o+(o>1?' fichiers':' fichier'),'clip');
+ return `<span class="pls">${P.join('')}</span>`;
+}
 function rdvCard(r){
- const cl=isClient(),co=r.is_counselor&&!cl,ed=!cl&&!co&&rdvEdit(r),late=r.status==='fixe'&&r.day<today(),[l,c]=RST[r.status],pl=rdvPlace(r),b=[];
+ const cl=isClient(),co=r.is_counselor&&!cl,ed=!cl&&!co&&rdvEdit(r),late=r.status==='fixe'&&r.day<today(),[l,c]=RST[r.status],pl=rdvPlace(r),b=[],q=[];
  if(rdvOpen(r)){
-  if(co)b.push(`<button class="btn s ${r.status==='a_prendre'?'p':''}" data-act="rfix" data-id="${r.id}">${ic('cal')}${r.status==='a_prendre'?'Fixer le rendez-vous':'Modifier'}</button>`);
-  if(ed&&!r.counselor)b.push(`<button class="btn s ${r.status==='a_prendre'?'p':''}" data-act="redit" data-id="${r.id}">${r.status==='a_prendre'?ic('cal')+'Fixer ou modifier':ic('edit')+'Modifier'}</button>`);
-  if((co||ed)&&r.status==='fixe'&&r.day<=today())b.push(`<button class="btn s" data-act="rclose" data-id="${r.id}|honore">${ic('check')}Honoré</button><button class="btn s" data-act="rclose" data-id="${r.id}|manque">Manqué</button>`);
+  if(co)(r.status==='a_prendre'?q:b).push(`<button class="btn s ${r.status==='a_prendre'?'p':''}" data-act="rfix" data-id="${r.id}">${ic('cal')}${r.status==='a_prendre'?'Fixer le rendez-vous':'Modifier'}</button>`);
+  if(ed&&!r.counselor)(r.status==='a_prendre'?q:b).push(`<button class="btn s ${r.status==='a_prendre'?'p':''}" data-act="redit" data-id="${r.id}">${r.status==='a_prendre'?ic('cal')+'Fixer ou modifier':ic('edit')+'Modifier'}</button>`);
+  if((co||ed)&&r.status==='fixe'&&r.day<=today())q.push(`<button class="btn s" data-act="rclose" data-id="${r.id}|honore">${ic('check')}Honoré</button><button class="btn s" data-act="rclose" data-id="${r.id}|manque">Manqué</button>`);
   if(cl&&r.status==='fixe'&&!late)b.push(`<button class="btn s" data-act="rics" data-id="${r.id}">${ic('cal')}Ajouter à mon téléphone</button>`);
-  if(cl&&r.status==='a_prendre'&&!r.counselor&&S.couns.length)b.push(`<button class="btn s p" data-act="rneed" data-id="${r.id}">${ic('search')}Trouver un conseiller</button>`);
+  if(cl&&r.status==='a_prendre'&&!r.counselor&&S.couns.length)q.push(`<button class="btn s p" data-act="rneed" data-id="${r.id}">${ic('search')}Trouver un conseiller</button>`);
  }
  if((cl||co)&&r.counselor&&rdvTh(r))b.push(`<button class="btn s" data-act="rchat" data-id="${r.id}">${ic('msg')}Discussion</button>`);
  if(rdvOpen(r)&&(co||(ed&&!r.counselor)||(cl&&r.counselor)))b.push(`<button class="btn s d" data-act="rcancel" data-id="${r.id}">Annuler</button>`);
- return `<div class="alrt" style="--c:${r.status==='a_prendre'?'var(--warn)':r.status==='fixe'?'var(--pri)':'var(--line)'}"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><b class="cap">${r.status==='a_prendre'?(r.day?'À prendre avant le '+longDay(r.day):'Rendez-vous à prendre'):esc(rdvWhen(r))}</b><span class="lv ${late?'lv1':c}">${late?'À clôturer':l}</span></div>
- ${cl?'':`<p><b>${esc(r.patient_name)}</b>${S.cur==='all'&&!co?` <span class="mut">${esc(phName((S.patients.find(p=>p.id===r.patient_id)||{}).ph))}</span>`:''}</p>`}
- ${r.proche_nom?`<p>Pour ${cl?'mon proche':'un proche'} : <b>${esc(r.proche_nom)}</b>${r.proche_lien?' ('+esc(r.proche_lien)+')':''}${r.proche_tel?' · '+esc(r.proche_tel):''}</p>`:''}
- ${pl?`<p>${esc(pl)}${r.counselor_name&&!co?' · '+esc(r.counselor_name):''}</p>`:''}
- ${r.motif?`<p class="mut">Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p class="mut">À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
- ${rdvOpen(r)&&r.day&&!late?`<p class="note">${inDays(daysTo(r.day)).replace(/^./,x=>x.toUpperCase())} · ${r.remind.length?'rappels '+r.remind.map(k=>REML[k]).join(', '):'sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>${co&&r.lu!=null?`<p><span class="pst ${r.lu?'lv0':'lv1'}">${r.lu?'Date vue par le patient':'Date pas encore vue par le patient'}</span></p>`:''}`:''}
- ${b.length?`<div class="row">${b.join('')}</div>`:''}</div>`;
+ const k='r'+r.id;
+ return `<div class="alrt rcd" style="--c:${r.status==='a_prendre'?'var(--warn)':r.status==='fixe'?'var(--pri)':'var(--line)'}"><details data-acc="${k}"${AOPEN.has(k)?' open':''}><summary><span class="rct"><b class="cap">${r.status==='a_prendre'?(r.day?'À prendre avant le '+longDay(r.day):'Rendez-vous à prendre'):esc(rdvWhen(r))}</b>
+ ${cl&&!r.proche_nom?'':`<span>${cl?'Pour ':`<b>${esc(r.patient_name)}</b>`}${r.proche_nom?(cl?'':', pour ')+`<b>${esc(r.proche_nom)}</b>`:''}</span>`}${pl?`<span>${esc(pl)}</span>`:''}</span><span class="rcb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><i class="o">Voir</i><i class="f">Replier</i></span>${rdvPills(r,co,late)}</summary><div class="rcx">
+ ${!cl&&!co&&S.cur==='all'?`<p class="mut">${esc(phName((S.patients.find(p=>p.id===r.patient_id)||{}).ph))}</p>`:''}
+ ${r.proche_lien||r.proche_tel?`<p>Proche : ${esc([r.proche_lien,r.proche_tel].filter(Boolean).join(' · '))}</p>`:''}
+ ${r.counselor_name&&!co?`<p>Conseiller : ${esc(r.counselor_name)}</p>`:''}
+ ${r.motif?`<p>Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p>À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
+ ${rdvOpen(r)&&r.day&&!late?`<p class="note">${r.remind.length?'Rappels '+r.remind.map(k=>REML[k]).join(', '):'Sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
+ ${b.length?`<div class="row">${b.join('')}</div>`:''}</div></details>${q.length?`<div class="row">${q.join('')}</div>`:''}</div>`;
 }
 const RTABS=[['avenir','À venir'],['prendre','À prendre'],['clore','À clôturer'],['fini','Terminés']];
 const rdvIn=(L,t)=>{const d=today(),k=r=>(r.day||'')+(r.heure||'');
