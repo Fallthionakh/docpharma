@@ -1,4 +1,4 @@
-// DOCPHARMA : création de comptes et réinitialisation de mot de passe.
+// DOCPHARMA : création, modification de comptes et réinitialisation de mot de passe.
 // Appelée par l'application avec le jeton du compte connecté. Seul un super admin
 // ou le pharmacien titulaire de la pharmacie concernée peut agir.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -77,6 +77,52 @@ Deno.serve(async (req) => {
     if (!(await managerOf(pharmacy_id)) || userId === caller) return json({ error: "Action non autorisée" }, 403);
     await admin.from("dp_pharmacy_members").delete().eq("user_id", userId).eq("pharmacy_id", pharmacy_id);
     return json({ ok: true });
+  }
+
+  if (body.action === "update_member") {
+    const userId = String(body.user_id || ""), pharmacy_id = String(body.pharmacy_id || "");
+    if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie" }, 403);
+    const { data: mem } = await admin.from("dp_pharmacy_members").select("role")
+      .eq("user_id", userId).eq("pharmacy_id", pharmacy_id).maybeSingle();
+    if (!mem) return json({ error: "Ce compte n'appartient pas à cette pharmacie" }, 404);
+    const changes: string[] = [];
+
+    const full_name = String(body.full_name ?? "").trim();
+    if (body.full_name !== undefined) {
+      if (!full_name) return json({ error: "Le nom est obligatoire" }, 400);
+      const { error } = await admin.from("dp_profiles").update({ full_name }).eq("id", userId);
+      if (error) return json({ error: error.message }, 400);
+      changes.push("nom");
+    }
+
+    if (body.role !== undefined) {
+      const role = body.role === "pharmacien" ? "pharmacien" : "assistant";
+      if (role !== mem.role) {
+        // Pas de changement de son propre rôle (évite de perdre l'accès à la gestion).
+        if (userId === caller) return json({ error: "Vous ne pouvez pas changer votre propre rôle" }, 403);
+        const { error } = await admin.from("dp_pharmacy_members").update({ role })
+          .eq("user_id", userId).eq("pharmacy_id", pharmacy_id);
+        if (error) return json({ error: error.message }, 400);
+        changes.push("rôle");
+      }
+    }
+
+    if (body.email !== undefined) {
+      const email = String(body.email || "").trim().toLowerCase();
+      const { data: prof } = await admin.from("dp_profiles").select("email").eq("id", userId).maybeSingle();
+      if (email && email !== (prof?.email || "").toLowerCase()) {
+        // L'email est l'identifiant de connexion, partagé avec les autres applications : super admin seulement.
+        if (!isSuper) return json({ error: "Seul le super admin peut changer l'email de connexion" }, 403);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+        const { data: other } = await admin.rpc("dp_user_id_by_email", { p_email: email });
+        if (other && other !== userId) return json({ error: "Cet email est déjà utilisé par un autre compte" }, 409);
+        const { error } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true });
+        if (error) return json({ error: "Changement d'email impossible : " + error.message }, 400);
+        await admin.from("dp_profiles").update({ email }).eq("id", userId);
+        changes.push("email");
+      }
+    }
+    return json({ ok: true, changes });
   }
 
   if (body.action === "reset_password") {
