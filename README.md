@@ -28,6 +28,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Patient et pharmacie** : une discussion par dossier, lue par toute l'équipe de la pharmacie. Un envoi à plusieurs patients arrive dans la discussion de chacun ; aucun ne voit les autres.
 - **Professionnels** : message direct, groupe, ou message séparé à plusieurs personnes. On peut joindre ses collègues, les super admins et, entre titulaires, les autres pharmacies.
 - Le super admin ne lit pas les échanges entre une pharmacie et ses patients. Un message envoyé n'est ni modifiable ni supprimable.
+- **Pièces jointes** : fichiers de tout type, photos et messages vocaux (5 min), 10 par message. Images affichées dans la discussion et agrandissables, réduites avant l'envoi. Stockage privé `dp-msg-files` : 10 Mo par fichier, 200 Mo au total, 40 Mo par patient, car l'espace est partagé avec les autres applications (`007_messagerie_fichiers.sql`).
 - Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
 - Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
 - Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs ; pas de notification quand l'application est fermée. Règles : `004_messagerie.sql`.
