@@ -47,6 +47,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Rappels** : affichés au patient quand il ouvre l'application. L'application n'envoie rien quand elle est fermée ; le patient peut ajouter le rendez-vous et ses rappels à l'agenda de son téléphone (fichier `.ics`), et la pharmacie a la liste des « patients à prévenir » avec WhatsApp et appel. Le texte WhatsApp ne cite ni le service ni le motif.
 - **Annuaire** (Réglages, super admin) : organisation, services, conseillers. On désactive, on ne supprime pas.
 - **Demande du patient** : il cherche un conseiller, lui écrit, pour lui ou pour un proche ; le conseiller fixe la date depuis la discussion. Un besoin noté par la pharmacie peut être confié au conseiller, qui en a alors la charge.
+- **Pièces jointes** : vocal, photo ou fichier au moment de noter, demander ou fixer un rendez-vous ; un vocal seul suffit pour une demande. Mêmes limites que la messagerie. Gardées jusqu'à 3 mois après le rendez-vous. La pharmacie ne voit que celles qu'elle a jointes (`011_rendez_vous_fichiers.sql`).
 - **Confidentialité** : le conseiller voit le nom du patient, la discussion et les rendez-vous qu'il gère. La pharmacie voit les rendez-vous de son patient, mais ni la discussion ni ceux d'un proche.
 - Les rendez-vous restent après l'effacement des messages à 3 mois. Règles : `009_rendez_vous.sql`.
 
