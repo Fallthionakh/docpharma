@@ -1631,7 +1631,7 @@ function rdvAct(act,id,el){
  if(act==='rfixnew'){rdvFixForm(null,MS.th.find(x=>x.id===id));return true}
  if(act==='rfix2'){const day=$('#rday').value;if(whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
   const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};if(rfBad())return true;run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
- if(act==='rclose'){const s=id.split('|')[1];run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
+ if(act==='rclose'){const s=id.split('|')[1];closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
  if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
  if(act==='rcancel2'){closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:id,p_status:'annule'}));if(!isClient()&&!R.is_counselor)await log({id:R.patient_id},'rendez-vous annulé');msgPoll(true)},'Rendez-vous annulé');return true}
  if(act==='rack'){run(async()=>{await chk(sb.rpc('dp_rdv_ack',{p_id:R.id,p_rem:+id.split('|')[1]}))},isClient()?'C’est noté':'Patient marqué comme prévenu');return true}
@@ -1642,7 +1642,7 @@ function rdvAct(act,id,el){
   const rv=k==='q'?null:k==='moi'?{proche_nom:''}:{proche_nom:pn,proche_lien:$('#rpl').value.trim(),proche_tel:$('#rpt2').value.trim()};
   run(async()=>{const t=await rfSend(f,files=>chk(sb.rpc('dp_rdv_ask',{p_counselor:f.u,p_service:f.s,p_body:b,p_rdv:rv,p_need:k==='moi'?f.need:null,p_files:files})));AQ.need=null;await msgPoll(true);openThread(t)},'Message envoyé');return true}
  if(act==='ropen'){closeSheet();openThread(id);return true}
- if(act==='rchat'){const t=rdvTh(R);if(t)openThread(t.id);return true}
+ if(act==='rchat'){const t=rdvTh(R);closeSheet();if(t)openThread(t.id);return true}
  if(act==='mph'){MS.cv=null;MS.cur=null;MS.msgs=[];render(true);msgPoll();return true}
  if(act==='oadd'){orgForm();return true}
  if(act==='oedit'){orgForm(orgOf(id));return true}
