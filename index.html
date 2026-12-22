@@ -587,7 +587,7 @@ function vPatient(){
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
- <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${((p.ph===S.cur&&canManage())||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
+ <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&(inTeam(p.ph)||S.admin)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${((p.ph===S.cur&&canManage())||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
  <div class="fg">
   <div><p class="note">Téléphone</p><b>${esc(p.tel||'—')}</b></div>
   <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
@@ -824,7 +824,7 @@ function vReglages(){
  ${vSeuils()}
  <section class="card"><h2>Mon compte</h2><p>${esc(me().name)} · ${esc((S.profiles[S.me]||{}).email||(session&&session.user.email)||'')}</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
-const DROITS=[['super_admin','Crée, modifie, suspend ou réactive les pharmacies. Gère tous les comptes et voit toutes les pharmacies. Écrit à tous les professionnels, sans lire les échanges entre une pharmacie et ses patients.'],['pharmacien','Gère sa pharmacie : informations générales, seuils d’alerte, équipe, partages et accès des patients. Saisit aussi les données.'],['assistant','Saisit les données : dossiers, constantes, photos et suivi des alertes. Échange avec l’équipe et les patients. Ne gère ni les comptes ni les réglages.'],['patient','Consulte uniquement son propre dossier, sans rien modifier. Peut écrire à sa pharmacie, l’appeler ou la joindre sur WhatsApp.']];
+const DROITS=[['super_admin','Crée, modifie, suspend ou réactive les pharmacies. Gère tous les comptes et voit toutes les pharmacies. Écrit à tous les professionnels et aux patients qui ont un accès, sans lire les échanges entre une pharmacie et ses patients.'],['pharmacien','Gère sa pharmacie : informations générales, seuils d’alerte, équipe, partages et accès des patients. Saisit aussi les données.'],['assistant','Saisit les données : dossiers, constantes, photos et suivi des alertes. Échange avec l’équipe et les patients. Ne gère ni les comptes ni les réglages.'],['patient','Consulte uniquement son propre dossier, sans rien modifier. Peut écrire à sa pharmacie, l’appeler ou la joindre sur WhatsApp.']];
 /* ---------- espace du client patient ---------- */
 const MSG_CLIENT=['Valeur dans les normes.','À surveiller : parlez-en à votre pharmacien.','Valeur anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin.','Valeur très anormale ce jour-là : si ce n’est pas déjà fait, consultez un médecin sans attendre.'];
 function vMoi(){
@@ -850,7 +850,7 @@ function vMoi(){
 }
 /* ---------- messagerie ---------- */
 let MS,NW=null,msgTok=0;
-function msgReset(){msgTok++;MS={th:[],cur:null,msgs:[],contacts:null,drafts:{},err:'',busy:false};NW=null}
+function msgReset(){msgTok++;MS={th:[],cur:null,msgs:[],contacts:null,adm:null,drafts:{},err:'',busy:false};NW=null}
 msgReset();
 const inTeam=ph=>S.members.some(m=>m.user_id===S.me&&m.pharmacy_id===ph);
 const unreadAll=()=>MS.th.reduce((n,t)=>n+t.unread,0);
@@ -868,18 +868,19 @@ function msgBadge(){
 const thPatient=t=>S.patients.find(p=>p.id===t.patient_id);
 function thName(t){
  if(t.kind==='patient'){if(isClient())return phName(t.pharmacy_id);const p=thPatient(t);return p?pName(p):'Patient'}
+ if(t.kind==='admin'){if(isClient())return 'Administration'+(MS.th.filter(x=>x.kind==='admin').length>1&&t.members[0]?' ('+t.members[0].name+')':'');const p=thPatient(t);return p?pName(p):'Patient'}
  const o=t.members.filter(m=>m.id!==S.me).map(m=>m.name);
  return t.title||o.slice(0,3).join(', ')+(o.length>3?' +'+(o.length-3):'')||'Discussion';
 }
-const thSub=t=>t.kind==='patient'?'Client patient'+(myPhIds().length>1?' · '+phName(t.pharmacy_id):''):t.kind==='groupe'?`Groupe · ${t.members.length} participants`:'Message direct';
+const thSub=t=>t.kind==='admin'?'Client patient · avec vous seul':t.kind==='patient'?'Client patient'+(myPhIds().length>1?' · '+phName(t.pharmacy_id):''):t.kind==='groupe'?`Groupe · ${t.members.length} participants`:'Message direct';
 const mInit=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');
 const mAv=(n,g)=>`<span class="av" style="background:${COLORS[(n.charCodeAt(0)+n.length)%COLORS.length]}">${g?ic('users'):esc(mInit(n))}</span>`;
 function mListHtml(){
  if(MS.err)return `<p class="empty">${esc(MS.err)}</p>`;
- return MS.th.map(t=>{const n=thName(t),p=t.kind==='patient'&&thPatient(t);return `<button class="item ${t.id===MS.cur?'cur':''}" data-act="mopen" data-id="${t.id}">${p?avatar(p):mAv(n,t.kind==='groupe')}<span class="t"><b>${esc(n)}</b><small>${esc(thSub(t))} · ${fdt(t.last_at)}</small><small class="l1">${t.last_mine?'Vous : ':t.kind==='groupe'?esc(t.last_name)+' : ':''}${esc(t.last_body||'')}</small></span>${t.unread?`<span class="mdot" aria-label="${t.unread} non lu${t.unread>1?'s':''}">${t.unread}</span>`:''}</button>`}).join('')||'<p class="empty">Aucune discussion pour le moment. Commencez avec « Nouveau message ».</p>';
+ return MS.th.map(t=>{const n=thName(t),p=thPatient(t);return `<button class="item ${t.id===MS.cur?'cur':''}" data-act="mopen" data-id="${t.id}">${p?avatar(p):mAv(n,t.kind==='groupe')}<span class="t"><b>${esc(n)}</b><small>${esc(thSub(t))} · ${fdt(t.last_at)}</small><small class="l1">${t.last_mine?'Vous : ':t.kind==='groupe'?esc(t.last_name)+' : ':''}${esc(t.last_body||'')}</small></span>${t.unread?`<span class="mdot" aria-label="${t.unread} non lu${t.unread>1?'s':''}">${t.unread}</span>`:''}</button>`}).join('')||'<p class="empty">Aucune discussion pour le moment. Commencez avec « Nouveau message ».</p>';
 }
 function mBubHtml(){
- const t=MS.th.find(x=>x.id===MS.cur),pt=t&&t.kind==='patient',cl=isClient();let day='';
+ const t=MS.th.find(x=>x.id===MS.cur),pt=t&&(t.kind==='patient'||t.kind==='admin'),cl=isClient();let day='';
  return MS.msgs.map(m=>{
   const right=pt?m.from_patient===cl:m.sender===S.me,d=ymd(m.at),sep=d!==day?`<span class="day">${d===today()?'Aujourd’hui':fdate(m.at)}</span>`:'';day=d;
   const who=m.sender===S.me?'':m.sender_name;
@@ -889,15 +890,21 @@ const mComp=(key,open,closed)=>open?`<div class="mcomp"><textarea id="mtxt" data
 function vMessages(){
  if(isClient()){
   const p=S.patients.find(x=>x.id===S.mine);if(!p)return '<p class="empty">Dossier introuvable.</p>';
-  const f=S.ph.find(x=>x.id===p.ph)||{};
-  return `<div class="row"><button class="btn s" data-go="tableau">${ic('back')}Mon dossier</button></div>
+  const f=S.ph.find(x=>x.id===p.ph)||{},ads=MS.th.filter(t=>t.kind==='admin'),ad=ads.find(t=>t.id===MS.adm),pt=MS.th.find(t=>t.kind==='patient');
+  const chip=(id,l,on,n)=>`<button class="chip ${on?'on':''}" data-act="mwho" data-id="${id}">${esc(l)}${n?` <span class="mdot">${n}</span>`:''}</button>`;
+  const back=`<div class="row"><button class="btn s" data-go="tableau">${ic('back')}Mon dossier</button></div>${ads.length?`<div class="tabs" id="mwho">${chip('','Ma pharmacie',!ad,pt?pt.unread:0)}${ads.map(t=>chip(t.id,thName(t),t===ad,t.unread)).join('')}</div>`:''}`;
+  if(ad)return `${back}<section class="card"><h1 style="font-size:24px">${esc(thName(ad))}</h1>
+  <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
+  ${mComp(ad.id,ad.can_post,'Discussion fermée : vous pouvez la relire, mais plus y écrire.')}
+  <p class="note">Échange avec l’administration de DOCPHARMA, que votre pharmacie ne voit pas. Pour vos médicaments ou votre santé, écrivez à votre pharmacie. En cas d’urgence, allez aux urgences les plus proches.</p></section>`;
+  return `${back}
   <section class="card"><div class="head"><h1 style="font-size:24px">${esc(f.name)}</h1><div class="row">${contactBtns(f,true)}</div></div>
   <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
   ${mComp('moi',f.active,'La messagerie de la pharmacie est fermée pour le moment. Vos messages restent lisibles.')}
   <p class="note">Toute l’équipe de la pharmacie peut lire cette discussion. La réponse n’est pas immédiate : en cas de malaise ou d’urgence, n’attendez pas, allez aux urgences les plus proches.</p></section>`;
  }
  if(NW)return vNewMsg();
- const t=MS.th.find(x=>x.id===MS.cur),p=t&&t.kind==='patient'&&thPatient(t);
+ const t=MS.th.find(x=>x.id===MS.cur),p=t&&thPatient(t);
  return `<div class="head"><h1>Messages</h1><button class="btn p" data-act="mnew">${ic('plus')}Nouveau message</button></div>
  <div class="msgw ${t?'open':''}"><div class="list mside" id="mlist">${mListHtml()}</div>
  <section class="card mconv">${t?`<div class="row" style="flex-wrap:nowrap"><button class="btn s" data-act="mback" aria-label="Retour aux discussions">${ic('back')}</button><div style="flex:1"><h2>${esc(thName(t))}</h2><p class="note">${t.kind==='groupe'?esc(t.members.map(m=>m.id===S.me?'Vous':m.name).join(', ')):esc(thSub(t))}</p></div>${p?`<button class="btn s" data-pid="${p.id}">Voir la fiche</button>`:''}</div>
@@ -907,11 +914,16 @@ function vMessages(){
 }
 /* nouveau message : ciblé ou groupé */
 const NFL=[['','Tous'],['hta','HTA'],['diabete','Diabète'],['grossesse','Grossesse'],['agee','65 ans et +']];
-const canPt=()=>!!S.cur&&S.cur!=='all'&&inTeam(S.cur)&&phOn(S.cur);
+const canPt=()=>S.admin||!!S.cur&&S.cur!=='all'&&inTeam(S.cur)&&phOn(S.cur);
 function nDest(){
- if(NW.to==='pt')return own().filter(p=>S.accounts.has(p.id)&&(!NW.f||(NW.f==='agee'?(ageOf(p)??0)>=65:p.terr[NW.f]))).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>({id:p.id,n:pName(p),s:p.num}));
+ if(NW.to==='pt')return own().filter(p=>S.accounts.has(p.id)&&(!NW.f||(NW.f==='agee'?(ageOf(p)??0)>=65:p.terr[NW.f]))).sort((a,b)=>a.nom.localeCompare(b.nom)).map(p=>({id:p.id,n:pName(p),s:p.num+(S.cur==='all'?' · '+phName(p.ph):'')}));
  const by=new Map();for(const c of MS.contacts||[]){const l=ROLES[c.role]+(c.pharmacy_name?' · '+c.pharmacy_name:'');by.has(c.user_id)?by.get(c.user_id).s+=' ; '+l:by.set(c.user_id,{id:c.user_id,n:c.full_name,s:l})}
  return [...by.values()];
+}
+// Patients sans accès : on dit pourquoi ils ne sont pas dans la liste
+function nNoAcc(){
+ if(NW.to!=='pt')return '';const L=own().filter(p=>!S.accounts.has(p.id)).sort((a,b)=>a.nom.localeCompare(b.nom)),n=L.length;if(!n)return '';
+ return `<details><summary class="note" style="cursor:pointer">${n} patient${n>1?'s ne peuvent':' ne peut'} pas encore recevoir de message : accès non créé</summary><p class="note">Ouvrez la fiche, puis « Créer l’accès patient » (titulaire ou super admin).</p><div class="dest">${L.map(p=>`<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}</b><small>${esc(p.num)}${S.cur==='all'?' · '+esc(phName(p.ph)):''}</small></span></button>`).join('')}</div></details>`;
 }
 const nShown=()=>{const q=NW.q.trim().toLowerCase();return nDest().filter(d=>!q||(d.n+' '+d.s).toLowerCase().includes(q))};
 function nListHtml(){
@@ -930,7 +942,7 @@ function vNewMsg(){
  <label>Rechercher<input id="nq" type="search" value="${esc(NW.q)}" autocomplete="off"></label>
  ${NW.to==='pt'?`<div class="tabs">${NFL.map(([k,l])=>`<button class="chip ${NW.f===k?'on':''}" data-act="nfl" data-id="${k}">${l}</button>`).join('')}</div>`:''}
  <div class="row"><button class="btn s" data-act="nall">Tout sélectionner</button><button class="btn s" data-act="nnone">Tout désélectionner</button></div>
- <div class="dest" id="nlist">${nListHtml()}</div></section>
+ <div class="dest" id="nlist">${nListHtml()}</div>${nNoAcc()}</section>
  <section class="card"><h2>Message</h2><div class="list" id="nopt">${nOptHtml()}</div><label>Texte<textarea id="nbody" maxlength="2000" rows="5">${esc(NW.body)}</textarea></label>
  <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button></div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p></section>`;
 }
@@ -941,6 +953,7 @@ async function msgContacts(){const k=msgTok;try{const c=await chk(sb.rpc('dp_msg
 function newMsg(to,sel){NW={to:to||(canPt()?'pt':'staff'),sel:new Set(sel||[]),q:'',f:'',grp:true,title:'',body:''};MS.contacts=null}
 function showMessages(){if(location.hash==='#messages'){view='messages';render(true)}else location.hash='messages'}
 /* chargement : relevé régulier tant que l’application est affichée */
+const clCur=()=>MS.adm||(MS.th.find(t=>t.kind==='patient')||{}).id||null;
 async function msgPoll(force){
  if(!session||!S.me||(document.hidden&&!force))return;
  const k=msgTok;
@@ -948,7 +961,12 @@ async function msgPoll(force){
   const th=await chk(sb.rpc('dp_msg_threads'));if(k!==msgTok)return;
   const had=MS.th.find(t=>t.id===MS.cur);
   MS.th=th||[];MS.err='';
-  if(isClient())MS.cur=(MS.th[0]||{}).id||null;
+  if(isClient()){
+   if(MS.adm&&!MS.th.some(t=>t.id===MS.adm))MS.adm=null;
+   const c=clCur(),sig=MS.th.map(t=>t.kind+t.unread).join();
+   if(c!==MS.cur){MS.cur=c;MS.msgs=[]}
+   if(sig!==MS.sig){MS.sig=sig;const x=$('#mtxt'),foc=x&&document.activeElement===x;if(view==='messages'&&MS.th.some(t=>t.kind==='admin')){render();if(foc&&$('#mtxt'))$('#mtxt').focus()}else if(view!=='messages'&&view!=='nouveau')render()}
+  }
   const now=MS.th.find(t=>t.id===MS.cur);
   if(MS.cur&&!now){MS.cur=null;MS.msgs=[];if(view==='messages'&&!NW)render()}
   else if(had&&now&&had.can_post!==now.can_post&&view==='messages'&&!NW)render();
@@ -970,8 +988,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)msgPoll()}
 function openThread(id){NW=null;MS.cur=id;MS.msgs=[];showMessages();msgPoll()}
 async function msgDo(btn,fn){if(MS.busy)return;MS.busy=true;if(btn)btn.disabled=true;try{await fn()}catch(e){console.error(e);toast('Non envoyé : '+(e.message||e))}finally{MS.busy=false;if(btn)btn.disabled=false}}
 function msgAct(act,id){
- if(act==='msgs'){NW=null;if(!isClient())MS.cur=null;showMessages();msgPoll();return true}
+ if(act==='msgs'){NW=null;if(!isClient())MS.cur=null;else{const u=k=>MS.th.find(t=>t.kind===k&&t.unread);MS.adm=!u('patient')&&u('admin')?u('admin').id:null;MS.cur=clCur();MS.msgs=[]}showMessages();msgPoll();return true}
  if(act==='mopen'){openThread(id);return true}
+ if(act==='mwho'){MS.adm=id||null;MS.cur=clCur();MS.msgs=[];render(true);msgPoll();return true}
  if(act==='mback'){MS.cur=null;MS.msgs=[];render(true);return true}
  if(act==='mnew'){newMsg();render(true);return true}
  if(act==='ncancel'){NW=null;render(true);return true}
@@ -982,7 +1001,7 @@ function msgAct(act,id){
  if(act==='msend'){
   const x=$('#mtxt'),key=x.dataset.key,body=x.value.trim(),cl=isClient(),cur=MS.cur;if(!body){x.focus();return true}
   msgDo($('[data-act=msend]'),async()=>{
-   if(cl)MS.cur=await chk(sb.rpc('dp_msg_to_pharmacy',{p_body:body}));else await chk(sb.rpc('dp_msg_send',{p_thread:cur,p_body:body}));
+   if(cl&&!MS.adm)MS.cur=await chk(sb.rpc('dp_msg_to_pharmacy',{p_body:body}));else await chk(sb.rpc('dp_msg_send',{p_thread:cur,p_body:body}));
    delete MS.drafts[key];const y=$('#mtxt');if(y&&y.dataset.key===key){y.value='';y.focus()}
    await msgPoll(true)});
   return true}
