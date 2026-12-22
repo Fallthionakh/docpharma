@@ -96,6 +96,7 @@ details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t 
 .idnum{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,Menlo,monospace;font-weight:700;background:var(--soft);color:var(--pri);border-radius:999px;padding:3px 12px;font-size:14px}
 .ai{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.ai p{margin:0}
 .accbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.soon{background:var(--soft);border-radius:14px;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:flex-start}.soon .ic{flex:none}#mkeep{display:grid;gap:10px}#msoon:empty{display:none}
 .allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bars{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -932,6 +933,31 @@ function mViewer(){
  <div class="row"><a class="btn s" href="${esc(mDown(f))}">${ic('down')}Télécharger</a><button class="btn s p" data-act="mvx">Fermer</button></div></div>`);
 }
 function mvGo(d){const L=mImgs(),n=L[L.findIndex(f=>f.path===MV)+d];if(n){MV=n.path;mViewer()}}
+/* conservation : tout est effacé du serveur après 3 mois */
+const mEnd=at=>{const d=new Date(at),j=d.getDate();d.setMonth(d.getMonth()+3);if(d.getDate()!==j)d.setDate(0);return d};
+const keepNote=()=>`<p class="note"><b>Messages gardés 3 mois.</b> Passé ce délai, les textes, images, vocaux et fichiers sont supprimés définitivement et ne sont plus récupérables.${isClient()?'':' Reportez dans la fiche du patient ce qui doit être conservé.'}</p>`;
+// Prévient 14 jours avant la première suppression dans la discussion ouverte
+function mSoon(){const m=MS.msgs[0];if(!m||mEnd(m.at)-Date.now()>14*DAY)return '';
+ return `<div class="soon">${ic('warn')}<span>Les messages du ${fdate(m.at)} seront supprimés à partir du ${fdate(mEnd(m.at))}. Téléchargez la discussion si vous voulez la garder.</span></div>`}
+const keepHtml=()=>`<div id="msoon">${mSoon()}</div>${keepNote()}${MS.cur?`<div class="row"><button class="btn s" data-act="mexp">${ic('down')}Télécharger la discussion</button></div>`:''}`;
+async function msgPurge(){try{const {error}=await sb.functions.invoke('dp-msg-purge',{body:{}});if(error)throw error;msgPoll()}catch(e){console.warn('Suppression des anciens messages :',e)}}
+const b64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
+// Discussion complète dans un seul fichier, lisible sans connexion : textes, images, vocaux et documents
+async function mExport(){
+ const t=MS.th.find(x=>x.id===MS.cur),k=msgTok;if(!t)return;let all=[],miss=0;toast('Préparation du fichier…');
+ for(;;){let q=sb.from('dp_messages').select('id,sender_name,body,files,at').eq('thread_id',t.id).order('id').limit(500);if(all.length)q=q.gt('id',all[all.length-1].id);const L=await chk(q);all.push(...L);if(L.length<500)break}
+ await mSign(all);
+ const nm=thName(t),out=[`<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(nm)}</title><style>body{font:16px/1.5 sans-serif;max-width:720px;margin:auto;padding:16px}article{border-top:1px solid #ccc;padding:12px 0}p{white-space:pre-wrap;margin:6px 0}img,video{max-width:100%;display:block;margin:6px 0}audio{display:block;margin:6px 0}</style><h1>${esc(nm)}</h1><p>Discussion DOCPHARMA enregistrée le ${fdt(Date.now())}. Document confidentiel.</p>`];
+ for(const m of all){
+  out.push(`<article><b>${esc(m.sender_name)}</b> · ${fdt(m.at)}${m.body?`<p>${esc(m.body)}</p>`:''}`);
+  for(const f of m.files||[]){let u='';try{const r=await fetch(mUrl(f));if(!r.ok)throw 0;u=await b64(new Blob([await r.blob()],{type:f.type}))}catch(e){miss++;out.push(`<p>Fichier non récupéré : ${esc(f.name)}</p>`);continue}
+   if(k!==msgTok)return;
+   out.push(isImg(f.type)?`<img src="${esc(u)}" alt="${esc(f.name)}">`:/^audio\//.test(f.type)?`<audio controls src="${esc(u)}"></audio>`:`<p><a download="${esc(f.name)}" href="${esc(u)}">${esc(f.name)}</a></p>`)}
+  out.push('</article>')}
+ if(k!==msgTok)return;
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob(out,{type:'text/html'}));a.href=url;a.download=`Discussion ${nm.replace(/[\\/:*?"<>|]+/g,' ')} ${today()}.html`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ toast(miss?`Discussion téléchargée, ${miss} fichier${miss>1?'s':''} non récupéré${miss>1?'s':''}`:'Discussion téléchargée sur cet appareil');
+}
 /* préparation d’un envoi */
 const attOf=k=>MS.att[k]||(MS.att[k]=[]);
 const trayHtml=k=>attOf(k).map((a,i)=>`<span>${isImg(a.type)?`<img src="${a.url}" alt="">`:a.dur?`<audio controls src="${a.url}"></audio>`:ic('file')}${a.dur?fDur(a.dur):`<em>${esc(a.name)}</em>${fSize(a.blob.size)}`}<button data-act="mrm" data-key="${k}" data-id="${i}" aria-label="Retirer ${esc(a.name)}">${ic('x')}</button></span>`).join('');
@@ -1010,7 +1036,7 @@ function vMessages(){
   <section class="card"><div class="head"><h1 style="font-size:24px">${esc(f.name)}</h1><div class="row">${contactBtns(f,true)}</div></div>
   <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
   ${mComp('moi',f.active,'La messagerie de la pharmacie est fermée pour le moment. Vos messages restent lisibles.')}
-  <p class="note">Toute l’équipe de la pharmacie peut lire cette discussion. La réponse n’est pas immédiate : en cas de malaise ou d’urgence, n’attendez pas, allez aux urgences les plus proches.</p></section>`;
+  <p class="note">Toute l’équipe de la pharmacie peut lire cette discussion. La réponse n’est pas immédiate : en cas de malaise ou d’urgence, n’attendez pas, allez aux urgences les plus proches.</p><div id="mkeep">${keepHtml()}</div></section>`;
  }
  if(NW)return vNewMsg();
  const t=MS.th.find(x=>x.id===MS.cur),p=t&&t.kind==='patient'&&thPatient(t);
@@ -1019,7 +1045,7 @@ function vMessages(){
  <section class="card mconv">${t?`<div class="row" style="flex-wrap:nowrap"><button class="btn s" data-act="mback" aria-label="Retour aux discussions">${ic('back')}</button><div style="flex:1"><h2>${esc(thName(t))}</h2><p class="note">${t.kind==='groupe'?esc(t.members.map(m=>m.id===S.me?'Vous':m.name).join(', ')):esc(thSub(t))}</p></div>${p?`<button class="btn s" data-pid="${p.id}">Voir la fiche</button>`:''}</div>
   <div class="mbub" id="mbub" aria-live="polite">${mBubHtml()}</div>
   ${mComp(t.id,t.can_post,'Discussion fermée : vous pouvez la relire, mais plus y écrire.')}
-  ${t.kind==='patient'?'<p class="note">Toute l’équipe de la pharmacie voit cette discussion et peut y répondre.</p>':''}`:'<p class="empty">Choisissez une discussion, ou commencez un nouveau message.</p>'}</section></div>`;
+  ${t.kind==='patient'?'<p class="note">Toute l’équipe de la pharmacie voit cette discussion et peut y répondre.</p>':''}<div id="mkeep">${keepHtml()}</div>`:'<p class="empty">Choisissez une discussion, ou commencez un nouveau message.</p>'+keepNote()}</section></div>`;
 }
 /* nouveau message : ciblé ou groupé */
 const NFL=[['','Tous'],['hta','HTA'],['diabete','Diabète'],['grossesse','Grossesse'],['agee','65 ans et +']];
@@ -1048,7 +1074,7 @@ function vNewMsg(){
  <div class="row"><button class="btn s" data-act="nall">Tout sélectionner</button><button class="btn s" data-act="nnone">Tout désélectionner</button></div>
  <div class="dest" id="nlist">${nListHtml()}</div></section>
  <section class="card"><h2>Message</h2><div class="list" id="nopt">${nOptHtml()}</div><label>Texte<textarea id="nbody" maxlength="2000" rows="5">${esc(NW.body)}</textarea></label><div class="tray" data-key="new">${trayHtml('new')}</div><div class="mtw" data-key="new">${toolsHtml('new','')}</div>
- <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button></div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p></section>`;
+ <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button></div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p>${keepNote()}</section>`;
 }
 const nRefresh=()=>{const o=$('#nopt'),b=$('#nsend');if(o)o.innerHTML=nOptHtml();if(b)b.innerHTML=nBtn()};
 const mBottom=()=>{const b=$('#mbub');if(b)b.scrollTop=b.scrollHeight};
@@ -1066,7 +1092,7 @@ async function msgPoll(force){
   MS.th=th||[];MS.err='';
   if(isClient())MS.cur=(MS.th[0]||{}).id||null;
   const now=MS.th.find(t=>t.id===MS.cur);
-  if(MS.cur&&!now){MS.cur=null;MS.msgs=[];if(view==='messages'&&!NW)render()}
+  if((MS.cur||MS.msgs.length)&&!now){MS.cur=null;MS.msgs=[];if(view==='messages'&&!NW)render()}
   else if(had&&now&&had.can_post!==now.can_post&&view==='messages'&&!NW)render();
   if(view==='messages'&&!NW){if(MS.cur)await msgFetch(MS.cur,k);const l=$('#mlist');if(l){const h=mListHtml();if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h}}}
  }catch(e){if(k!==msgTok)return;console.error(e);if(!MS.th.length){MS.err='Messagerie indisponible pour le moment. Vérifiez votre connexion.';const l=$('#mlist');if(l)l.innerHTML=mListHtml()}}
@@ -1082,6 +1108,7 @@ async function msgFetch(id,k){
   if(add)b.insertAdjacentHTML('beforeend',mBubHtml(n));else b.innerHTML=mBubHtml();
   if(low||!n||(chg&&m.length&&m[m.length-1].sender===S.me))mBottom()}
  if(b)b.dataset.n=id+m.length;
+ const kp=$('#mkeep');if(kp){const h=keepHtml();if(kp.dataset.h!==h){kp.dataset.h=h;kp.innerHTML=h}}
  const t=MS.th.find(x=>x.id===id);
  if(t&&t.unread&&b&&!document.hidden){t.unread=0;await chk(sb.rpc('dp_msg_read',{p_thread:id,p_last:last(m)}))}
 }
@@ -1100,6 +1127,7 @@ function msgAct(act,id,el){
  if(act==='nto'){NW.to=id;NW.sel.clear();NW.q='';NW.f='';render();return true}
  if(act==='nfl'){NW.f=id;NW.sel.clear();render();return true}
  if(act==='nall'||act==='nnone'){nShown().forEach(d=>act==='nall'?NW.sel.add(d.id):NW.sel.delete(d.id));$('#nlist').innerHTML=nListHtml();nRefresh();return true}
+ if(act==='mexp'){el.disabled=true;mExport().catch(e=>{console.error(e);toast('Téléchargement impossible : '+(e.message||e))}).finally(()=>{el.disabled=false});return true}
  if(act==='mview'){MV=id;mViewer();return true}
  if(act==='mvgo'){mvGo(+id);return true}
  if(act==='mvx'){MV=null;closeSheet();return true}
@@ -1341,7 +1369,7 @@ async function start(sess){
  const pr=S.profiles[S.me];
  if(!S.admin&&!isClient()&&!myPhIds().length){showAuth('noaccess');return}
  if(pr&&pr.must_change_password){showAuth('setpw');return}
- hideAuth();msgReset();msgPoll();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(view==='nouveau')startNew();render(true);
+ hideAuth();msgReset();msgPoll();msgPurge();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(view==='nouveau')startNew();render(true);
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
