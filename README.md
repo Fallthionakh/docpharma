@@ -8,34 +8,47 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - Photo de profil par la caméra et galerie de plusieurs images (ordonnances, résultats, plaies) avec agrandissement.
 - Constantes : poids, taille, IMC, tension, glycémie, pouls, température, avec alerte en couleur selon l'âge et l'état. Seuils modifiables dans l'application.
 - Messagerie : le client patient écrit à sa pharmacie, l'appelle ou ouvre WhatsApp ; les professionnels s'écrivent entre eux ; envoi ciblé ou groupé.
+- Rendez-vous : agenda de la pharmacie avec rappels, annuaire des organisations de santé, demande de rendez-vous à un conseiller, pour soi ou pour un proche.
 - Tableau de bord : alertes à traiter, patients à recontrôler, graphiques.
 
 ## Fonctionnement
 - `index.html` : l'application réelle. Connexion par email et mot de passe, données dans Supabase (projet FAMMSIM, tables préfixées `dp_`), photos dans un espace de stockage privé (`dp-patient-files`).
 - `demo.html` : la version de démonstration avec des patients fictifs, sans serveur.
 - `supabase/migrations/` : schéma, règles d'accès (RLS) : chaque pharmacie ne voit que ses patients et ceux qu'on lui partage.
-- `supabase/functions/admin-users` : fonction serveur (déployée sous le nom `dp-admin-users`) qui crée les comptes avec un mot de passe provisoire, retire un compte d'une pharmacie, réinitialise un mot de passe (super admin) et gère l'accès des clients patients.
+- `supabase/functions/admin-users` : fonction serveur (déployée sous le nom `dp-admin-users`) qui crée les comptes avec un mot de passe provisoire, crée les conseillers, retire un compte d'une pharmacie, réinitialise un mot de passe (super admin) et gère l'accès des clients patients.
 
 ## Profils
 - **Super admin** : crée les pharmacies, gère leurs informations générales et tous les comptes, voit toutes les pharmacies, suspend ou réactive une pharmacie (motif et date conservés).
 - **Pharmacien titulaire** : gère sa pharmacie (informations générales, seuils, équipe), partage des dossiers, crée l'accès de ses patients.
 - **Assistant** : saisit les données (dossiers, constantes, photos, suivi des alertes).
 - **Client patient** : consulte uniquement son dossier. Il se connecte avec son n° de dossier (`DP-AAAA-NNNNNN`) et un mot de passe ; aucun email n'est nécessaire. Il ne voit ni les alertes internes, ni les partages, ni le journal.
+- **Conseiller** : rattaché à un ou plusieurs services d'une organisation de santé. Il répond aux patients et fixe les rendez-vous ; il ne voit aucun dossier.
 
 **Pharmacie suspendue** : lecture seule pour tous. La règle est appliquée par la base de données (`003_profils_suspension_patients.sql`), pas seulement par l'écran.
 
 ## Mot de passe oublié
 - Bouton « Mot de passe oublié ? » sur l'écran de connexion, avec l'email ou le n° de dossier. La réponse est la même que le compte existe ou non.
-- La demande apparaît sur le tableau de bord et dans Réglages : au titulaire (et au super admin) pour un client patient, au super admin seul pour un professionnel, car son compte peut servir à d'autres applications.
-- Le responsable vérifie l'identité puis génère un mot de passe provisoire ; la personne choisit le sien à la connexion. Aucun email n'est envoyé. Règles : `006_mot_de_passe_oublie.sql`.
+- La demande apparaît sur le tableau de bord et dans Réglages : au titulaire (et au super admin) pour un client patient, au super admin seul pour un professionnel ou un conseiller, car son compte peut servir à d'autres applications.
+- Le responsable vérifie l'identité puis génère un mot de passe provisoire ; la personne choisit le sien à la connexion. Aucun email n'est envoyé. Règles : `010_mot_de_passe_oublie.sql`.
 
 ## Messagerie
 - **Patient et pharmacie** : une discussion par dossier, lue par toute l'équipe de la pharmacie. Un envoi à plusieurs patients arrive dans la discussion de chacun ; aucun ne voit les autres.
 - **Professionnels** : message direct, groupe, ou message séparé à plusieurs personnes. On peut joindre ses collègues, les super admins et, entre titulaires, les autres pharmacies.
 - Le super admin ne lit pas les échanges entre une pharmacie et ses patients. Un message envoyé n'est ni modifiable ni supprimable.
+- **Pièces jointes** : fichiers de tout type, photos et messages vocaux (5 min), 10 par message. Images affichées dans la discussion et agrandissables, réduites avant l'envoi. Stockage privé `dp-msg-files` : 10 Mo par fichier, 200 Mo au total, 40 Mo par patient, car l'espace est partagé avec les autres applications (`007_messagerie_fichiers.sql`).
+- **Aperçu** : images, PDF, Word (.docx) et texte s'ouvrent dans l'application, avant et après l'envoi. PDF.js et Mammoth sont chargés depuis jsDelivr au premier usage ; le fichier lui-même n'est transmis à aucun service. Les autres types se téléchargent.
+- **Conservation : 3 mois.** Ensuite, textes et fichiers sont effacés définitivement, à la première ouverture de l'application par n'importe quel compte (`008_messagerie_conservation.sql`, fonction Edge `dp-msg-purge`, source dans `supabase/functions/msg-purge`). Les utilisateurs en sont informés dans la messagerie, avec un rappel 14 jours avant, et peuvent télécharger une discussion sur leur appareil.
 - Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
 - Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
 - Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs ; pas de notification quand l'application est fermée. Règles : `004_messagerie.sql`.
+
+## Rendez-vous
+- **Agenda de la pharmacie** : rendez-vous fixé ou à prendre, dans un lieu de l'annuaire ou écrit librement. Rappels au choix : 1 mois, 1 semaine, 3 jours avant.
+- **Rappels** : affichés au patient quand il ouvre l'application. L'application n'envoie rien quand elle est fermée ; le patient peut ajouter le rendez-vous et ses rappels à l'agenda de son téléphone (fichier `.ics`), et la pharmacie a la liste des « patients à prévenir » avec WhatsApp et appel. Le texte WhatsApp ne cite ni le service ni le motif.
+- **Annuaire** (Réglages, super admin) : organisation, services, conseillers. On désactive, on ne supprime pas.
+- **Demande du patient** : il cherche un conseiller, lui écrit, pour lui ou pour un proche ; le conseiller fixe la date depuis la discussion. Un besoin noté par la pharmacie peut être confié au conseiller, qui en a alors la charge.
+- **Confidentialité** : le conseiller voit le nom du patient, la discussion et les rendez-vous qu'il gère. La pharmacie voit les rendez-vous de son patient, mais ni la discussion ni ceux d'un proche.
+- Les rendez-vous restent après l'effacement des messages à 3 mois. Règles : `009_rendez_vous.sql`.
 
 ## Mise en ligne
 Le site est servi par GitHub Pages depuis la branche `main`.

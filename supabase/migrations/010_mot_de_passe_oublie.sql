@@ -45,6 +45,7 @@ begin
     select u.id into v_user from auth.users u
       where lower(u.email) = v_login
         and (exists(select 1 from dp_pharmacy_members where user_id = u.id)
+          or exists(select 1 from dp_counselors where user_id = u.id)
           or exists(select 1 from dp_super_admins where user_id = u.id));
   end if;
   if v_user is null then return; end if;
