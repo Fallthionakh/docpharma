@@ -48,6 +48,23 @@ Deno.serve(async (req) => {
     return f?.active === true;
   };
 
+  // Retrouve le compte de cet email, ou le crée avec un mot de passe provisoire.
+  const ensureAccount = async (email: string, full_name: string): Promise<{ userId?: string; password: string | null; error?: string }> => {
+    const { data: found } = await admin.rpc("dp_user_id_by_email", { p_email: email });
+    if (found) {
+      // Compte déjà existant (autre application du même espace) : on crée seulement le profil DOCPHARMA.
+      await admin.from("dp_profiles").upsert({ id: found, full_name, email }, { onConflict: "id", ignoreDuplicates: true });
+      return { userId: found as string, password: null };
+    }
+    const password = tempPassword();
+    const { data, error } = await admin.auth.admin.createUser({
+      email, password, email_confirm: true, user_metadata: { full_name },
+    });
+    if (error || !data.user) return { password: null, error: error?.message || "compte non créé" };
+    await admin.from("dp_profiles").upsert({ id: data.user.id, full_name, email, must_change_password: true }, { onConflict: "id" });
+    return { userId: data.user.id, password };
+  };
+
   let body: Record<string, string> = {};
   try { body = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
 
@@ -61,25 +78,34 @@ Deno.serve(async (req) => {
     if (!full_name) return json({ error: "Le nom est obligatoire" }, 400);
     if (!(await managerOf(pharmacy_id))) return json({ error: "Vous ne gérez pas cette pharmacie, ou elle est suspendue" }, 403);
 
-    const { data: found } = await admin.rpc("dp_user_id_by_email", { p_email: email });
-    let userId = (found as string | null) || undefined;
-    let password: string | null = null;
-    if (userId) {
-      // Compte déjà existant (autre application du même espace) : on crée seulement le profil DOCPHARMA.
-      await admin.from("dp_profiles").upsert({ id: userId, full_name, email }, { onConflict: "id", ignoreDuplicates: true });
-    } else {
-      password = tempPassword();
-      const { data, error } = await admin.auth.admin.createUser({
-        email, password, email_confirm: true, user_metadata: { full_name },
-      });
-      if (error || !data.user) return json({ error: "Création impossible : " + (error?.message || "") }, 400);
-      userId = data.user.id;
-      await admin.from("dp_profiles").upsert({ id: userId, full_name, email, must_change_password: true }, { onConflict: "id" });
-    }
+    const { userId, password, error } = await ensureAccount(email, full_name);
+    if (error) return json({ error: "Création impossible : " + error }, 400);
     const { error: mErr } = await admin.from("dp_pharmacy_members")
       .upsert({ user_id: userId, pharmacy_id, role }, { onConflict: "user_id,pharmacy_id" });
     if (mErr) return json({ error: "Rattachement impossible : " + mErr.message }, 400);
     return json({ ok: true, user_id: userId, email, password, existing: !password });
+  }
+
+  // Conseiller d'un service de santé : rattaché à un service de l'annuaire, sans accès aux dossiers.
+  if (body.action === "create_counselor") {
+    if (!isSuper) return json({ error: "Action réservée au super admin" }, 403);
+    const email = String(body.email || "").trim().toLowerCase();
+    const full_name = String(body.full_name || "").trim();
+    const service_id = String(body.service_id || "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: "Email invalide" }, 400);
+    if (isPatientEmail(email)) return json({ error: "Cette adresse est réservée aux comptes patients" }, 400);
+    if (!full_name) return json({ error: "Le nom est obligatoire" }, 400);
+    const { data: svc } = await admin.from("dp_org_services").select("id").eq("id", service_id).maybeSingle();
+    if (!svc) return json({ error: "Service introuvable" }, 404);
+
+    const acc = await ensureAccount(email, full_name);
+    if (acc.error) return json({ error: "Création impossible : " + acc.error }, 400);
+    const { error } = await admin.from("dp_counselors").upsert(
+      { user_id: acc.userId, service_id, fonction: String(body.fonction || "").trim().slice(0, 80), active: true },
+      { onConflict: "user_id,service_id" },
+    );
+    if (error) return json({ error: "Rattachement impossible : " + error.message }, 400);
+    return json({ ok: true, user_id: acc.userId, email, password: acc.password, existing: !acc.password });
   }
 
   if (body.action === "remove_member") {
