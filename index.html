@@ -211,6 +211,37 @@ th{color:var(--mut);font-weight:700}
 .dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
 .dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
 .phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:1fr 1fr}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}.rfl{display:grid;gap:8px;justify-items:start}.rfl audio{height:44px;width:min(260px,100%)}.sheet .tray span.apv{cursor:default}[hidden]{display:none!important}
+/* agenda du service */
+.pst,:root .alrt .lv{color:color-mix(in srgb,var(--k) 78%,var(--ink));background:color-mix(in srgb,var(--k) 15%,var(--card))}
+.pst{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv0{--k:var(--ok)}.lv1{--k:var(--warn)}.lv2{--k:var(--alert)}.lv3{--k:var(--urg)}.lvx{--k:var(--mut)}
+.agt{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.agt h2{flex:1;min-width:190px}.agt h2::first-letter{text-transform:uppercase}.agt .btn.ico{padding:6px 10px}
+.agv{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px}.agv button{border:0;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer;min-height:38px}.agv button.on{background:var(--card);color:var(--pri);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.agw{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card);display:grid}
+.agw.sem{grid-template-columns:52px repeat(7,minmax(0,1fr))}.agw.jr{grid-template-columns:52px minmax(0,1fr)}.agw.mo{grid-template-columns:repeat(7,minmax(0,1fr))}
+.agw>*{border-top:1px solid var(--line);border-left:1px solid var(--line);margin:-1px 0 0 -1px;min-width:0}
+.agh{display:grid;gap:4px;justify-items:center;padding:9px 4px;background:none;border-width:1px 0 0 1px;border-style:solid;color:inherit;font:inherit;cursor:pointer;align-content:start}.agh small,.agd{color:var(--mut);font-size:13px;font-weight:700}
+.agn{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;font-weight:800}.agn.t{background:var(--pri);color:var(--prik)}
+.agr{font-size:12.5px;color:var(--mut);padding:8px 6px;text-align:right;font-variant-numeric:tabular-nums}
+.agc{display:grid;gap:4px;padding:4px;min-height:44px;align-content:start}.agc.past{background:color-mix(in srgb,var(--soft) 55%,var(--card))}.agc.out{opacity:.5}
+.mo .agc{min-height:104px;cursor:pointer}.mo .agd{text-align:center;padding:8px 2px}.mo .agf{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px}.mo .agf button{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.ags{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ags .agh{border:1.5px solid transparent;border-radius:14px;background:var(--soft)}.ags .agh.on{border-color:var(--pri)}
+.ags .pst,.mo .pst{font-size:12px;padding:1px 7px}
+.ev{display:flex;gap:6px;align-items:baseline;width:100%;min-width:0;text-align:left;font:inherit;font-size:13px;line-height:1.35;border:1.5px solid transparent;border-radius:10px;padding:5px 8px;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--k) 14%,var(--card));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ev:hover,.ev:focus-visible{border-color:var(--k)}.ev b{font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--k) 78%,var(--ink));flex:none}.ev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ev.gl{cursor:grab}
+.sem .ev{flex-wrap:wrap;gap:0 6px}.sem .ev span{flex:1 1 100%;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.jr .ev{font-size:15px;padding:9px 12px;flex-wrap:wrap;border-radius:12px}.jr .ev span{white-space:normal;flex:1;min-width:130px}.jr .ev small{color:var(--mut);display:block;font-size:13px}
+.ev .pst{background:var(--card)}
+.ev.sel{border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}.ev.dim{opacity:.45;cursor:default}
+.ev.gh{position:fixed;z-index:50;pointer-events:none;width:auto;max-width:240px;box-shadow:0 10px 26px rgba(0,0,0,.25);transform:translate(-50%,-120%) rotate(-1.5deg);left:0;top:0;border-color:var(--k)}.ev.src{opacity:.35}
+.ov{outline:2.5px solid var(--pri);outline-offset:-2px;background:color-mix(in srgb,var(--pri) 13%,var(--card))!important}body.dg,body.dg *{cursor:grabbing!important}
+.more{border:0;background:none;color:var(--pri);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:4px;text-align:left}
+.selb{position:sticky;bottom:12px;z-index:12;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--pri);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.selb b{flex:1;min-width:90px}
+.lgd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blst{max-height:210px;overflow:auto;display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}.cap2{min-height:28px}
+.qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+@media(max-width:899px){.selb{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+.ev.gh small{display:none}
+@media(max-width:600px){.agt{gap:8px}.agt h2{flex-basis:100%}.agt .row{gap:6px}.agt>.btn{margin-left:auto}.agt .btn.s{padding-inline:9px}.agt>.btn svg{display:none}.mo .agc{min-height:66px;padding:3px}.mo .agf{display:grid;justify-items:center}.ags .pst,.mo .pst{padding:1px 5px;font-size:11.5px}.agv{width:100%}.agv button{flex:1;padding-inline:6px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -405,11 +436,11 @@ const myPhIds=()=>S.admin?S.ph.map(f=>f.id):S.members.filter(m=>m.user_id===S.me
 function applySet(){const f=S.ph.find(x=>x.id===S.cur);S.set={...clone(DEF),...((f&&f.thresholds)||{})};S.set.recontrole=f&&f.recontrole?f.recontrole:DEF.recontrole}
 async function load(){
  const q=t=>sb.from(t).select('*');
- const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq()]);
+ const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq(),sb.rpc('dp_rdv_counts')]);
  const bad=rs.find(r=>r&&r.error);if(bad)throw bad.error;
- const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv]=rs.map(r=>(r&&r.data)||[]);
+ const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv,,ct]=rs.map(r=>(r&&r.data)||[]);
  S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
- S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;await mSign(rv);S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
+ S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;S.cnt=cntMap(ct);await mSign(rv);S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
  S.profiles=Object.fromEntries(pr.map(x=>[x.id,x]));
  S.admin=sa.some(x=>x.user_id===S.me);
  S.members=mb;
@@ -891,8 +922,9 @@ function vMoi(){
  <section class="card"><h2>Mon compte</h2><p class="mut">Vous vous connectez avec le n° ${esc(p.num)}. Ne partagez pas votre mot de passe.</p><div class="row"><button class="btn" data-act="chpw">Changer mon mot de passe</button><button class="btn" data-act="logout">Se déconnecter</button></div></section>`;
 }
 /* ---------- messagerie ---------- */
+const AG={v:null,d:null,svc:null,sel:null};
 let rdvSig='',MS,NW=null,msgTok=0,REC=null,MV=null;
-function msgReset(){rdvSig='';msgTok++;recEnd(false);if(MS)for(const L of Object.values(MS.att))L.forEach(a=>URL.revokeObjectURL(a.url));MS={th:[],cur:null,cv:null,msgs:[],contacts:null,drafts:{},att:{},urls:{},err:'',busy:false};NW=null}
+function msgReset(){Object.assign(AG,{v:null,d:null,svc:null,sel:null});rdvSig='';msgTok++;recEnd(false);if(MS)for(const L of Object.values(MS.att))L.forEach(a=>URL.revokeObjectURL(a.url));MS={th:[],cur:null,cv:null,msgs:[],contacts:null,drafts:{},att:{},urls:{},err:'',busy:false};NW=null}
 msgReset();
 const inTeam=ph=>S.members.some(m=>m.user_id===S.me&&m.pharmacy_id===ph);
 const phUnread=()=>MS.th.reduce((n,t)=>n+(t.kind==='patient'?t.unread:0),0);
@@ -1308,7 +1340,7 @@ function rdvCard(r){
  ${r.proche_nom?`<p>Pour ${cl?'mon proche':'un proche'} : <b>${esc(r.proche_nom)}</b>${r.proche_lien?' ('+esc(r.proche_lien)+')':''}${r.proche_tel?' · '+esc(r.proche_tel):''}</p>`:''}
  ${pl?`<p>${esc(pl)}${r.counselor_name&&!co?' · '+esc(r.counselor_name):''}</p>`:''}
  ${r.motif?`<p class="mut">Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p class="mut">À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
- ${rdvOpen(r)&&r.day&&!late?`<p class="note">${inDays(daysTo(r.day)).replace(/^./,x=>x.toUpperCase())} · ${r.remind.length?'rappels '+r.remind.map(k=>REML[k]).join(', '):'sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
+ ${rdvOpen(r)&&r.day&&!late?`<p class="note">${inDays(daysTo(r.day)).replace(/^./,x=>x.toUpperCase())} · ${r.remind.length?'rappels '+r.remind.map(k=>REML[k]).join(', '):'sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>${co&&r.lu!=null?`<p><span class="pst ${r.lu?'lv0':'lv1'}">${r.lu?'Date vue par le patient':'Date pas encore vue par le patient'}</span></p>`:''}`:''}
  ${b.length?`<div class="row">${b.join('')}</div>`:''}</div>`;
 }
 const RTABS=[['avenir','À venir'],['prendre','À prendre'],['clore','À clôturer'],['fini','Terminés']];
@@ -1322,8 +1354,142 @@ function rdvTellHtml(){
  const L=rdvTold();if(!L.length)return '';
  return `<section class="card"><div class="head"><h2>Patients à prévenir</h2><span class="mut">${L.length}</span></div><p class="note">Le rappel est arrivé et le patient ne l’a pas encore marqué comme vu dans son espace.</p><div class="list">${L.map(r=>{const p=S.patients.find(x=>x.id===r.patient_id),k=remDue(r);return `<div class="alrt" style="--c:var(--warn)"><div class="row" style="justify-content:space-between"><b>${esc(pName(p))}</b><span class="lv lv1">${inDays(daysTo(r.day))}</span></div><p>${r.status==='fixe'?'':'À prendre avant : '}${esc(rdvWhen(r))}${rdvPlace(r)?' · '+esc(rdvPlace(r)):''}</p><div class="row">${rdvWa(r,p)}${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a>`:''}${canEdit(p)?`<button class="btn s p" data-act="rack" data-id="${r.id}|${k}">${ic('check')}Patient prévenu</button>`:''}</div></div>`}).join('')}</div></section>`;
 }
+/* ---------- agenda du service (conseiller) ---------- */
+const WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const cntMap=L=>Object.fromEntries((L||[]).map(x=>[x.service_id+x.day,x.n]));
+const wd=d=>(parseYmd(d).getDay()+6)%7;
+const addD=(d,n)=>{const x=parseYmd(d);x.setDate(x.getDate()+n);return ymd(x)};
+const agSvcs=()=>S.couns.filter(c=>c.user_id===S.me).map(c=>c.service_id);
+const agSvc=()=>{const L=agSvcs();return L.includes(AG.svc)?AG.svc:L[0]};
+const agAll=()=>rdvMine().filter(r=>r.service_id===agSvc());
+const agDay=(L,d)=>L.filter(r=>r.day===d&&['fixe','honore','manque'].includes(r.status));
+// Maximum du service ce jour-là (null = aucun) et rendez-vous de tous les conseillers du service
+const quotaOf=(s,d)=>{const q=(svcOf(s)||{}).quota;return q?q[wd(d)]:null};
+const cntOf=(s,d)=>S.cnt[s+d]||0;
+const capCls=(n,q)=>q==null?'lvx':n>=q?'lv2':n>=q*.8?'lv1':'lv0';
+const capPill=d=>{const s=agSvc(),n=cntOf(s,d),q=quotaOf(s,d);return q==null?(n?`<span class="pst lvx" title="${n} rendez-vous">${n}</span>`:''):q===0&&!n?'<span class="pst lvx">Fermé</span>':`<span class="pst ${capCls(n,q)}" title="${n} rendez-vous sur ${q} au maximum">${n}/${q}</span>`};
+// Où en sera la journée si on y ajoute k rendez-vous : prévient, ne bloque pas
+function capNote(s,d,k){
+ if(!d)return '';const n=cntOf(s,d)+k,q=quotaOf(s,d);
+ if(q==null)return `<span class="pst lvx">${n} rendez-vous ce jour-là</span>`;
+ if(q===0)return `<span class="pst lv2">Pas de consultation prévue le ${WD[wd(d)].toLowerCase()}</span>`;
+ return n>q?`<span class="pst lv2">Maximum dépassé : ${n} pour ${q}</span> <span class="note">Vous pouvez quand même enregistrer.</span>`:`<span class="pst ${n===q?'lv1':'lv0'}">${n===q?'Journée complète : ':''}${n} sur ${q} ce jour-là</span>`;
+}
+const evCls=r=>r.status==='manque'?'lv2':r.status==='honore'?'lvx':r.day<today()?'lv1':'lv0';
+const evMv=r=>r.status==='fixe';
+const evName=r=>r.proche_nom||r.patient_name;
+function evHtml(r,big){
+ const on=AG.sel&&AG.sel.has(r.id),h=r.heure?r.heure.replace(':','h'):'';
+ return `<button class="ev ${evCls(r)}${AG.sel?(evMv(r)?(on?' sel':''):' dim'):evMv(r)?' gl':''}" data-act="aev" data-id="${r.id}" data-ev="${r.id}"${AG.sel?` aria-pressed="${!!on}"`:''} title="${esc(evName(r))}">${AG.sel&&evMv(r)?`<b>${on?'☑':'☐'}</b>`:''}${h?`<b>${h}</b>`:''}<span>${esc(evName(r))}${big?`<small>${esc([r.proche_nom?'Demandé par '+r.patient_name:'',r.motif,r.note].filter(Boolean).join(' · '))}</small>`:''}</span>${big?`${r.lu===false&&r.status==='fixe'&&r.day>=today()?'<i class="pst lv1" style="font-style:normal">Pas encore vu</i>':''}<i class="pst ${evCls(r)}" style="font-style:normal">${r.status==='fixe'&&r.day<today()?'À clôturer':RST[r.status][0]}</i>`:''}</button>`;
+}
+const agSpan=()=>{const d=AG.d;if(AG.v==='jour')return [d];const a=AG.v==='semaine'?addD(d,-wd(d)):(x=>addD(x,-wd(x)))(d.slice(0,8)+'01'),n=AG.v==='semaine'?7:(()=>{const x=parseYmd(d);return Math.ceil((wd(d.slice(0,8)+'01')+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7)*7})();return Array.from({length:n},(_,i)=>addD(a,i))};
+const agShown=()=>{const D=agSpan(),m=AG.d.slice(0,7);return agAll().filter(r=>AG.v==='liste'?evMv(r)&&r.day>=today():D.includes(r.day)&&(AG.v!=='mois'||r.day.startsWith(m)))};
+function agTitle(){
+ const D=agSpan(),f=(d,o)=>parseYmd(d).toLocaleDateString('fr-FR',o);
+ if(AG.v==='jour')return longDay(AG.d);if(AG.v==='mois')return f(AG.d,{month:'long',year:'numeric'});
+ const a=D[0],b=D[6];return 'Du '+f(a,a.slice(0,7)===b.slice(0,7)?{day:'numeric'}:{day:'numeric',month:'long'})+' au '+f(b,{day:'numeric',month:'long',year:'numeric'});
+}
+const agHead=(d,on)=>`<button class="agh ${on?'on':''}" data-act="aday" data-id="${d}" data-day="${d}" aria-label="${longDay(d)}, ${cntOf(agSvc(),d)} rendez-vous"><small>${WD[wd(d)].slice(0,3)}.</small><span class="agn ${d===today()?'t':''}">${+d.slice(8)}</span>${capPill(d)}</button>`;
+function agGrid(L){
+ const D=agSpan(),t=today();
+ if(AG.v==='mois')return `<div class="agw mo">${WD.map(w=>`<div class="agd">${w.slice(0,3)}.</div>`).join('')}${D.map(d=>{const E=agDay(L,d),k=matchMedia('(max-width:600px)').matches?0:E.length>3?2:3;return `<div class="agc ${d<t?'past':''} ${d.slice(0,7)!==AG.d.slice(0,7)?'out':''}" data-act="aday" data-id="${d}" data-day="${d}"><div class="agf"><button data-act="aday" data-id="${d}" aria-label="${longDay(d)}, ${cntOf(agSvc(),d)} rendez-vous"><span class="agn ${d===t?'t':''}">${+d.slice(8)}</span></button>${capPill(d)}</div>${E.slice(0,k).map(r=>evHtml(r)).join('')}${k&&E.length>k?`<button class="more" data-act="aday" data-id="${d}">+ ${E.length-k} autres</button>`:''}</div>`}).join('')}</div>`;
+ const E=D.flatMap(d=>agDay(L,d)),hs=E.filter(r=>r.heure).map(r=>+r.heure.slice(0,2)),a=Math.min(8,...hs),b=Math.max(17,...hs),big=AG.v==='jour';
+ const rows=[...(E.some(r=>!r.heure)?['']:[]),...Array.from({length:b-a+1},(_,i)=>a+i)];
+ const cell=(d,h)=>{const X=E.filter(r=>r.day===d&&(h===''?!r.heure:r.heure&&+r.heure.slice(0,2)===h)),k=big||X.length<=5?X.length:4;return `<div class="agc ${d<t?'past':''}" data-day="${d}" data-hr="${h}">${X.slice(0,k).map(r=>evHtml(r,big)).join('')}${X.length>k?`<button class="more" data-act="aday" data-id="${d}">+ ${X.length-k} autres</button>`:''}</div>`};
+ const grid=`<div class="agw ${big?'jr':'sem'}">${big?'':'<div></div>'+D.map(d=>agHead(d)).join('')}${rows.map(h=>`<div class="agr">${h===''?'Sans heure':h+'h'}</div>${D.map(d=>cell(d,h)).join('')}`).join('')}</div>`;
+ if(!big)return grid;const m=addD(AG.d,-wd(AG.d));return `<div class="ags">${WD.map((_,i)=>agHead(addD(m,i),addD(m,i)===AG.d)).join('')}</div>${grid}`;
+}
+function agSelBar(){
+ const n=AG.sel.size;return `<div class="selb" role="region" aria-label="Sélection"><b>${n?n+(n>1?' choisis':' choisi'):'Touchez les rendez-vous'}</b><button class="btn s" data-act="asall">Tout ${{jour:'le jour',semaine:'la semaine',mois:'le mois',liste:'choisir'}[AG.v]}</button><button class="btn s p" data-act="abulk" data-id="move" ${n?'':'disabled'}>${ic('cal')}Reporter</button><button class="btn s d" data-act="abulk" data-id="cancel" ${n?'':'disabled'}>Annuler les RDV</button><button class="btn s" data-act="asel">Fermer</button></div>`;
+}
+function vAgSvc(){
+ AG.d=AG.d||today();const wide=matchMedia('(min-width:900px)').matches;AG.v=AG.v||(wide?'semaine':'jour');if(AG.v==='semaine'&&!wide)AG.v='jour';
+ const sv=agSvcs(),L=agAll();if(AG.sel)AG.sel=new Set(L.filter(r=>evMv(r)&&AG.sel.has(r.id)).map(r=>r.id));
+ const head=`<div class="head"><div><p class="mut">${esc(svcLabel(agSvc()))}</p><h1>Rendez-vous</h1></div><button class="btn" data-act="aquota">${ic('set')}Maximum par jour</button></div>${sv.length>1?`<div class="tabs">${sv.map(s=>`<button class="chip ${s===agSvc()?'on':''}" data-act="asvc" data-id="${s}">${esc(svcLabel(s))}</button>`).join('')}</div>`:''}${rdvTabs(L).replace('>À venir','>Agenda')}`;
+ if(rtab!=='avenir')return head+rdvList(L,rtab);
+ const V=[['jour','Jour'],...(wide?[['semaine','Semaine']]:[]),['mois','Mois'],['liste','Liste']],li=AG.v==='liste';
+ return `${head}<div class="agt"><div class="agv" role="group" aria-label="Affichage">${V.map(([k,l])=>`<button class="${AG.v===k?'on':''}" data-act="agview" data-id="${k}" aria-pressed="${AG.v===k}">${l}</button>`).join('')}</div>${li?'<h2>À venir</h2>':`<h2>${agTitle()}</h2><div class="row" style="flex-wrap:nowrap"><button class="btn s ico" data-act="anav" data-id="-1" aria-label="Précédent">${ic('back')}</button><button class="btn s" data-act="anow">Aujourd’hui</button><button class="btn s ico" data-act="anav" data-id="1" aria-label="Suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`}${AG.sel?'':`<button class="btn s" data-act="asel">${ic('check')}Sélectionner</button>`}</div>
+ ${li?(AG.sel?`<div class="list">${rdvIn(L,'avenir').map(r=>`<div><p class="note cap">${longDay(r.day)}</p>${evHtml(r)}</div>`).join('')}</div>`:rdvList(L,'avenir')):agGrid(L)}
+ ${AG.sel?agSelBar():''}
+ <div class="lgd"><span class="pst lv0">Fixé</span><span class="pst lv1">À clôturer</span><span class="pst lvx">Honoré</span><span class="pst lv2">Manqué</span></div>
+ <p class="note">${li?'':(wide?'Glissez un rendez-vous vers un autre jour ou une autre heure pour le déplacer.':'Gardez le doigt appuyé sur un rendez-vous, puis glissez-le vers un autre jour ou une autre heure.')+' Touchez-le pour l’ouvrir. '}Les nombres comptent tous les conseillers du service. Pour fixer un nouveau rendez-vous, ouvrez la discussion du patient dans Messages.</p>`;
+}
+function quotaForm(){
+ const q=(svcOf(agSvc())||{}).quota||[];
+ sheet(`<h2>Maximum de rendez-vous par jour</h2><p class="mut">${esc(svcLabel(agSvc()))}</p><p>Le nombre demandé par le spécialiste. L’agenda vous avertit quand il est atteint, sans vous bloquer.</p><div class="qg">${WD.map((w,i)=>`<label>${w}<input type="number" inputmode="numeric" min="0" max="999" data-q="${i}" value="${q[i]??''}"></label>`).join('')}</div><div><button class="btn s" data-act="aqcopy">Copier le lundi jusqu’au vendredi</button></div><p class="note">Vide : pas de maximum. 0 : pas de consultation ce jour-là. Ce réglage vaut pour tous les conseillers du service.</p><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="aquota2">${ic('check')}Enregistrer</button></div>`);
+}
+/* report ou annulation de plusieurs rendez-vous : la liste est montrée avant de confirmer */
+let BK=null;
+function bulkForm(kind){
+ const L=agAll().filter(r=>evMv(r)&&AG.sel.has(r.id)),n=L.length,mv=kind==='move',multi=new Set(L.map(r=>r.day)).size>1;if(!n)return;
+ BK={kind,L,s:agSvc()};const x=n>1?n+' rendez-vous':'ce rendez-vous';
+ sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r))}</span></div>`).join('')}</div>
+ ${mv?`${multi?`<div class="seg"><label><input type="radio" name="bkm" value="d" checked>Tous à la même date</label><label><input type="radio" name="bkm" value="n">Décaler chacun</label></div>`:''}<div id="bkd"><label>Nouvelle date<input id="bday" type="date" min="${today()}"></label></div><div id="bkn" hidden><label>Nombre de jours en plus<input id="bn" type="number" inputmode="numeric" min="1" max="365" value="7"></label></div><div class="cap2" id="rcap"></div><p class="note">Chaque patient garde son heure, ses consignes et ses rappels.</p>`:''}
+ <label>Raison <small>facultatif, envoyée ${n>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
+ <p class="note">${n>1?'Chaque patient reçoit':'Le patient reçoit'} un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>
+ <div class="row"><button class="btn" data-act="close">Retour</button><button class="btn p" ${mv?'':'style="background:var(--alert);border-color:var(--alert)"'} data-act="abulk2">${mv?'Reporter':'Annuler'} ${x}</button></div>`);
+}
+const bkItems=()=>{const m=$('[name=bkm]:checked');if(m&&m.value==='n'){const n=Math.trunc(+$('#bn').value);return n>0&&n<366?BK.L.map(r=>({id:r.id,day:addD(r.day,n),heure:r.heure})):null}const d=$('#bday').value;return d?BK.L.map(r=>({id:r.id,day:d,heure:r.heure})):null};
+function bkCap(){
+ const I=bkItems(),c={};if(!I){$('#rcap').innerHTML='';return}
+ I.forEach((x,i)=>{c[x.day]=(c[x.day]||0)+1;const o=BK.L[i].day;c[o]=(c[o]||0)-1});
+ $('#rcap').innerHTML=[...new Set(I.map(x=>x.day))].sort().slice(0,7).map(d=>`<div>${Object.keys(c).length>2?`<span class="note cap">${longDay(d)} : </span>`:''}${capNote(BK.s,d,c[d])}</div>`).join('');
+}
+const fixCap=()=>{const b=$('#rcap');if(b&&RF&&RF.svc){const r=RF.id&&R0(RF.id),d=$('#rday').value;b.innerHTML=capNote(RF.svc,d,r&&r.status==='fixe'&&r.day===d?0:1)}};
+document.addEventListener('input',e=>{const t=e.target;if(['bday','bn'].includes(t.id)||t.name==='bkm'){const m=$('[name=bkm]:checked');if(m){$('#bkd').hidden=m.value==='n';$('#bkn').hidden=m.value!=='n'}bkCap()}else if(t.id==='rday')fixCap()});
+/* glisser : souris tout de suite, doigt après un appui long (sinon on fait défiler la page) */
+let DG=null,dgT=false;
+function dgEnd(){if(!DG)return;clearTimeout(DG.t);clearTimeout(DG.nt);cancelAnimationFrame(DG.raf);if(DG.gh)DG.gh.remove();document.querySelectorAll('.ov,.src').forEach(x=>x.classList.remove('ov','src'));document.body.classList.remove('dg');DG=null}
+function dgStart(){
+ DG.on=true;DG.gh=DG.el.cloneNode(true);DG.gh.className='ev gh '+evCls(R0(DG.id));DG.gh.removeAttribute('data-act');document.body.append(DG.gh);DG.el.classList.add('src');document.body.classList.add('dg');if(DG.touch&&navigator.vibrate)navigator.vibrate(15);
+ const sc=()=>{if(!DG)return;const m=70;if(DG.y<m+50)scrollBy(0,-9);else if(DG.y>innerHeight-m)scrollBy(0,9);dgOver();DG.raf=requestAnimationFrame(sc)};sc();
+}
+function dgOver(){
+ DG.gh.style.left=DG.x+'px';DG.gh.style.top=DG.y+'px';
+ const u=document.elementFromPoint(DG.x,DG.y),c=u&&u.closest('[data-day]'),nv=u&&u.closest('[data-act=anav]');
+ if(c!==DG.c){document.querySelectorAll('.ov').forEach(x=>x.classList.remove('ov'));DG.c=c;if(c&&c.dataset.day>=today())c.classList.add('ov')}
+ // S’arrêter sur une flèche pendant le glisser change de période (souris seulement : au doigt, retirer l’élément touché couperait le geste)
+ const k=nv&&!DG.touch?nv.dataset.id:null;if(k!==DG.k){DG.k=k;clearTimeout(DG.nt);if(k){const go=()=>{agNav(+k);render();if(DG)DG.nt=setTimeout(go,900)};DG.nt=setTimeout(go,600)}}
+}
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-ev]');if(!el||e.button||!e.isPrimary||AG.sel||DG||busy)return;const r=R0(el.dataset.ev);if(!r||!evMv(r))return;
+ DG={el,id:r.id,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse',on:false};
+ if(DG.touch){DG.t=setTimeout(dgStart,380);el.addEventListener('touchmove',x=>{if(DG&&DG.on&&x.cancelable)x.preventDefault()},{passive:false})}
+});
+document.addEventListener('pointermove',e=>{if(!DG||!e.isPrimary)return;DG.x=e.clientX;DG.y=e.clientY;if(!DG.on&&Math.hypot(DG.x-DG.x0,DG.y-DG.y0)>(DG.touch?10:6)){if(DG.touch)dgEnd();else dgStart()}});
+document.addEventListener('pointerup',()=>{
+ if(!DG)return;const {on,id}=DG,c=on&&(dgOver(),DG.c);dgEnd();if(!on)return;dgT=true;setTimeout(()=>dgT=false,40);if(!c)return;
+ const r=R0(id),day=c.dataset.day,h=c.dataset.hr,heure=h===undefined||(r.heure&&+r.heure.slice(0,2)===+h&&h!=='')?r.heure:h===''?'':h.padStart(2,'0')+':00';
+ if(day<today()){toast('Cette date est déjà passée.');return}if(day===r.day&&heure===r.heure)return;
+ rdvFixForm(r,null,{day,heure});
+});
+document.addEventListener('pointercancel',dgEnd);
+document.addEventListener('contextmenu',e=>{if(DG)e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dgEnd()});
+document.addEventListener('click',e=>{if(dgT){dgT=false;e.preventDefault();e.stopPropagation()}},true);
+const agNav=n=>{if(AG.v==='mois'){const x=parseYmd(AG.d.slice(0,8)+'01');x.setMonth(x.getMonth()+n);AG.d=ymd(x)}else AG.d=addD(AG.d,AG.v==='semaine'?7*n:n)};
+function agAct(act,id){
+ if(act==='agview'){AG.v=id;render();return true}
+ if(act==='anav'){agNav(+id);render();return true}
+ if(act==='anow'){AG.d=today();render();return true}
+ if(act==='aday'){AG.d=id;AG.v='jour';render();return true}
+ if(act==='asvc'){AG.svc=id;AG.sel=null;render();return true}
+ if(act==='asel'){AG.sel=AG.sel?null:new Set();render();return true}
+ if(act==='asall'){const L=agShown().filter(evMv),all=L.length&&L.every(r=>AG.sel.has(r.id));if(!L.length)toast('Aucun rendez-vous à choisir ici.');L.forEach(r=>all?AG.sel.delete(r.id):AG.sel.add(r.id));render();return true}
+ if(act==='aev'){const r=R0(id);if(AG.sel){if(evMv(r)){AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id);render()}return true}
+  sheet(`<h2>Rendez-vous</h2>${rdvCard(r)}<div class="row"><button class="btn" data-act="close">Fermer</button></div>`);return true}
+ if(act==='abulk'){bulkForm(id);return true}
+ if(act==='abulk2'){const mv=BK.kind==='move',m=$('#bmot').value.trim(),I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
+  if(mv&&!I){toast('Indiquez la nouvelle date.');return true}if(mv&&I.some(x=>x.day<today())){toast('La nouvelle date est déjà passée.');return true}
+  closeSheet();run(async()=>{const k=await chk(mv?sb.rpc('dp_rdv_move',{p_items:I,p_motif:m}):sb.rpc('dp_rdv_cancel',{p_ids:ids,p_motif:m}));AG.sel=null;if(mv&&k)AG.d=I[0].day;msgPoll(true);
+   return !k?'Ces rendez-vous étaient déjà à cette date':`${k} rendez-vous ${mv?'reporté':'annulé'}${k>1?'s':''}, ${k>1?'patients prévenus':'patient prévenu'} dans la discussion`});return true}
+ if(act==='aquota'){quotaForm();return true}
+ if(act==='aqcopy'){const v=$('[data-q="0"]').value;for(let i=1;i<5;i++)$(`[data-q="${i}"]`).value=v;return true}
+ if(act==='aquota2'){const q=WD.map((_,i)=>{const v=$(`[data-q="${i}"]`);return v.value===''&&v.validity.valid?null:+v.value});if([...document.querySelectorAll('[data-q]')].some(x=>!x.validity.valid)){toast('Indiquez des nombres entiers, de 0 à 999.');return true}const s=agSvc();closeSheet();run(async()=>{await chk(sb.rpc('dp_service_quota',{p_service:s,p_quota:q}))},'Maximum enregistré');return true}
+ return false;
+}
 function vAgenda(){
- if(isCouns())return `<div class="head"><div><p class="mut">${esc(S.couns.filter(c=>c.user_id===S.me).map(c=>svcLabel(c.service_id)).join(' ; '))}</p><h1>Rendez-vous</h1></div></div>${rdvTabs(rdvMine())}${rdvList(rdvMine(),rtab)}<p class="note">Pour fixer un nouveau rendez-vous, ouvrez la discussion du patient dans Messages.</p>`;
+ if(isCouns())return vAgSvc();
  const L=rdvTeam(),m=rdvMine().filter(r=>!L.includes(r));
  return `<div class="head"><h1>Rendez-vous</h1>${curOff()?'':`<button class="btn p" data-act="radd">${ic('plus')}Nouveau rendez-vous</button>`}</div>${rdvTellHtml()}${rdvTabs(L.concat(m))}${rdvList(L.concat(m),rtab)}`;
 }
@@ -1390,17 +1556,18 @@ function rdvForm(r,pid){
  rdvSync();
 }
 function rdvSync(){const fx=$('[name=rfixe]:checked'),o=$('#rorg');if(!fx||!o)return;const f=fx.value==='1';$('#rdl').textContent=f?'Date':'À prendre avant le (facultatif)';$('#rhw').hidden=!f;$('#rsvw').hidden=!o.value;$('#rll').textContent=o.value?'Précision sur le lieu (facultatif)':'Lieu'}
-function rdvFixForm(r,t){
- const x=r||{remind:[30,7,3]},own=r&&r.origin==='pharmacie',nm=r?r.patient_name:thName(t);
- RF={id:r?r.id:null,th:t?t.id:null};
- sheet(`<h2>${r&&r.status==='fixe'?'Modifier le rendez-vous':'Fixer un rendez-vous'}</h2><p class="mut">${esc(svcLabel(r?r.service_id:t.service_id))}</p>
+function rdvFixForm(r,t,to){
+ const x=to?{...r,...to}:r||{remind:[30,7,3]},own=r&&r.origin==='pharmacie',nm=r?r.patient_name:thName(t);
+ RF={id:r?r.id:null,th:t?t.id:null,svc:r?r.service_id:t.service_id};
+ sheet(`<h2>${to?'Déplacer le rendez-vous':r&&r.status==='fixe'?'Modifier le rendez-vous':'Fixer un rendez-vous'}</h2><p class="mut">${esc(svcLabel(r?r.service_id:t.service_id))}</p>
  ${own?`<p>Pour <b>${esc(nm)}</b></p>`:whoFields(x,esc(nm),'Un proche')}
- ${dayFields(x,true)}
+ ${to?`<p class="note">Date actuelle : ${esc(rdvWhen(r))}</p>`:''}${dayFields(x,true)}<div class="cap2" id="rcap"></div>
  <label>Motif<input id="rmotif" maxlength="300" value="${esc(x.motif||'')}" autocomplete="off"></label>
  <label>À savoir pour le patient <small>facultatif</small><input id="rnote" maxlength="500" value="${esc(x.note||'')}" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
  ${rfHtml(x.files||[],'Le patient le reçoit dans la discussion et sur son rendez-vous.')}
  ${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
+ fixCap();
 }
 const whoFields=(x,a,b)=>`<fieldset class="fs"><legend>Pour qui ?</legend><div class="seg"><label><input type="radio" name="rwho" value="moi" ${x.proche_nom?'':'checked'}>${a}</label><label><input type="radio" name="rwho" value="proche" ${x.proche_nom?'checked':''}>${b}</label></div></fieldset>
  <div id="rpro" class="fg" ${x.proche_nom?'':'hidden'}><label>Nom et prénom du proche<input id="rpn" maxlength="120" value="${esc(x.proche_nom||'')}" autocomplete="off"></label><label>Lien <small>facultatif</small><input id="rpl" maxlength="60" value="${esc(x.proche_lien||'')}" placeholder="Ex. mère, enfant" autocomplete="off"></label><label>Son téléphone <small>facultatif</small><input id="rpt2" type="tel" maxlength="30" value="${esc(x.proche_tel||'')}" autocomplete="off"></label></div>`;
@@ -1463,7 +1630,7 @@ function rdvAct(act,id,el){
    else rdvFixForm(null,t)}return true}
  if(act==='rfixnew'){rdvFixForm(null,MS.th.find(x=>x.id===id));return true}
  if(act==='rfix2'){const day=$('#rday').value;if(whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
-  const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};if(rfBad())return true;run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p:{...p,files}})));rtab='avenir';await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
+  const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};if(rfBad())return true;run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
  if(act==='rclose'){const s=id.split('|')[1];run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
  if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
  if(act==='rcancel2'){closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:id,p_status:'annule'}));if(!isClient()&&!R.is_counselor)await log({id:R.patient_id},'rendez-vous annulé');msgPoll(true)},'Rendez-vous annulé');return true}
@@ -1501,8 +1668,8 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 // Nouveaux rendez-vous et rappels : relevés en même temps que les messages, sans déranger une saisie en cours
 async function rdvPoll(k){
- const L=await chk(sb.rpc('dp_rdv_list'));if(k!==msgTok)return;
- const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify(L)+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;rdvSig=sig;S.rdv=L||[];
+ const [L,C]=await Promise.all([chk(sb.rpc('dp_rdv_list')),isCouns()?chk(sb.rpc('dp_rdv_counts')):null]);if(k!==msgTok)return;
+ const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify([L,C])+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;if(DG)return;rdvSig=sig;S.rdv=L||[];if(C)S.cnt=cntMap(C);
  if(first&&!fresh)return;
  if([...document.querySelectorAll('#main audio')].some(x=>!x.paused)){rdvSig='-';return}
  if((view==='agenda'||(isClient()&&view==='tableau'))&&$('#sheet').hidden)render();else renderNav();
@@ -1587,7 +1754,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,id=b.dataset.id;
  if(act!=='mesure'||b.tagName==='A')e.preventDefault();
- if(msgAct(act,id,b)||rdvAct(act,id,b))return;
+ if(msgAct(act,id,b)||rdvAct(act,id,b)||agAct(act,id))return;
  if(act==='mesure'){e.preventDefault();mesPid=id||null;if(location.hash==='#mesure'){view='mesure';render(true)}else location.hash='mesure';return}
  if(act==='backm'){if(mesPid)openP(mesPid);else go('tableau');return}
  if(act==='ack'){run(async()=>{await chk(sb.from('dp_alerts').update({status:'vue'}).eq('id',id))});return}
