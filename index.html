@@ -957,12 +957,14 @@ const PNT={
  off:['Être prévenu sur cet appareil',' : une notification arrive même quand DOCPHARMA est fermée. Elle ne montre aucune donnée de santé. L’icône de l’application montre le nombre de messages non lus.'],
  on:['Notifications activées','Cet appareil vous prévient même quand DOCPHARMA est fermée, et l’icône montre vos messages non lus. La déconnexion les arrête.'],
  ios:['Être prévenu sur votre iPhone ou iPad','Apple demande d’abord d’ajouter DOCPHARMA à l’écran d’accueil : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite DOCPHARMA avec la nouvelle icône, connectez-vous et activez les notifications.'],
- bloque:['Notifications bloquées','Elles sont refusées sur cet appareil. Sur Android : touchez l’icône à gauche de l’adresse du site, puis Autorisations, Notifications, Autoriser. Sur iPhone : Réglages, Notifications, DOCPHARMA. Rouvrez ensuite DOCPHARMA.'],
+ bloque:['Notifications bloquées',(IOS?'Ouvrez les Réglages de l’iPhone, touchez Notifications, puis DOCPHARMA, et autorisez-les.':/Android/.test(navigator.userAgent)?(pnApp()?'Sur l’écran d’accueil, gardez le doigt sur l’icône DOCPHARMA, touchez « Infos sur l’appli » (ou le petit i), puis Notifications, et activez-les.':'Touchez l’icône à gauche de l’adresse du site, puis Autorisations, Notifications, Autoriser.'):'Cliquez sur l’icône à gauche de l’adresse du site, puis autorisez les notifications.')+' Fermez ensuite DOCPHARMA et rouvrez-la.'],
  non:['Notifications indisponibles ici','Ce navigateur ne les permet pas. Ouvrez DOCPHARMA dans Chrome sur Android, ou mettez à jour votre iPhone (iOS 16.4 au minimum).']};
 const pnTxt=()=>(PN.st==='off'?isClient()?'Nouveau message, rendez-vous fixé, reporté ou annulé, rappels':isCouns()?'Nouveau message, demande ou annulation de rendez-vous':'Nouveau message d’un patient ou d’un collègue':'')+PNT[PN.st][1];
 const pnBtns=home=>PN.st==='off'?`<button class="btn s p" data-act="pnon" ${PN.busy?'disabled':''}>${ic('bell')}Activer les notifications</button>${home?'<button class="btn s" data-act="pnlater">Plus tard</button>':''}`:PN.st==='on'?`<button class="btn s" data-act="pntest">Envoyer un essai</button><button class="btn s" data-act="pnoff" ${PN.busy?'disabled':''}>Désactiver</button>`:home?'<button class="btn s" data-act="pnlater">Plus tard</button>':'';
 // Proposition sur l'accueil : seulement si le compte n'a pas encore répondu sur cet appareil
-const pnHome=()=>{const t=PNT[PN.st];return (PN.st==='off'||PN.st==='ios')&&pnAll()[S.me]===undefined?`<section class="card" role="region" aria-label="Notifications"><h2>${t[0]}</h2><p>${pnTxt()}</p><div class="row">${pnBtns(true)}</div></section>`:''};
+// ou si le téléphone les a coupées depuis (autorisation retirée, application réinstallée)
+const pnLost=()=>pnAll()[S.me]===1&&(PN.st==='off'||PN.st==='bloque');
+const pnHome=()=>{const t=PNT[PN.st];return pnLost()||((PN.st==='off'||PN.st==='ios')&&pnAll()[S.me]===undefined)?`<section class="card" role="region" aria-label="Notifications"><h2>${pnLost()?'Notifications coupées sur cet appareil':t[0]}</h2><p>${pnTxt()}</p><div class="row">${pnBtns(true)}</div></section>`:''};
 const pnRow=()=>{const t=PNT[PN.st];return t?`<div class="list"><h3>${t[0]}</h3><p class="note">${pnTxt()}</p><div class="row">${pnBtns()}</div></div>`:''};
 const pnSlot=k=>`<div data-pn="${k}">${k==='home'?pnHome():pnRow()}</div>`;
 function pnDraw(){document.querySelectorAll('[data-pn]').forEach(el=>{el.innerHTML=el.dataset.pn==='home'?pnHome():pnRow()})}
@@ -970,7 +972,7 @@ async function pnAct(act){
  if(act==='pnlater'){pnSet(0);pnDraw();toast('Vous pourrez les activer dans « Mon compte ».');return}
  if(PN.busy)return;PN.busy=true;
  try{
-  if(act==='pnon'){const p=await Notification.requestPermission();if(p==='denied'){PN.st='bloque';return}if(p!=='granted'){toast('Notifications non autorisées.');return}await pnReg();pnSet(1);PN.st='on';toast('Notifications activées sur cet appareil')}
+  if(act==='pnon'){const p=await Notification.requestPermission();if(p==='denied'){pnSet(1);PN.st='bloque';return}if(p!=='granted'){toast('Notifications non autorisées.');return}await pnReg();pnSet(1);PN.st='on';toast('Notifications activées sur cet appareil')}
   if(act==='pnoff'){const s=await pnSub();if(s){await chk(sb.rpc('dp_push_off',{p_endpoint:s.endpoint}));await s.unsubscribe()}pnSet(0);PN.st='off';toast('Notifications désactivées sur cet appareil')}
   if(act==='pntest'){const s=await pnSub();if(!s){PN.st='off';return}await chk(sb.rpc('dp_push_test',{p_endpoint:s.endpoint}));toast('Essai envoyé : il arrive dans quelques secondes.')}
  }catch(e){console.error(e);toast('Notifications : '+(e.message||e))}finally{PN.busy=false;pnDraw()}
