@@ -1440,7 +1440,7 @@ function rdvCard(r){
   if(cl&&r.status==='a_prendre'&&!r.counselor&&S.couns.length)q.push(`<button class="btn s p" data-act="rneed" data-id="${r.id}">${ic('search')}Trouver un conseiller</button>`);
  }
  if((cl||co)&&r.counselor&&rdvTh(r))b.push(`<button class="btn s" data-act="rchat" data-id="${r.id}">${ic('msg')}Discussion</button>`);
- if(co&&isExt(r)&&r.proche_tel)b.push(extWa(r)+`<a class="btn s" href="tel:${esc(r.proche_tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler</a>`);
+ if(co&&isExt(r)&&r.proche_tel)b.push(extSms(r)+extWa(r)+`<a class="btn s" href="tel:${esc(r.proche_tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler</a>`);
  if(rdvOpen(r)&&(co||(ed&&!r.counselor)||(cl&&r.counselor)))b.push(`<button class="btn s d" data-act="rcancel" data-id="${r.id}">Annuler</button>`);
  const k='r'+r.id;
  const n=r.day?daysTo(r.day):null,near=rdvOpen(r)&&n!==null&&n>=0,h=r.heure?r.heure.replace(':','h'):'',nm=cl?(r.proche_nom?'Pour '+esc(r.proche_nom):''):esc(r.patient_name)+(r.proche_nom?' <span class="mut">pour</span> '+esc(r.proche_nom):'');
@@ -1463,6 +1463,38 @@ const rdvTabs=L=>`<div class="tabs sm">${RTABS.map(([k,l])=>{const n=k==='fini'?
 const rdvWa=(r,p)=>{const w=waNorm(p.tel),o=(orgOf(r.org_id)||{}).name||r.lieu;return w?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${pName(p)}, ${phName(p.ph)} vous rappelle votre rendez-vous ${r.status==='fixe'?'du '+rdvWhen(r):'à prendre avant le '+longDay(r.day)}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
 // Personne sans compte : le conseiller envoie lui-même, avec son propre WhatsApp
 const extWa=r=>{const w=waNorm(r.proche_tel),o=(orgOf(r.org_id)||{}).name;return w&&r.day&&['fixe','annule'].includes(r.status)?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${r.patient_name}, votre rendez-vous ${r.status==='fixe'?'est fixé au '+rdvWhen(r):'du '+rdvWhen(r)+' est annulé'}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
+// SMS prérempli, envoyé par le conseiller avec sa propre messagerie. Ni service ni motif : le téléphone peut être partagé.
+// Sans accents : un caractère hors alphabet GSM fait tomber le SMS de 160 à 70 caractères.
+const smsNo=v=>{const n=waNorm(v);return n&&!/^221(?!7)/.test(n)?'+'+n:''};
+const smsOk=r=>!!smsNo(r.proche_tel)&&!!r.day&&(r.status==='annule'||r.status==='fixe'&&r.day>=today());
+const extSms=r=>smsOk(r)?`<button class="btn s" data-act="rsms" data-id="${r.id}">${ic('msg')}SMS</button>`:'';
+const plain=t=>String(t||'').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[’‘]/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function smsText(r,inv){
+ const d=parseYmd(r.day),o=(orgOf(r.org_id)||{}).name,w=d.toLocaleDateString('fr-FR',{weekday:'long'})+' '+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+(r.heure?' a '+r.heure.replace(':','h'):'');
+ return plain(`DOCPHARMA: ${r.patient_name}, RDV ${r.status==='fixe'?'fixe le':'annule, prevu le'} ${w}${o?', '+o:''}.${inv?' Pour suivre vos RDV sur telephone, demandez votre acces DOCPHARMA a votre pharmacie.':''}`);
+}
+const GSM=/^[\n\r !-_a-z£¥èéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉ¤¡ÄÖÑÜ§¿äöñüà{}|~€]*$/;
+function smsCount(t){
+ if(!GSM.test(t))return {n:t.length,k:t.length<=70?1:Math.ceil(t.length/67)};
+ const n=t.length+(t.match(/[\[\]\\^{}|~€]/g)||[]).length;return {n,k:n<=160?1:Math.ceil(n/153)};
+}
+let SMR=null;
+function smsSync(){
+ const t=$('#smst').value,c=smsCount(t);
+ $('#smsn').textContent=`${c.n} caractères, ${c.k>1?c.k+' SMS facturés':'1 SMS'}`;
+ $('#smsgo').href=`sms:${smsNo(SMR.proche_tel)}?body=${encodeURIComponent(t)}`;$('#smscp').dataset.txt=t;
+}
+function smsSheet(r){
+ SMR=r;const fx=r.status==='fixe';
+ sheet(`<h2>Envoyer un SMS</h2><p>À <b>${esc(r.patient_name)}</b>, ${esc(r.proche_tel)}</p>
+ ${fx?'<label class="ck"><input type="checkbox" id="smsinv"><span>Ajouter l’invitation à s’inscrire<small> · à cocher seulement si la personne est d’accord</small></span></label>':''}
+ <label>Message<textarea id="smst" rows="6">${esc(smsText(r,false))}</textarea></label><p class="note" id="smsn" aria-live="polite"></p>
+ <p class="note">Le SMS part de votre téléphone, avec votre numéro et votre forfait. N’écrivez ni le motif ni le service : le téléphone peut être partagé.</p>
+ <div class="row"><button class="btn" data-act="close">Fermer</button><button class="btn" id="smscp" data-act="copy">Copier le texte</button><a class="btn p" id="smsgo">${ic('msg')}Ouvrir ma messagerie</a></div>`);
+ smsSync();
+}
+document.addEventListener('input',e=>{if(e.target.id==='smst')smsSync()});
+document.addEventListener('change',e=>{if(e.target.id==='smsinv'){$('#smst').value=smsText(SMR,e.target.checked);smsSync()}});
 function rdvTellHtml(){
  const L=rdvTold();if(!L.length)return '';
  return `<section class="card"><div class="head"><h2>Patients à prévenir</h2><span class="mut">${L.length}</span></div><p class="note">Le rappel est arrivé et le patient ne l’a pas encore marqué comme vu dans son espace.</p><div class="list">${L.map(r=>{const p=S.patients.find(x=>x.id===r.patient_id),k=remDue(r);return `<div class="alrt" style="--c:var(--warn)"><div class="row" style="justify-content:space-between"><b>${esc(pName(p))}</b><span class="lv lv1">${inDays(daysTo(r.day))}</span></div><p>${r.status==='fixe'?'':'À prendre avant : '}${esc(rdvWhen(r))}${rdvPlace(r)?' · '+esc(rdvPlace(r)):''}</p><div class="row">${rdvWa(r,p)}${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a>`:''}${canEdit(p)?`<button class="btn s p" data-act="rack" data-id="${r.id}|${k}">${ic('check')}Patient prévenu</button>`:''}</div></div>`}).join('')}</div></section>`;
@@ -1782,6 +1814,7 @@ function rdvAct(act,id,el){
   if(day&&day<today()&&!(R0(rid)&&R0(rid).day===day)){toast('Cette date est déjà passée.');return true}
   if(rfBad())return true;const f=RF;
   run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_save',{p_id:rid,p_patient:pid,p:{...p,files}})));await log({id:pid},rid?'rendez-vous modifié':'rendez-vous enregistré');rtab=fx?'avenir':'prendre'},'Rendez-vous enregistré');return true}
+ if(act==='rsms'){smsSheet(R);return true}
  if(act==='rfix'){rdvFixForm(R);return true}
  if(act==='rfixth'){const t=MS.th.find(x=>x.id===id);if(t){const w=S.rdv.filter(r=>r.is_counselor&&r.status==='a_prendre'&&rdvTh(r)===t);
    if(w.length)sheet(`<h2>Fixer un rendez-vous</h2><p>Quelle demande de ${esc(thName(t))} ?</p><div class="list">${w.map(r=>`<button class="item" data-act="rfix" data-id="${r.id}"><span class="t"><b>${r.proche_nom?'Pour '+esc(r.proche_nom):'Pour '+esc(r.patient_name)}</b><small>${esc(r.motif)}</small></span></button>`).join('')}<button class="item" data-act="rfixnew" data-id="${t.id}"><span class="t"><b>Autre rendez-vous</b><small>Sans lien avec ces demandes</small></span></button></div><div class="row"><button class="btn" data-act="close">Annuler</button></div>`);
@@ -1790,7 +1823,7 @@ function rdvAct(act,id,el){
  if(act==='rfix2'){const day=$('#rday').value,f=RF,x=f.ext;if(x&&!$('#xnom').value.trim()){toast('Indiquez le nom de la personne.');$('#xnom').focus();return true}if(!x&&whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
   const p={...(x?{proche_nom:$('#xnom').value.trim(),proche_tel:$('#xtel').value.trim()}:readWho()),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:x?[]:readRem()},th=f.add?(x?null:$('#xth').value):f.th||null;if(f.add&&x)p.service_id=f.svc;if(rfBad())return true;
   let nid=null;run(async()=>{nid=await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id||null,p_thread:th,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},x?(f.add?'Rendez-vous ajouté':'Rendez-vous modifié'):'Rendez-vous fixé, le patient est prévenu dans la discussion')
-   // Sans compte : la carte s’ouvre avec WhatsApp et Appeler, puisque personne d’autre ne préviendra
+   // Sans compte : la carte s’ouvre avec SMS, WhatsApp et Appeler, puisque personne d’autre ne préviendra
    .then(()=>{const r=nid&&x&&p.proche_tel&&$('#sheet').hidden&&R0(nid);if(r){AOPEN.add('r'+r.id);rdvSheet(r)}});return true}
  if(act==='rclose'){const s=id.split('|')[1];closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
  if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${isExt(R)?'<p class="note">Cette personne est sans compte : prévenez-la vous-même.</p>':R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
