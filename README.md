@@ -61,6 +61,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Appareil partagé** : la déconnexion arrête les notifications ; le serveur n'envoie rien à une session fermée. « Se déconnecter » ne ferme que la session de cet appareil.
 - **Rappels** : envoyés à 8 h (heure de Dakar), même si personne n'ouvre l'application (`pg_cron`).
 - **iPhone et iPad** : iOS 16.4 au minimum, DOCPHARMA ajoutée à l'écran d'accueil depuis Safari.
+- **Chiffre sur l'icône** : nombre de messages non lus, effacé après lecture. iPhone et ordinateur : `setAppBadge`. Android n'offre pas cette fonction aux sites : le téléphone compte les notifications affichées, donc il en reste une par message non lu (20 au plus), et selon la marque et ses réglages il montre un chiffre ou un point. Messages lus sur un autre appareil : le chiffre se corrige à l'ouverture ou au message suivant. Règles : `014_pastille_non_lus.sql`.
 - **Technique** : `013_notifications.sql` (file d'envoi, rappels), fonction Edge `dp-push` (source dans `supabase/functions/push`, déployée avec `verify_jwt = false`), `sw.js`, `manifest.webmanifest`. La clé d'envoi est créée par la fonction à son premier appel et gardée dans Supabase Vault ; elle n'est jamais dans ce dépôt.
 
 ## Mise en ligne
