@@ -1469,9 +1469,10 @@ const smsNo=v=>{const n=waNorm(v);return n&&!/^221(?!7)/.test(n)?'+'+n:''};
 const smsOk=r=>!!smsNo(r.proche_tel)&&!!r.day&&(r.status==='annule'||r.status==='fixe'&&r.day>=today());
 const extSms=r=>smsOk(r)?`<button class="btn s" data-act="rsms" data-id="${r.id}">${ic('msg')}SMS</button>`:'';
 const plain=t=>String(t||'').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[’‘]/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const SMS_INFO='763292000'; // numéro d’information, le même pour tous les services
 function smsText(r,inv){
  const d=parseYmd(r.day),o=(orgOf(r.org_id)||{}).name,w=d.toLocaleDateString('fr-FR',{weekday:'long'})+' '+d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+(r.heure?' a '+r.heure.replace(':','h'):'');
- return plain(`DOCPHARMA: ${r.patient_name}, RDV ${r.status==='fixe'?'fixe le':'annule, prevu le'} ${w}${o?', '+o:''}.${inv?' Pour suivre vos RDV sur telephone, demandez votre acces DOCPHARMA a votre pharmacie.':''}`);
+ return plain(`DOCPHARMA: ${r.patient_name}, RDV ${r.status==='fixe'?'fixe le':'annule, prevu le'} ${w}${o?', '+o:''}. Pour toute info, veuillez nous contacter au ${SMS_INFO}.${inv?' Pour suivre vos RDV sur telephone, demandez votre acces DOCPHARMA a votre pharmacie.':''}`);
 }
 const GSM=/^[\n\r !-_a-z£¥èéùìòÇØøÅåΔΦΓΛΩΠΨΣΘΞÆæßÉ¤¡ÄÖÑÜ§¿äöñüà{}|~€]*$/;
 function smsCount(t){
