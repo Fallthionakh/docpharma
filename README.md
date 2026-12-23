@@ -48,7 +48,8 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Annuaire** (Réglages, super admin) : organisation, services, conseillers. On désactive, on ne supprime pas.
 - **Demande du patient** : il cherche un conseiller, lui écrit, pour lui ou pour un proche ; le conseiller fixe la date depuis la discussion. Un besoin noté par la pharmacie peut être confié au conseiller, qui en a alors la charge.
 - **Pièces jointes** : vocal, photo ou fichier au moment de noter, demander ou fixer un rendez-vous ; un vocal seul suffit pour une demande. Mêmes limites que la messagerie. Gardées jusqu'à 3 mois après le rendez-vous. La pharmacie ne voit que celles qu'elle a jointes (`011_rendez_vous_fichiers.sql`).
-- **Agenda du service** (conseiller) : jour, semaine, mois ou liste. On glisse un rendez-vous vers un autre jour ou une autre heure (appui long au doigt) ; une fenêtre permet d'ajuster date, heure et consignes avant d'enregistrer.
+- **Liste des rendez-vous** (conseiller) : tableau avec recherche et filtre par statut, icônes voir, modifier, reporter, annuler.
+- **Agenda du service** (conseiller) : jour, semaine ou mois. On glisse un rendez-vous vers un autre jour ou une autre heure (appui long au doigt) ; une fenêtre permet d'ajuster date, heure et consignes avant d'enregistrer.
 - **Maximum par jour** : réglé par service et par jour de la semaine par ses conseillers. Le décompte couvre tous les conseillers du service ; l'atteindre avertit sans bloquer.
 - **Report et annulation en masse** : liste montrée avant de confirmer, tout ou rien ; chaque patient reçoit un message et le conseiller voit qui l'a lu (`012_agenda_service.sql`).
 - **Confidentialité** : le conseiller voit le nom du patient, la discussion et les rendez-vous qu'il gère. La pharmacie voit les rendez-vous de son patient, mais ni la discussion ni ceux d'un proche.
