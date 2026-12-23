@@ -23,7 +23,7 @@ const TEXTS: Record<string, [title: string, body: string, view: string]> = {
   essai: ["Les notifications fonctionnent", "Vous serez prévenu ici, même application fermée.", ""],
 };
 
-type Job = { id: number; sub_id: string; kind: string; endpoint: string; p256dh: string; auth: string };
+type Job = { id: number; sub_id: string; kind: string; endpoint: string; p256dh: string; auth: string; unread: number };
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response(null, { status: 405 });
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       try {
         const d = webpush.generateRequestDetails(
           { endpoint: j.endpoint, keys: { p256dh: j.p256dh, auth: j.auth } },
-          JSON.stringify({ title: t[0], body: t[1], view: t[2], tag: j.kind }),
+          JSON.stringify({ title: t[0], body: t[1], view: t[2], tag: j.kind, unread: j.unread }),
           { vapidDetails, TTL: 86400, urgency: "high", topic: j.kind },
         );
         const r = await fetch(d.endpoint, { method: "POST", headers: d.headers as HeadersInit, body: d.body as BodyInit,

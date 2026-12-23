@@ -942,10 +942,20 @@ async function pnStart(){
  else st='off';
  if(S.me!==u)return;PN.st=st;pnDraw();
 }
-async function pnClear(){try{if(!pnCan())return;const r=await PN.reg;(await r.getNotifications()).forEach(n=>n.close());const s=await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){console.warn('Notifications :',e)}}
+// Chiffre sur l'icône et notifications affichées, alignés sur les messages non lus. Le reste (rendez-vous, rappels) est
+// visible dans l'application : ses notifications sont retirées à l'ouverture.
+async function pnSync(n){
+ try{
+  if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{});
+  if(!pnCan())return;
+  const L=(await (await PN.reg).getNotifications()).filter(x=>(x.data||{}).kind!=='essai'||Date.now()-x.timestamp>60000),m=L.filter(x=>(x.data||{}).kind==='message').sort((a,b)=>b.timestamp-a.timestamp);
+  L.filter(x=>!m.includes(x)).concat(m.slice(n)).forEach(x=>x.close());
+ }catch(e){console.warn('Notifications :',e)}
+}
+async function pnClear(){try{if('clearAppBadge' in navigator)navigator.clearAppBadge().catch(()=>{});if(!pnCan())return;const r=await PN.reg;(await r.getNotifications()).forEach(n=>n.close());const s=await r.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){console.warn('Notifications :',e)}}
 const PNT={
- off:['Être prévenu sur cet appareil',' : une notification arrive même quand DOCPHARMA est fermée. Elle ne montre aucune donnée de santé.'],
- on:['Notifications activées','Cet appareil vous prévient même quand DOCPHARMA est fermée. La déconnexion les arrête.'],
+ off:['Être prévenu sur cet appareil',' : une notification arrive même quand DOCPHARMA est fermée. Elle ne montre aucune donnée de santé. L’icône de l’application montre le nombre de messages non lus.'],
+ on:['Notifications activées','Cet appareil vous prévient même quand DOCPHARMA est fermée, et l’icône montre vos messages non lus. La déconnexion les arrête.'],
  ios:['Être prévenu sur votre iPhone ou iPad','Apple demande d’abord d’ajouter DOCPHARMA à l’écran d’accueil : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite DOCPHARMA avec la nouvelle icône, connectez-vous et activez les notifications.'],
  bloque:['Notifications bloquées','Elles sont refusées sur cet appareil. Sur Android : touchez l’icône à gauche de l’adresse du site, puis Autorisations, Notifications, Autoriser. Sur iPhone : Réglages, Notifications, DOCPHARMA. Rouvrez ensuite DOCPHARMA.'],
  non:['Notifications indisponibles ici','Ce navigateur ne les permet pas. Ouvrez DOCPHARMA dans Chrome sur Android, ou mettez à jour votre iPhone (iOS 16.4 au minimum).']};
@@ -1285,6 +1295,7 @@ async function msgPoll(force){
   if((MS.cur||MS.msgs.length)&&!now){MS.cur=null;MS.msgs=[];if(view==='messages'&&!NW)render()}
   else if(had&&now&&had.can_post!==now.can_post&&view==='messages'&&!NW)render();
   if(view==='messages'&&!NW){if(MS.cur)await msgFetch(MS.cur,k);const l=$('#mlist');if(l){const h=mListHtml();if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h}}const tb=$('#mtabs');if(tb)tb.innerHTML=mTabs()}
+  pnSync(unreadAll());
   await rdvPoll(k);
  }catch(e){if(k!==msgTok)return;console.error(e);if(!MS.th.length){MS.err='Messagerie indisponible pour le moment. Vérifiez votre connexion.';const l=$('#mlist');if(l)l.innerHTML=mListHtml()}}
  msgBadge();
