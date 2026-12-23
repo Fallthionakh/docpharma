@@ -117,7 +117,7 @@ details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t 
 .seg input{width:auto;min-height:0}
 .seg label:has(input:checked){border-color:var(--pri);background:var(--soft)}
 .ck{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;font-weight:600;cursor:pointer}
-.ck input{width:22px;height:22px;min-height:0;accent-color:var(--pri)}
+.ck input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--pri)}
 .ck:has(input:checked){border-color:var(--pri);background:var(--soft)}
 .photo{width:100%;max-width:320px;aspect-ratio:1;border-radius:20px;background:var(--soft);display:grid;place-items:center;overflow:hidden;border:2px dashed var(--line)}
 .photo img{width:100%;height:100%;object-fit:cover}
@@ -445,7 +445,7 @@ const vLevel=(p,v)=>Math.max(-1,...evaluate(p,v).map(f=>f.level));
 /* ---------- données de démo ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 const str=v=>v==null?'':String(v);
-let S={v:1,set:clone(DEF),ph:[],profiles:{},members:[],admin:false,me:null,cur:null,patients:[],vitals:[],alerts:[],shares:[],log:[],orgs:[],services:[],couns:[],rdv:[]};
+let S={v:1,set:clone(DEF),ph:[],profiles:{},members:[],admin:false,me:null,cur:null,patients:[],vitals:[],alerts:[],shares:[],log:[],orgs:[],services:[],couns:[],rdv:[],sms:{on:false,by:{}}};
 try{S.cur=localStorage.getItem('dp-cur')||null}catch(e){}
 const save=()=>{try{localStorage.setItem('dp-cur',S.cur||'')}catch(e){}};
 const chk=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
@@ -454,7 +454,7 @@ const myPhIds=()=>S.admin?S.ph.map(f=>f.id):S.members.filter(m=>m.user_id===S.me
 function applySet(){const f=S.ph.find(x=>x.id===S.cur);S.set={...clone(DEF),...((f&&f.thresholds)||{})};S.set.recontrole=f&&f.recontrole?f.recontrole:DEF.recontrole}
 async function load(){
  const q=t=>sb.from(t).select('*');
- const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq(),sb.rpc('dp_rdv_counts')]);
+ const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq(),sb.rpc('dp_rdv_counts'),loadSms()]);
  const bad=rs.find(r=>r&&r.error);if(bad)throw bad.error;
  const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv,,ct]=rs.map(r=>(r&&r.data)||[]);
  S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
@@ -475,6 +475,9 @@ async function load(){
  applySet();if(!isClient())save();
 }
 // Demandes « mot de passe oublié » : un échec ici ne doit pas empêcher d'ouvrir l'application
+// SMS automatiques (016) : une erreur, ou la base pas encore à jour, revient à « envoi coupé »
+const smsSet=d=>{S.sms={on:!!(d&&d.on),by:Object.fromEntries((d&&d.items||[]).map(x=>[x.id,x]))}};
+async function loadSms(){const {data,error}=await sb.rpc('dp_sms_state');if(error)console.warn(error);smsSet(error?null:data)}
 async function loadPwReq(){const {data,error}=await sb.from('dp_password_requests').select('*').order('requested_at');if(error)console.error(error);else S.pwReq=data||[]}
 async function pwPoll(){if(document.hidden||!session||isClient()||!managedPh().length)return;await loadPwReq();const el=$('#pwreq');if(el)el.innerHTML=pwReqCard()}
 setInterval(pwPoll,60000);
@@ -1450,7 +1453,7 @@ function rdvCard(r){
  ${isExt(r)&&r.proche_tel?`<p>Téléphone : ${esc(r.proche_tel)}</p>`:''}${!isExt(r)&&(r.proche_lien||r.proche_tel)?`<p>Proche : ${esc([r.proche_lien,r.proche_tel].filter(Boolean).join(' · '))}</p>`:''}
  ${r.counselor_name&&!co?`<p>Conseiller : ${esc(r.counselor_name)}</p>`:''}
  ${r.motif?`<p>Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p>À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
- ${co&&r.lu&&r.status==='fixe'?'<p class="note">Date vue par le patient</p>':''}${isExt(r)&&rdvOpen(r)?'<p class="note">Sans compte DOCPHARMA : prévenez cette personne vous-même, elle ne reçoit rien automatiquement.</p>':''}
+ ${co&&r.lu&&r.status==='fixe'?'<p class="note">Date vue par le patient</p>':''}${isExt(r)&&co?smsNote(r):''}
  ${rdvOpen(r)&&r.day&&!late&&!isExt(r)?`<p class="note">${r.remind.length?'Rappels '+r.remind.map(k=>REML[k]).join(', '):'Sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
  ${b.length?`<div class="row">${b.join('')}</div>`:''}</div></details>${q.length?`<div class="row">${q.join('')}</div>`:''}</div>`;
 }
@@ -1463,6 +1466,18 @@ const rdvTabs=L=>`<div class="tabs sm">${RTABS.map(([k,l])=>{const n=k==='fini'?
 const rdvWa=(r,p)=>{const w=waNorm(p.tel),o=(orgOf(r.org_id)||{}).name||r.lieu;return w?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${pName(p)}, ${phName(p.ph)} vous rappelle votre rendez-vous ${r.status==='fixe'?'du '+rdvWhen(r):'à prendre avant le '+longDay(r.day)}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
 // Personne sans compte : le conseiller envoie lui-même, avec son propre WhatsApp
 const extWa=r=>{const w=waNorm(r.proche_tel),o=(orgOf(r.org_id)||{}).name;return w&&r.day&&['fixe','annule'].includes(r.status)?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${r.patient_name}, votre rendez-vous ${r.status==='fixe'?'est fixé au '+rdvWhen(r):'du '+rdvWhen(r)+' est annulé'}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
+// SMS automatiques : la personne a dit oui et l'envoi est ouvert
+const smsAuto=r=>S.sms.on&&isExt(r)&&!!(S.sms.by[r.id]||{}).ok;
+const SMK={fixe:'Confirmation',modifie:'Changement',annule:'Annulation',rappel:'Rappel'};
+function smsNote(r){
+ const x=S.sms.by[r.id],on=smsAuto(r),k=x&&x.status?SMK[x.kind]+' par SMS : ':'';
+ const st=!k?'':x.status==='envoye'?`${k}envoyé à Orange le ${new Date(x.at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:x.status==='echec'?`${k}non envoyé. Prévenez la personne vous-même.`:x.status==='incertain'?`${k}envoi non confirmé. Appelez la personne pour vérifier.`:`${k}en attente, envoyé entre 7 h et 21 h.`,bad=x&&['echec','incertain'].includes(x.status);
+ const base=!rdvOpen(r)?'':on?'Cette personne reçoit les SMS automatiques.':'Sans compte DOCPHARMA : prévenez cette personne vous-même, elle ne reçoit rien automatiquement.';
+ return (st?`<p class="note"${bad?' style="color:var(--alert)"':''}>${st}</p>`:'')+(base?`<p class="note">${base}</p>`:'');
+}
+// Accord pour les SMS automatiques, dans les formulaires de rendez-vous sans compte
+const smsAsk=r=>{if(!S.sms.on)return '';const x=r&&S.sms.by[r.id]||{};return `<div id="xsms" class="fg" style="grid-template-columns:1fr"><label class="ck"><input type="checkbox" id="xsmsok" ${x.ok?'checked':''}><span>Envoyer des SMS automatiques<small> · à cocher seulement si la personne est d’accord. Confirmation, changement, annulation et rappel 3 jours avant.</small></span></label><label class="ck" id="xinvw" ${x.ok?'':'hidden'}><input type="checkbox" id="xsmsinv" ${x.inv?'checked':''}><span>Ajouter l’invitation à s’inscrire<small> · si elle est d’accord aussi</small></span></label></div>`};
+document.addEventListener('change',e=>{if(e.target.id==='xsmsok')$('#xinvw').hidden=!e.target.checked});
 // SMS prérempli, envoyé par le conseiller avec sa propre messagerie. Ni service ni motif : le téléphone peut être partagé.
 // Sans accents : un caractère hors alphabet GSM fait tomber le SMS de 160 à 70 caractères.
 const smsNo=v=>{const n=waNorm(v);return n&&!/^221(?!7)/.test(n)?'+'+n:''};
@@ -1572,11 +1587,11 @@ function quotaForm(){
 let BK=null;
 function bulkForm(kind,one){
  const L=one?[one]:agAll().filter(r=>evMv(r)&&AG.sel.has(r.id)),n=L.length,mv=kind==='move',multi=new Set(L.map(r=>r.day)).size>1;if(!n)return;
- BK={kind,L,s:L[0].service_id};const x=n>1?n+' rendez-vous':'ce rendez-vous',nx=L.filter(isExt).length;
+ BK={kind,L,s:L[0].service_id};const x=n>1?n+' rendez-vous':'ce rendez-vous',ns=L.filter(smsAuto).length,nx=L.filter(isExt).length-ns,na=n-ns-nx;
  sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r)||'Demande sans date')}${isExt(r)?' · sans compte'+(r.proche_tel?', '+esc(r.proche_tel):''):''}</span></div>`).join('')}</div>
  ${mv?`${multi?`<div class="seg"><label><input type="radio" name="bkm" value="d" checked>Tous à la même date</label><label><input type="radio" name="bkm" value="n">Décaler chacun</label></div>`:''}<div id="bkd"><label>Nouvelle date<input id="bday" type="date" min="${today()}"></label></div><div id="bkn" hidden><label>Nombre de jours en plus<input id="bn" type="number" inputmode="numeric" min="1" max="365" value="7"></label></div><div class="cap2" id="rcap"></div><p class="note">${n>1?'Chaque patient':'Le patient'} garde son heure, ses consignes et ses rappels.</p>`:''}
- ${nx<n?`<label>Raison <small>facultatif, envoyée ${n-nx>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
- <p class="note">${n-nx>1?'Chaque patient':'Le patient'} reçoit un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>`:''}${nx?`<p class="note">${nx>1?nx+' personnes sont sans compte et ne reçoivent':'Une personne est sans compte et ne reçoit'} rien automatiquement : prévenez-${nx>1?'les':'la'} vous-même.</p>`:''}
+ ${na?`<label>Raison <small>facultatif, envoyée ${na>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
+ <p class="note">${na>1?'Chaque patient':'Le patient'} reçoit un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>`:''}${nx?`<p class="note">${nx>1?nx+' personnes sont sans compte et ne reçoivent':'Une personne est sans compte et ne reçoit'} rien automatiquement : prévenez-${nx>1?'les':'la'} vous-même.</p>`:''}${ns?`<p class="note">${ns>1?ns+' personnes sans compte seront prévenues':'Une personne sans compte sera prévenue'} par SMS.</p>`:''}
  <div class="row"><button class="btn" data-act="close">Retour</button><button class="btn p" ${mv?'':'style="background:var(--alert);border-color:var(--alert)"'} data-act="abulk2">${mv?'Reporter':'Annuler'} ${x}</button></div>`);
 }
 const bkItems=()=>{const m=$('[name=bkm]:checked');if(m&&m.value==='n'){const n=Math.trunc(+$('#bn').value);return n>0&&n<366?BK.L.map(r=>({id:r.id,day:addD(r.day,n),heure:r.heure})):null}const d=$('#bday').value;return d?BK.L.map(r=>({id:r.id,day:d,heure:r.heure})):null};
@@ -1655,10 +1670,10 @@ function agAct(act,id){
  if(act==='aev'){const r=R0(id);if(AG.sel){if(evMv(r)){AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id);render()}return true}
   rdvSheet(r);return true}
  if(act==='abulk'){bulkForm(id);return true}
- if(act==='abulk2'){const mv=BK.kind==='move',m=($('#bmot')||{value:''}).value.trim(),nx=BK.L.filter(isExt).length,I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
+ if(act==='abulk2'){const mv=BK.kind==='move',m=($('#bmot')||{value:''}).value.trim(),nx=BK.L.filter(r=>isExt(r)&&!smsAuto(r)).length,I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
   if(mv&&!I){toast('Indiquez la nouvelle date.');return true}if(mv&&I.some(x=>x.day<today())){toast('La nouvelle date est déjà passée.');return true}
   closeSheet();run(async()=>{const k=await chk(mv?sb.rpc('dp_rdv_move',{p_items:I,p_motif:m}):sb.rpc('dp_rdv_cancel',{p_ids:ids,p_motif:m}));AG.sel=null;if(mv&&k)AG.d=I[0].day;msgPoll(true);
-   return !k?'Ces rendez-vous étaient déjà à cette date':`${k} rendez-vous ${mv?'reporté':'annulé'}${k>1?'s':''}, ${nx?nx+' à prévenir vous-même (sans compte)':k>1?'patients prévenus dans la discussion':'patient prévenu dans la discussion'}`});return true}
+   return !k?'Ces rendez-vous étaient déjà à cette date':`${k} rendez-vous ${mv?'reporté':'annulé'}${k>1?'s':''}, ${nx?nx+' à prévenir vous-même (sans compte)':k>1?'patients prévenus':'patient prévenu'}`});return true}
  if(act==='aquota'){quotaForm();return true}
  if(act==='aqcopy'){const v=$('[data-q="0"]').value;for(let i=1;i<5;i++)$(`[data-q="${i}"]`).value=v;return true}
  if(act==='aquota2'){const q=WD.map((_,i)=>{const v=$(`[data-q="${i}"]`);return v.value===''&&v.validity.valid?null:+v.value});if([...document.querySelectorAll('[data-q]')].some(x=>!x.validity.valid)){toast('Indiquez des nombres entiers, de 0 à 999.');return true}const s=agSvc();closeSheet();run(async()=>{await chk(sb.rpc('dp_service_quota',{p_service:s,p_quota:q}))},'Maximum enregistré');return true}
@@ -1736,7 +1751,7 @@ function rdvSync(){const fx=$('[name=rfixe]:checked'),o=$('#rorg');if(!fx||!o)re
 const extFields=x=>`<div class="fg"><label>Nom et prénom<input id="xnom" maxlength="120" value="${esc(x.patient_name||'')}" autocomplete="off"></label><label>Téléphone <small>facultatif</small><input id="xtel" type="tel" maxlength="30" value="${esc(x.proche_tel||'')}" autocomplete="off"></label></div>`;
 const addThs=s=>MS.th.filter(t=>t.kind==='conseil'&&t.counselor===S.me&&t.service_id===s).sort((a,b)=>thName(a).localeCompare(thName(b)));
 const addThOpts=s=>addThs(s).map(t=>`<option value="${t.id}">${esc(thName(t))}</option>`).join('');
-const EXTN='Sans compte DOCPHARMA, cette personne ne reçoit rien automatiquement : prévenez-la par téléphone ou WhatsApp. Vous seul voyez ce rendez-vous ; il compte dans le maximum du service.';
+const extN=()=>(S.sms.on?'Sans accord pour les SMS, prévenez la personne vous-même.':'Sans compte DOCPHARMA, cette personne ne reçoit rien automatiquement : prévenez-la par téléphone, SMS ou WhatsApp.')+' Vous seul voyez ce rendez-vous ; il compte dans le maximum du service.';
 function rdvAddForm(to){
  const sv=agSvcs(),s=agSvc();RF={add:true,ext:true,svc:s};
  sheet(`<h2>Ajouter un rendez-vous</h2>${sv.length>1?`<label>Service<select id="xsvc">${sv.map(k=>`<option value="${k}" ${k===s?'selected':''}>${esc(svcLabel(k))}</option>`).join('')}</select></label>`:`<p class="mut">${esc(svcLabel(s))}</p>`}
@@ -1745,11 +1760,11 @@ function rdvAddForm(to){
  ${dayFields(to,true)}<div class="cap2" id="rcap"></div>
  <label>Motif <small>facultatif</small><input id="rmotif" maxlength="300" autocomplete="off"></label>
  <label>À savoir <small>facultatif</small><input id="rnote" maxlength="500" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
- ${rfHtml([],'')}<div id="xrem" hidden>${remChecks([30,7,3])}</div><p class="note" id="xn">${EXTN}</p>
+ ${rfHtml([],'')}${smsAsk()}<div id="xrem" hidden>${remChecks([30,7,3])}</div><p class="note" id="xn">${extN()}</p>
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
  $('#xnom').focus();fixCap();
 }
-function addSync(){const e=$('[name=xwho]:checked').value==='ext';RF.ext=e;$('#xext').hidden=!e;$('#xthw').hidden=e;$('#xrem').hidden=e;$('#xn').textContent=e?EXTN:'Le patient reçoit la date dans la discussion et dans son espace.'}
+function addSync(){const e=$('[name=xwho]:checked').value==='ext';RF.ext=e;$('#xext').hidden=!e;$('#xthw').hidden=e;$('#xrem').hidden=e;if($('#xsms'))$('#xsms').hidden=!e;$('#xn').textContent=e?extN():'Le patient reçoit la date dans la discussion et dans son espace.'}
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='xwho')addSync();if(t.id==='xsvc'){RF.svc=t.value;$('#xth').innerHTML=addThOpts(t.value);const n=addThs(t.value).length;$('#xthl').hidden=!n;if(!n){$('[name=xwho][value=ext]').checked=true;addSync()}fixCap()}});
 function rdvFixForm(r,t,to){
  const x=to?{...r,...to}:r||{remind:[30,7,3]},own=r&&r.origin==='pharmacie',nm=r?r.patient_name:thName(t);
@@ -1760,7 +1775,7 @@ function rdvFixForm(r,t,to){
  <label>Motif<input id="rmotif" maxlength="300" value="${esc(x.motif||'')}" autocomplete="off"></label>
  <label>À savoir pour le patient <small>facultatif</small><input id="rnote" maxlength="500" value="${esc(x.note||'')}" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
  ${rfHtml(x.files||[],RF.ext?'':'Le patient le reçoit dans la discussion et sur son rendez-vous.')}
- ${RF.ext?`<p class="note">${EXTN}</p>`:`${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>`}
+ ${RF.ext?`${smsAsk(r)}<p class="note">${extN()}</p>`:`${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>`}
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
  fixCap();
 }
@@ -1827,11 +1842,12 @@ function rdvAct(act,id,el){
  if(act==='rfixnew'){rdvFixForm(null,MS.th.find(x=>x.id===id));return true}
  if(act==='rfix2'){const day=$('#rday').value,f=RF,x=f.ext;if(x&&!$('#xnom').value.trim()){toast('Indiquez le nom de la personne.');$('#xnom').focus();return true}if(!x&&whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
   const p={...(x?{proche_nom:$('#xnom').value.trim(),proche_tel:$('#xtel').value.trim()}:readWho()),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:x?[]:readRem()},th=f.add?(x?null:$('#xth').value):f.th||null;if(f.add&&x)p.service_id=f.svc;if(rfBad())return true;
-  let nid=null;run(async()=>{nid=await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id||null,p_thread:th,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},x?(f.add?'Rendez-vous ajouté':'Rendez-vous modifié'):'Rendez-vous fixé, le patient est prévenu dans la discussion')
+  const so=x&&$('#xsmsok'),sms=so?{p_sms:so.checked,p_inv:$('#xsmsinv').checked}:null;if(sms&&sms.p_sms&&!/^\+2217\d{8}$/.test(smsNo(p.proche_tel))){toast('Pour les SMS, indiquez un numéro de mobile sénégalais.');$('#xtel').focus();return true}
+  let nid=null;run(async()=>{nid=await rfSend(f,files=>chk(sb.rpc(sms?'dp_rdv_fix_sms':'dp_rdv_fix',{p_id:f.id||null,p_thread:th,p:{...p,files},...sms})));rtab='avenir';AG.d=day;await msgPoll(true)},x?(f.add?'Rendez-vous ajouté':'Rendez-vous modifié'):'Rendez-vous fixé, le patient est prévenu dans la discussion')
    // Sans compte : la carte s’ouvre avec SMS, WhatsApp et Appeler, puisque personne d’autre ne préviendra
-   .then(()=>{const r=nid&&x&&p.proche_tel&&$('#sheet').hidden&&R0(nid);if(r){AOPEN.add('r'+r.id);rdvSheet(r)}});return true}
+   .then(()=>{const r=nid&&x&&p.proche_tel&&!(sms&&sms.p_sms)&&$('#sheet').hidden&&R0(nid);if(r){AOPEN.add('r'+r.id);rdvSheet(r)}});return true}
  if(act==='rclose'){const s=id.split('|')[1];closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
- if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${isExt(R)?'<p class="note">Cette personne est sans compte : prévenez-la vous-même.</p>':R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
+ if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${isExt(R)?`<p class="note">${smsAuto(R)?'Cette personne sera prévenue par SMS.':'Cette personne est sans compte : prévenez-la vous-même.'}</p>`:R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
  if(act==='rcancel2'){closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:id,p_status:'annule'}));if(!isClient()&&!R.is_counselor)await log({id:R.patient_id},'rendez-vous annulé');msgPoll(true)},'Rendez-vous annulé');return true}
  if(act==='rack'){run(async()=>{await chk(sb.rpc('dp_rdv_ack',{p_id:R.id,p_rem:+id.split('|')[1]}))},isClient()?'C’est noté':'Patient marqué comme prévenu');return true}
  if(act==='rics'){rdvIcs(R);return true}
@@ -1867,8 +1883,8 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 // Nouveaux rendez-vous et rappels : relevés en même temps que les messages, sans déranger une saisie en cours
 async function rdvPoll(k){
- const [L,C]=await Promise.all([chk(sb.rpc('dp_rdv_list')),isCouns()?chk(sb.rpc('dp_rdv_counts')):null]);if(k!==msgTok)return;
- const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify([L,C])+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;if(DG)return;rdvSig=sig;S.rdv=L||[];if(C)S.cnt=cntMap(C);
+ const [L,C]=await Promise.all([chk(sb.rpc('dp_rdv_list')),isCouns()?chk(sb.rpc('dp_rdv_counts')):null,isCouns()?loadSms():null]);if(k!==msgTok)return;
+ const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify([L,C,S.sms])+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;if(DG)return;rdvSig=sig;S.rdv=L||[];if(C)S.cnt=cntMap(C);
  if(first&&!fresh)return;
  if([...document.querySelectorAll('#main audio')].some(x=>!x.paused)){rdvSig='-';return}
  if(view==='liste'&&isCouns()&&$('#sheet').hidden){lsUpd();renderNav()}else if((view==='agenda'||(isClient()&&view==='tableau'))&&$('#sheet').hidden)render();else renderNav();
@@ -2086,7 +2102,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='fforgot'){const v=$('#fmail').value.trim();if(!v)return;btn.disabled=true;const {error}=await sb.rpc('dp_request_password_reset',{p_login:v});btn.disabled=false;if(error){console.error(error);$('#lerr').textContent='La demande n’est pas partie. Vérifiez votre connexion internet puis réessayez.';return}showAuth('forgotok',v)}
  if(f.id==='fsetpw'){const a=$('#np1').value,b2=$('#np2').value;if(a.length<8){$('#lerr').textContent='Au moins 8 caractères.';return}if(a!==b2){$('#lerr').textContent='Les deux mots de passe ne correspondent pas.';return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;if(error){$('#lerr').textContent=/same/i.test(error.message)?'Choisissez un mot de passe différent du provisoire.':error.message;return}await sb.from('dp_profiles').update({must_change_password:false}).eq('id',S.me);toast('Mot de passe enregistré');start(session)}
 });
-sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;LS.q=LS.st='';PN.st='';pnClear();msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
+sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;LS.q=LS.st='';PN.st='';pnClear();msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.sms={on:false,by:{}};S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
 (async()=>{showAuth('loading');try{const {data}=await sb.auth.getSession();if(data.session)start(data.session);else showAuth('login')}catch(e){showAuth('login',e.message)}})();
 }
 </script>
