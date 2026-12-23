@@ -215,7 +215,7 @@ th{color:var(--mut);font-weight:700}
 .bfile{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:10px;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;text-align:left;font:inherit;border:0;cursor:pointer;min-height:46px}.bfile span{display:grid}.bfile b{overflow-wrap:anywhere}
 .dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
 .dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
-.phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:1fr 1fr}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}.rfl{display:grid;gap:8px;justify-items:start}.rfl audio{height:44px;width:min(260px,100%)}.sheet .tray span.apv{cursor:default}[hidden]{display:none!important}
+.phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:repeat(3,1fr)}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}.rfl{display:grid;gap:8px;justify-items:start}.rfl audio{height:44px;width:min(260px,100%)}.sheet .tray span.apv{cursor:default}[hidden]{display:none!important}
 /* agenda du service */
 .pst,:root .alrt .lv{color:color-mix(in srgb,var(--k) 78%,var(--ink));background:color-mix(in srgb,var(--k) 15%,var(--card))}
 .pst{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -244,6 +244,7 @@ th{color:var(--mut);font-weight:700}
 .selb{position:sticky;bottom:12px;z-index:12;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--pri);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}.selb b{flex:1;min-width:90px}
 .lgd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blst{max-height:210px;overflow:auto;display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}.cap2{min-height:28px}
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ib{width:40px;padding:0;flex:none}.ibs{display:inline-flex;gap:6px}.lgi{display:inline-flex;align-items:center;gap:5px;margin-right:8px}.lgi .ic{width:16px;height:16px}.lst td{vertical-align:middle}.lst td:nth-child(3){white-space:normal}.lst .pls{display:inline-flex}@media(max-width:600px){.lst .ib{width:44px;min-height:44px}}
 .rcd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;border-radius:8px}.rcd summary::-webkit-details-marker{display:none}
 .rct{display:grid;gap:3px;overflow-wrap:anywhere}.rct>b{display:block}.rcb{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--pri);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;min-height:36px}.rcb i{font-style:normal}.rcb .ic{width:16px;height:16px}
 .rcd summary:hover .rcb{border-color:var(--pri)}.rcd details:not([open]) .f,.rcd details[open] .o{display:none}.rcd details[open] .rcb .ic{transform:rotate(180deg)}
@@ -306,7 +307,10 @@ const I={
  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
  warn:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>',
- x:'<path d="M18 6 6 18M6 6l12 12"/>'
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+ later:'<path d="M21 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7M16 2v4M8 2v4M3 10h18M15 18h7M19 15l3 3-3 3"/>'
 };
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 const LV=[['Normal','var(--ok)'],['À surveiller','var(--warn)'],['Alerte','var(--alert)'],['Urgence','var(--urg)']];
@@ -558,7 +562,7 @@ const lvColor=l=>['#15803d','#b45309','#dc2626','#7c3aed'][Math.max(0,l)];
 
 /* ---------- état de vue ---------- */
 let view='tableau',curPid=null,mesPid=null,F=null,step=0,editing=false,ptab='own',pq='',pf='',atab='open',ctab='ta';
-const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure','messages','agenda','annuaire'];
+const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure','messages','agenda','liste','annuaire'];
 
 /* ---------- vues ---------- */
 function vTableau(){
@@ -1461,7 +1465,7 @@ function evHtml(r,big){
  return `<button class="ev ${evCls(r)}${AG.sel?(evMv(r)?(on?' sel':''):' dim'):evMv(r)?' gl':''}" data-act="aev" data-id="${r.id}" data-ev="${r.id}"${AG.sel?` aria-pressed="${!!on}"`:''} title="${esc(evName(r))}">${AG.sel&&evMv(r)?`<b>${on?'☑':'☐'}</b>`:''}${h?`<b>${h}</b>`:''}<span>${esc(evName(r))}${big?`<small>${esc([r.proche_nom?'Demandé par '+r.patient_name:'',r.motif,r.note].filter(Boolean).join(' · '))}</small>`:''}</span>${big?`${r.lu===false&&r.status==='fixe'&&r.day>=today()?'<i class="pst lv1" style="font-style:normal">Pas encore vu</i>':''}<i class="pst ${evCls(r)}" style="font-style:normal">${r.status==='fixe'&&r.day<today()?'À clôturer':RST[r.status][0]}</i>`:''}</button>`;
 }
 const agSpan=()=>{const d=AG.d;if(AG.v==='jour')return [d];const a=AG.v==='semaine'?addD(d,-wd(d)):(x=>addD(x,-wd(x)))(d.slice(0,8)+'01'),n=AG.v==='semaine'?7:(()=>{const x=parseYmd(d);return Math.ceil((wd(d.slice(0,8)+'01')+new Date(x.getFullYear(),x.getMonth()+1,0).getDate())/7)*7})();return Array.from({length:n},(_,i)=>addD(a,i))};
-const agShown=()=>{const D=agSpan(),m=AG.d.slice(0,7);return agAll().filter(r=>AG.v==='liste'?evMv(r)&&r.day>=today():D.includes(r.day)&&(AG.v!=='mois'||r.day.startsWith(m)))};
+const agShown=()=>{const D=agSpan(),m=AG.d.slice(0,7);return agAll().filter(r=>D.includes(r.day)&&(AG.v!=='mois'||r.day.startsWith(m)))};
 function agTitle(){
  const D=agSpan(),f=(d,o)=>parseYmd(d).toLocaleDateString('fr-FR',o);
  if(AG.v==='jour')return longDay(AG.d);if(AG.v==='mois')return f(AG.d,{month:'long',year:'numeric'});
@@ -1478,19 +1482,19 @@ function agGrid(L){
  if(!big)return grid;const m=addD(AG.d,-wd(AG.d));return `<div class="ags">${WD.map((_,i)=>agHead(addD(m,i),addD(m,i)===AG.d)).join('')}</div>${grid}`;
 }
 function agSelBar(){
- const n=AG.sel.size;return `<div class="selb" role="region" aria-label="Sélection"><b>${n?n+(n>1?' choisis':' choisi'):'Touchez les rendez-vous'}</b><button class="btn s" data-act="asall">Tout ${{jour:'le jour',semaine:'la semaine',mois:'le mois',liste:'choisir'}[AG.v]}</button><button class="btn s p" data-act="abulk" data-id="move" ${n?'':'disabled'}>${ic('cal')}Reporter</button><button class="btn s d" data-act="abulk" data-id="cancel" ${n?'':'disabled'}>Annuler les RDV</button><button class="btn s" data-act="asel">Fermer</button></div>`;
+ const n=AG.sel.size;return `<div class="selb" role="region" aria-label="Sélection"><b>${n?n+(n>1?' choisis':' choisi'):'Touchez les rendez-vous'}</b><button class="btn s" data-act="asall">Tout ${{jour:'le jour',semaine:'la semaine',mois:'le mois'}[AG.v]}</button><button class="btn s p" data-act="abulk" data-id="move" ${n?'':'disabled'}>${ic('cal')}Reporter</button><button class="btn s d" data-act="abulk" data-id="cancel" ${n?'':'disabled'}>Annuler les RDV</button><button class="btn s" data-act="asel">Fermer</button></div>`;
 }
 function vAgSvc(){
  AG.d=AG.d||today();const wide=matchMedia('(min-width:900px)').matches;AG.v=AG.v||(wide?'semaine':'jour');if(AG.v==='semaine'&&!wide)AG.v='jour';
  const sv=agSvcs(),L=agAll();if(AG.sel)AG.sel=new Set(L.filter(r=>evMv(r)&&AG.sel.has(r.id)).map(r=>r.id));
  const head=`<div class="head"><div><p class="mut">${esc(svcLabel(agSvc()))}</p><h1>Rendez-vous</h1></div><button class="btn" data-act="aquota">${ic('set')}Maximum par jour</button></div>${sv.length>1?`<div class="tabs">${sv.map(s=>`<button class="chip ${s===agSvc()?'on':''}" data-act="asvc" data-id="${s}">${esc(svcLabel(s))}</button>`).join('')}</div>`:''}${rdvTabs(L).replace('>À venir','>Agenda')}`;
  if(rtab!=='avenir')return head+rdvList(L,rtab);
- const V=[['jour','Jour'],...(wide?[['semaine','Semaine']]:[]),['mois','Mois'],['liste','Liste']],li=AG.v==='liste';
- return `${head}<div class="agt"><div class="agv" role="group" aria-label="Affichage">${V.map(([k,l])=>`<button class="${AG.v===k?'on':''}" data-act="agview" data-id="${k}" aria-pressed="${AG.v===k}">${l}</button>`).join('')}</div>${li?'<h2>À venir</h2>':`<h2>${agTitle()}</h2><div class="row" style="flex-wrap:nowrap"><button class="btn s ico" data-act="anav" data-id="-1" aria-label="Précédent">${ic('back')}</button><button class="btn s" data-act="anow">Aujourd’hui</button><button class="btn s ico" data-act="anav" data-id="1" aria-label="Suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>`}${AG.sel?'':`<button class="btn s" data-act="asel">${ic('check')}Sélectionner</button>`}</div>
- ${li?(AG.sel?`<div class="list">${rdvIn(L,'avenir').map(r=>`<div><p class="note cap">${longDay(r.day)}</p>${evHtml(r)}</div>`).join('')}</div>`:rdvList(L,'avenir')):agGrid(L)}
+ const V=[['jour','Jour'],...(wide?[['semaine','Semaine']]:[]),['mois','Mois']];
+ return `${head}<div class="agt"><div class="agv" role="group" aria-label="Affichage">${V.map(([k,l])=>`<button class="${AG.v===k?'on':''}" data-act="agview" data-id="${k}" aria-pressed="${AG.v===k}">${l}</button>`).join('')}</div><h2>${agTitle()}</h2><div class="row" style="flex-wrap:nowrap"><button class="btn s ico" data-act="anav" data-id="-1" aria-label="Précédent">${ic('back')}</button><button class="btn s" data-act="anow">Aujourd’hui</button><button class="btn s ico" data-act="anav" data-id="1" aria-label="Suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>${AG.sel?'':`<button class="btn s" data-act="asel">${ic('check')}Sélectionner</button>`}</div>
+ ${agGrid(L)}
  ${AG.sel?agSelBar():''}
  <div class="lgd"><span class="pst lv0">Fixé</span><span class="pst lv1">À clôturer</span><span class="pst lvx">Honoré</span><span class="pst lv2">Manqué</span></div>
- <p class="note">${li?'':(wide?'Glissez un rendez-vous vers un autre jour ou une autre heure pour le déplacer.':'Gardez le doigt appuyé sur un rendez-vous, puis glissez-le vers un autre jour ou une autre heure.')+' Touchez-le pour l’ouvrir. '}Les nombres comptent tous les conseillers du service. Pour fixer un nouveau rendez-vous, ouvrez la discussion du patient dans Messages.</p>`;
+ <p class="note">${wide?'Glissez un rendez-vous vers un autre jour ou une autre heure pour le déplacer.':'Gardez le doigt appuyé sur un rendez-vous, puis glissez-le vers un autre jour ou une autre heure.'} Touchez-le pour l’ouvrir. Les nombres comptent tous les conseillers du service. Pour fixer un nouveau rendez-vous, ouvrez la discussion du patient dans Messages.</p>`;
 }
 function quotaForm(){
  const q=(svcOf(agSvc())||{}).quota||[];
@@ -1498,11 +1502,11 @@ function quotaForm(){
 }
 /* report ou annulation de plusieurs rendez-vous : la liste est montrée avant de confirmer */
 let BK=null;
-function bulkForm(kind){
- const L=agAll().filter(r=>evMv(r)&&AG.sel.has(r.id)),n=L.length,mv=kind==='move',multi=new Set(L.map(r=>r.day)).size>1;if(!n)return;
- BK={kind,L,s:agSvc()};const x=n>1?n+' rendez-vous':'ce rendez-vous';
- sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r))}</span></div>`).join('')}</div>
- ${mv?`${multi?`<div class="seg"><label><input type="radio" name="bkm" value="d" checked>Tous à la même date</label><label><input type="radio" name="bkm" value="n">Décaler chacun</label></div>`:''}<div id="bkd"><label>Nouvelle date<input id="bday" type="date" min="${today()}"></label></div><div id="bkn" hidden><label>Nombre de jours en plus<input id="bn" type="number" inputmode="numeric" min="1" max="365" value="7"></label></div><div class="cap2" id="rcap"></div><p class="note">Chaque patient garde son heure, ses consignes et ses rappels.</p>`:''}
+function bulkForm(kind,one){
+ const L=one?[one]:agAll().filter(r=>evMv(r)&&AG.sel.has(r.id)),n=L.length,mv=kind==='move',multi=new Set(L.map(r=>r.day)).size>1;if(!n)return;
+ BK={kind,L,s:L[0].service_id};const x=n>1?n+' rendez-vous':'ce rendez-vous';
+ sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r)||'Demande sans date')}</span></div>`).join('')}</div>
+ ${mv?`${multi?`<div class="seg"><label><input type="radio" name="bkm" value="d" checked>Tous à la même date</label><label><input type="radio" name="bkm" value="n">Décaler chacun</label></div>`:''}<div id="bkd"><label>Nouvelle date<input id="bday" type="date" min="${today()}"></label></div><div id="bkn" hidden><label>Nombre de jours en plus<input id="bn" type="number" inputmode="numeric" min="1" max="365" value="7"></label></div><div class="cap2" id="rcap"></div><p class="note">${n>1?'Chaque patient':'Le patient'} garde son heure, ses consignes et ses rappels.</p>`:''}
  <label>Raison <small>facultatif, envoyée ${n>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
  <p class="note">${n>1?'Chaque patient reçoit':'Le patient reçoit'} un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>
  <div class="row"><button class="btn" data-act="close">Retour</button><button class="btn p" ${mv?'':'style="background:var(--alert);border-color:var(--alert)"'} data-act="abulk2">${mv?'Reporter':'Annuler'} ${x}</button></div>`);
@@ -1546,7 +1550,24 @@ document.addEventListener('contextmenu',e=>{if(DG)e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')dgEnd()});
 document.addEventListener('click',e=>{if(dgT){dgT=false;e.preventDefault();e.stopPropagation()}},true);
 const agNav=n=>{if(AG.v==='mois'){const x=parseYmd(AG.d.slice(0,8)+'01');x.setMonth(x.getMonth()+n);AG.d=ymd(x)}else AG.d=addD(AG.d,AG.v==='semaine'?7*n:n)};
+/* liste des rendez-vous du conseiller : tous ses services, avec recherche et filtre par statut */
+const LS={q:'',st:''},LST=[['','Tous'],['prendre','À prendre'],['avenir','Fixés'],['clore','À clôturer'],['honore','Honorés'],['manque','Manqués'],['annule','Annulés']];
+const lsKey=r=>r.status==='a_prendre'?'prendre':r.status==='fixe'?(r.day<today()?'clore':'avenir'):r.status;
+// D’abord ce qui attend le conseiller, puis les prochains, puis les passés du plus récent au plus ancien
+const lsSort=L=>{const o={clore:0,prendre:1,avenir:2},g=r=>o[lsKey(r)]??3,k=r=>(r.day||'')+(r.heure||'');return [...L].sort((a,b)=>g(a)-g(b)||(g(a)===3?-1:1)*(k(a)<k(b)?-1:k(a)>k(b)?1:0))};
+const lsIco=(a,r,i,l,c)=>`<button class="btn s ib ${c||''}" data-act="${a}" data-id="${r.id}" aria-label="${l} le rendez-vous de ${esc(evName(r))}" title="${l}">${ic(i)}</button>`;
+function lsHtml(){
+ const q=fold(LS.q).trim().split(/\s+/).filter(Boolean),A=rdvMine().filter(r=>{const h=fold([r.patient_name,r.proche_nom,r.motif,svcLabel(r.service_id),rdvWhen(r)].join(' '));return q.every(w=>h.includes(w))}),L=lsSort(A.filter(r=>!LS.st||lsKey(r)===LS.st)),N=200;
+ return `<div class="tabs">${LST.map(([k,l])=>{const n=k?A.filter(r=>lsKey(r)===k).length:A.length;return `<button class="chip ${LS.st===k?'on':''}" data-act="lst" data-id="${k}" aria-pressed="${LS.st===k}">${l}${n?` (${n})`:''}</button>`}).join('')}</div>
+ ${L.length?`<div class="scroll"><table class="stack lst"><thead><tr><th>Date et heure</th><th>Patient</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${L.slice(0,N).map(r=>{const s=lsKey(r),op=rdvOpen(r);return `<tr><td>${r.day?`<b>${parseYmd(r.day).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.heure?' à '+r.heure.replace(':','h'):''}`:'<span class="mut">À fixer</span>'}</td><td><b>${esc(evName(r))}</b>${r.proche_nom?`<br><small class="mut">Demandé par ${esc(r.patient_name)}</small>`:''}</td><td>${esc(svcLabel(r.service_id))}</td><td><span class="pls"><span class="pst ${s==='clore'?'lv1':RST[r.status][1]}">${s==='clore'?'À clôturer':RST[r.status][0]}</span>${s==='avenir'&&r.lu===false?'<span class="pst lv1">Pas encore vu</span>':''}</span></td><td><span class="ibs">${lsIco('lsee',r,'eye','Voir')}${op?lsIco('rfix',r,r.status==='fixe'?'edit':'cal',r.status==='fixe'?'Modifier':'Fixer'):''}${r.status==='fixe'?lsIco('lmove',r,'later','Reporter'):''}${op?lsIco('lcancel',r,'x','Annuler','d'):''}</span></td></tr>`}).join('')}</tbody></table></div>${L.length>N?`<p class="note">${N} premiers sur ${L.length}. Utilisez la recherche pour trouver les autres.</p>`:''}`:`<p class="empty">${A.length||LS.q?'Aucun rendez-vous ne correspond.':'Aucun rendez-vous pour le moment.'}</p>`}`;
+}
+const lsUpd=()=>{const e=$('#lsl');if(e)e.innerHTML=lsHtml()};
+const vRdvListe=()=>`<h1>Liste des rendez-vous</h1><label>Rechercher<input id="lq" type="search" placeholder="Nom, service, motif ou date" value="${esc(LS.q)}" autocomplete="off"></label><div class="lgd">${[['eye','Voir'],['edit','Modifier'],['later','Reporter'],['x','Annuler']].map(([i,l])=>`<span class="note lgi">${ic(i)}${l}</span>`).join('')}</div><div id="lsl" style="display:grid;gap:14px;min-width:0">${lsHtml()}</div>`;
+const rdvSheet=r=>sheet(`<h2>Rendez-vous</h2>${rdvCard(r)}<div class="row"><button class="btn" data-act="close">Fermer</button></div>`);
 function agAct(act,id){
+ if(act==='lst'){LS.st=id;lsUpd();return true}
+ if(act==='lsee'){AOPEN.add('r'+id);rdvSheet(R0(id));return true}
+ if(act==='lmove'||act==='lcancel'){bulkForm(act==='lmove'?'move':'cancel',R0(id));return true}
  if(act==='agview'){AG.v=id;render();return true}
  if(act==='anav'){agNav(+id);render();return true}
  if(act==='anow'){AG.d=today();render();return true}
@@ -1555,7 +1576,7 @@ function agAct(act,id){
  if(act==='asel'){AG.sel=AG.sel?null:new Set();render();return true}
  if(act==='asall'){const L=agShown().filter(evMv),all=L.length&&L.every(r=>AG.sel.has(r.id));if(!L.length)toast('Aucun rendez-vous à choisir ici.');L.forEach(r=>all?AG.sel.delete(r.id):AG.sel.add(r.id));render();return true}
  if(act==='aev'){const r=R0(id);if(AG.sel){if(evMv(r)){AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id);render()}return true}
-  sheet(`<h2>Rendez-vous</h2>${rdvCard(r)}<div class="row"><button class="btn" data-act="close">Fermer</button></div>`);return true}
+  rdvSheet(r);return true}
  if(act==='abulk'){bulkForm(id);return true}
  if(act==='abulk2'){const mv=BK.kind==='move',m=$('#bmot').value.trim(),I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
   if(mv&&!I){toast('Indiquez la nouvelle date.');return true}if(mv&&I.some(x=>x.day<today())){toast('La nouvelle date est déjà passée.');return true}
@@ -1750,7 +1771,7 @@ async function rdvPoll(k){
  const fresh=await mSign(L||[]);if(k!==msgTok)return;const sig=JSON.stringify([L,C])+today();if(sig===rdvSig&&!fresh)return;const first=!rdvSig;if(DG)return;rdvSig=sig;S.rdv=L||[];if(C)S.cnt=cntMap(C);
  if(first&&!fresh)return;
  if([...document.querySelectorAll('#main audio')].some(x=>!x.paused)){rdvSig='-';return}
- if((view==='agenda'||(isClient()&&view==='tableau'))&&$('#sheet').hidden)render();else renderNav();
+ if(view==='liste'&&isCouns()&&$('#sheet').hidden){lsUpd();renderNav()}else if((view==='agenda'||(isClient()&&view==='tableau'))&&$('#sheet').hidden)render();else renderNav();
 }
 /* ---------- rendu ---------- */
 function renderTop(){
@@ -1760,7 +1781,7 @@ function renderTop(){
 }
 function renderNav(){
  if(isClient()){$('#nav').innerHTML='';$('#fab').innerHTML='';return}
- if(isCouns()){$('#fab').innerHTML='';const n=rdvIn(rdvMine(),'prendre').length;$('#nav').classList.add('two');$('#nav').innerHTML=[['agenda','cal','Rendez-vous',n],['messages','msg','Messages']].map(([v,i,l,d])=>`<a href="#${v}" class="${view===v?'on':''}"><span class="c">${ic(i)}</span>${l}${d?`<span class="dot">${d}</span>`:''}${v==='messages'?`<span class="dot" id="navmsg" hidden></span>`:''}</a>`).join('');return}
+ if(isCouns()){$('#fab').innerHTML='';const n=rdvIn(rdvMine(),'prendre').length;$('#nav').classList.add('two');$('#nav').innerHTML=[['agenda','cal','Agenda',n],['liste','list','Liste des rendez-vous'],['messages','msg','Messages']].map(([v,i,l,d])=>`<a href="#${v}" class="${view===v?'on':''}"><span class="c">${ic(i)}</span>${v==='liste'?'<span class="lg">'+l+'</span><span class="sm" aria-hidden="true">Liste</span>':l}${d?`<span class="dot">${d}</span>`:''}${v==='messages'?`<span class="dot" id="navmsg" hidden></span>`:''}</a>`).join('');return}
  $('#nav').classList.remove('two');const nr=rdvTold().length;
  const ids=new Set(visible().map(p=>p.id)),n=S.alerts.filter(a=>ids.has(a.pid)&&a.status!=='traitée'&&a.level>=2).length;
  const on=v=>view===v||(v==='patients'&&view==='patient')?'on':'';
@@ -1777,7 +1798,7 @@ function render(top){
  for(const k in CH)delete CH[k];
  chartRO.disconnect();
  renderTop();renderNav();
- $('#main').innerHTML=isClient()?(view==='messages'?vMessages():view==='annuaire'?vAnnuaire():vMoi()):isCouns()?(view==='messages'?vMessages():pnSlot('home')+vAgenda()):banner()+(VF[view]?view==='tableau'?pnSlot('home'):'':pnSlot('home'))+(VF[view]||vTableau)();
+ $('#main').innerHTML=isClient()?(view==='messages'?vMessages():view==='annuaire'?vAnnuaire():vMoi()):isCouns()?(view==='messages'?vMessages():view==='liste'?vRdvListe():pnSlot('home')+vAgenda()):banner()+(VF[view]?view==='tableau'?pnSlot('home'):'':pnSlot('home'))+(VF[view]||vTableau)();
  if(REC&&!$('#mrec'))recEnd(false);if(view==='messages')afterMessages();msgBadge();
  document.querySelectorAll('.chart').forEach(el=>{chartRO.observe(el);drawChart(el)});
  if(top)window.scrollTo(0,0);
@@ -1802,6 +1823,7 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset&&t.dataset.s&&SD){const v=num(t.value);if(v!=null){if(t.dataset.i!=null)SD[t.dataset.s][+t.dataset.i]=v;else SD[t.dataset.s]=v}refreshSeuils();return}
  if(['simSys','simDia','simGly'].includes(t.id)){refreshSeuils();return}
+ if(t.id==='lq'){LS.q=t.value;lsUpd();return}
  if(t.id==='aq'){AQ.q=t.value;$('#alist').innerHTML=annHtml();return}
  if(t.id==='pq'){pq=t.value;render();const n=$('#pq');n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(err){}return}
  if(view==='nouveau'&&(t.id==='f_dob'||t.id==='f_age')){readForm();const a=ageOf(F),el=$('#trn');if(el)el.textContent='Tranche d’âge : '+(a!=null?a+' ans, '+tranche(a):'à renseigner')}
@@ -1956,7 +1978,7 @@ async function start(sess){
  const pr=S.profiles[S.me];
  if(!S.admin&&!isClient()&&!isCouns()&&!myPhIds().length){showAuth('noaccess');return}
  if(pr&&pr.must_change_password){showAuth('setpw');return}
- hideAuth();msgReset();msgPoll();msgPurge();pnStart();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(isCouns()&&view!=='messages')view='agenda';if(view==='nouveau')startNew();render(true);
+ hideAuth();msgReset();msgPoll();msgPurge();pnStart();const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'tableau';if(isCouns()&&!['messages','liste'].includes(view))view='agenda';if(view==='nouveau')startNew();render(true);
 }
 document.addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,btn=f.querySelector('button[type=submit]');
@@ -1964,7 +1986,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='fforgot'){const v=$('#fmail').value.trim();if(!v)return;btn.disabled=true;const {error}=await sb.rpc('dp_request_password_reset',{p_login:v});btn.disabled=false;if(error){console.error(error);$('#lerr').textContent='La demande n’est pas partie. Vérifiez votre connexion internet puis réessayez.';return}showAuth('forgotok',v)}
  if(f.id==='fsetpw'){const a=$('#np1').value,b2=$('#np2').value;if(a.length<8){$('#lerr').textContent='Au moins 8 caractères.';return}if(a!==b2){$('#lerr').textContent='Les deux mots de passe ne correspondent pas.';return}btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;if(error){$('#lerr').textContent=/same/i.test(error.message)?'Choisissez un mot de passe différent du provisoire.':error.message;return}await sb.from('dp_profiles').update({must_change_password:false}).eq('id',S.me);toast('Mot de passe enregistré');start(session)}
 });
-sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;PN.st='';pnClear();msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
+sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_OUT'){session=null;LS.q=LS.st='';PN.st='';pnClear();msgReset();S.patients=[];S.vitals=[];S.rdv=[];S.couns=[];S.mine=null;S.me=null;$('#main').innerHTML='';showAuth('login')}else if(s2)session=s2});
 (async()=>{showAuth('loading');try{const {data}=await sb.auth.getSession();if(data.session)start(data.session);else showAuth('login')}catch(e){showAuth('login',e.message)}})();
 }
 </script>
