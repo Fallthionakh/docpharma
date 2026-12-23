@@ -40,11 +40,11 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Conservation : 3 mois.** Ensuite, textes et fichiers sont effacés définitivement, à la première ouverture de l'application par n'importe quel compte (`008_messagerie_conservation.sql`, fonction Edge `dp-msg-purge`, source dans `supabase/functions/msg-purge`). Les utilisateurs en sont informés dans la messagerie, avec un rappel 14 jours avant, et peuvent télécharger une discussion sur leur appareil.
 - Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
 - Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
-- Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs ; pas de notification quand l'application est fermée. Règles : `004_messagerie.sql`.
+- Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs. Règles : `004_messagerie.sql`.
 
 ## Rendez-vous
 - **Agenda de la pharmacie** : rendez-vous fixé ou à prendre, dans un lieu de l'annuaire ou écrit librement. Rappels au choix : 1 mois, 1 semaine, 3 jours avant.
-- **Rappels** : affichés au patient quand il ouvre l'application. L'application n'envoie rien quand elle est fermée ; le patient peut ajouter le rendez-vous et ses rappels à l'agenda de son téléphone (fichier `.ics`), et la pharmacie a la liste des « patients à prévenir » avec WhatsApp et appel. Le texte WhatsApp ne cite ni le service ni le motif.
+- **Rappels** : affichés au patient dans l'application et envoyés en notification s'il les a activées ; il peut aussi ajouter le rendez-vous et ses rappels à l'agenda de son téléphone (fichier `.ics`), et la pharmacie a la liste des « patients à prévenir » avec WhatsApp et appel. Le texte WhatsApp ne cite ni le service ni le motif.
 - **Annuaire** (Réglages, super admin) : organisation, services, conseillers. On désactive, on ne supprime pas.
 - **Demande du patient** : il cherche un conseiller, lui écrit, pour lui ou pour un proche ; le conseiller fixe la date depuis la discussion. Un besoin noté par la pharmacie peut être confié au conseiller, qui en a alors la charge.
 - **Pièces jointes** : vocal, photo ou fichier au moment de noter, demander ou fixer un rendez-vous ; un vocal seul suffit pour une demande. Mêmes limites que la messagerie. Gardées jusqu'à 3 mois après le rendez-vous. La pharmacie ne voit que celles qu'elle a jointes (`011_rendez_vous_fichiers.sql`).
@@ -53,6 +53,14 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Report et annulation en masse** : liste montrée avant de confirmer, tout ou rien ; chaque patient reçoit un message et le conseiller voit qui l'a lu (`012_agenda_service.sql`).
 - **Confidentialité** : le conseiller voit le nom du patient, la discussion et les rendez-vous qu'il gère. La pharmacie voit les rendez-vous de son patient, mais ni la discussion ni ceux d'un proche.
 - Les rendez-vous restent après l'effacement des messages à 3 mois. Règles : `009_rendez_vous.sql`.
+
+## Notifications
+- **Qui est prévenu** : le patient (message, rendez-vous fixé, modifié ou annulé, rappels), l'équipe de la pharmacie (message d'un patient ou d'un collègue), le conseiller (message, demande, annulation par le patient). Chacun les active sur son appareil, depuis l'accueil ou « Mon compte ».
+- **Écran verrouillé** : texte fixe, sans nom, lieu, service, motif ni contenu du message.
+- **Appareil partagé** : la déconnexion arrête les notifications ; le serveur n'envoie rien à une session fermée. « Se déconnecter » ne ferme que la session de cet appareil.
+- **Rappels** : envoyés à 8 h (heure de Dakar), même si personne n'ouvre l'application (`pg_cron`).
+- **iPhone et iPad** : iOS 16.4 au minimum, DOCPHARMA ajoutée à l'écran d'accueil depuis Safari.
+- **Technique** : `013_notifications.sql` (file d'envoi, rappels), fonction Edge `dp-push` (source dans `supabase/functions/push`, déployée avec `verify_jwt = false`), `sw.js`, `manifest.webmanifest`. La clé d'envoi est créée par la fonction à son premier appel et gardée dans Supabase Vault ; elle n'est jamais dans ce dépôt.
 
 ## Mise en ligne
 Le site est servi par GitHub Pages depuis la branche `main`.
