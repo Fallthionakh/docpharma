@@ -245,10 +245,15 @@ th{color:var(--mut);font-weight:700}
 .lgd{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blst{max-height:210px;overflow:auto;display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}.cap2{min-height:28px}
 .qg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
 .ib{width:40px;padding:0;flex:none}.ibs{display:inline-flex;gap:6px}.lgi{display:inline-flex;align-items:center;gap:5px;margin-right:8px}.lgi .ic{width:16px;height:16px}.lst td{vertical-align:middle}.lst td:nth-child(3){white-space:normal}.lst .pls{display:inline-flex}@media(max-width:600px){.lst .ib{width:44px;min-height:44px}}
-.rcd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start;border-radius:8px}.rcd summary::-webkit-details-marker{display:none}
-.rct{display:grid;gap:3px;overflow-wrap:anywhere}.rct>b{display:block}.rcb{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--pri);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;min-height:36px}.rcb i{font-style:normal}.rcb .ic{width:16px;height:16px}
-.rcd summary:hover .rcb{border-color:var(--pri)}.rcd details:not([open]) .f,.rcd details[open] .o{display:none}.rcd details[open] .rcb .ic{transform:rotate(180deg)}
-.pls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px}.pls .pst{white-space:normal;padding:3px 9px}.pls .ic{width:13px;height:13px;stroke-width:2.4}.rcx{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rcd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.rcd summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:8px}.rcd summary::-webkit-details-marker{display:none}
+.tile{display:grid;justify-items:center;align-content:center;width:50px;min-height:58px;border-radius:12px;padding:4px 2px;line-height:1.15;color:color-mix(in srgb,var(--k) 78%,var(--ink));background:color-mix(in srgb,var(--k) 12%,var(--card))}.tile b{font-size:20px;font-weight:800}.tile small{font-size:11px;font-weight:700;white-space:nowrap}
+.rct{display:grid;gap:2px;overflow-wrap:anywhere}.rch{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.rch span{font-size:13px}.soonx{color:color-mix(in srgb,var(--warn) 85%,var(--ink));font-weight:700}.rcn{font-size:15px;font-weight:700}.rcp{font-size:14px;color:var(--mut)}
+.infs{display:flex;flex-wrap:wrap;gap:2px 11px;margin-top:2px}.inf,.sts{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--k) 78%,var(--ink))}.inf .ic{width:13px;height:13px;flex:none}.inf,.sts{background:none}.sts::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k);flex:none}
+.rcb{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--pri);background:var(--soft)}.rcb .ic{width:17px;height:17px;transition:transform .15s}.rcd details[open] .rcb .ic{transform:rotate(180deg)}.pls{display:flex;flex-wrap:wrap;gap:4px 10px}
+.tabs.sm{gap:5px}.tabs.sm .chip{min-height:36px;padding:4px 11px;font-size:13px}
+.agc[data-act=aslot]{cursor:pointer}.agc[data-act=aslot]:empty:hover::after{content:"+ Ajouter";color:var(--pri);font-size:12.5px;font-weight:700;padding:4px 6px}
+.dayl{display:grid;gap:6px;max-height:46vh;overflow:auto}.dayl .item{padding:8px 12px}.dayl .item>b{font-variant-numeric:tabular-nums;color:var(--pri);min-width:44px}
+.rcx{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 @media(max-width:899px){.selb{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 .ev.gh small{display:none}
 @media(max-width:600px){.agt{gap:8px}.agt h2{flex-basis:100%}.agt .row{gap:6px}.agt>.btn{margin-left:auto}.agt .btn.s{padding-inline:9px}.agt>.btn svg{display:none}.mo .agc{min-height:66px;padding:3px}.mo .agf{display:grid;justify-items:center}.ags .pst,.mo .pst{padding:1px 5px;font-size:11.5px}.agv{width:100%}.agv button{flex:1;padding-inline:6px}}
@@ -1406,16 +1411,24 @@ const rdvTeam=()=>{const ids=new Set(visible().map(p=>p.id));return S.rdv.filter
 const rdvMine=()=>S.rdv.filter(r=>r.is_counselor);
 const rdvTold=()=>rdvTeam().filter(r=>remNew(r,r.told_rem)&&remNew(r,r.seen_rem));
 const rdvEdit=r=>{const p=S.patients.find(x=>x.id===r.patient_id);return !!p&&canEdit(p)};
-// Pastilles de la carte repliée : l’échéance, puis ce qui demande attention. Une consigne est montrée entière ou annoncée, jamais coupée :
+// Ligne d’infos de la carte repliée : petites icônes et texte, sans fond. Une consigne est montrée entière ou annoncée, jamais coupée :
 // « pas besoin d’être à jeun » tronqué dirait le contraire.
-function rdvPills(r,co,late){
- const P=[],n=r.day?daysTo(r.day):null,a=r.files.filter(f=>/^audio\//.test(f.type)).length,o=r.files.length-a,add=(c,t,i)=>P.push(`<span class="pst ${c}">${i?ic(i):''}${t}</span>`);
- if(late)add('lv1','À clôturer','warn');else add(RST[r.status][1],RST[r.status][0]);
- if(rdvOpen(r)&&n!==null&&n>=0)add(n<=3?'lv1':'lvx',inDays(n).replace(/^./,x=>x.toUpperCase()),'cal');
- if(co&&r.lu!=null&&r.status==='fixe'&&!late)add(r.lu?'lv0':'lv1',r.lu?'Vu par le patient':'Pas encore vu',r.lu?'check':'warn');
- if(r.note&&rdvOpen(r))add('lv3',r.note.length<=60?esc(r.note):'Consigne à lire','bell');
- if(a)add('lvx',a>1?a+' vocaux':'Vocal','mic');if(o)add('lvx',o+(o>1?' fichiers':' fichier'),'clip');
- return `<span class="pls">${P.join('')}</span>`;
+const isExt=r=>r.origin==='direct';
+const stHtml=(c,t)=>`<span class="sts ${c}">${t}</span>`;
+function rdvInfo(r,co,late){
+ const P=[],a=r.files.filter(f=>/^audio\//.test(f.type)).length,o=r.files.length-a,add=(c,i,t,l)=>P.push(`<span class="inf ${c}"${l?` title="${l}" aria-label="${l}"`:''}>${ic(i)}${t}</span>`);
+ P.push(late?stHtml('lv1','À clôturer'):stHtml(RST[r.status][1],RST[r.status][0]));
+ if(co&&isExt(r))add('lvx','phone','Sans compte');
+ if(co&&r.lu===false&&r.status==='fixe'&&!late)add('lv1','eye','Pas encore vu');
+ if(r.note&&rdvOpen(r))add('lv3','bell',r.note.length<=60?esc(r.note):'Consigne à lire');
+ if(a)add('lvx','mic',a,a>1?a+' vocaux':'1 vocal');if(o)add('lvx','clip',o,o>1?o+' fichiers':'1 fichier');
+ return `<span class="infs">${P.join('')}</span>`;
+}
+// Date en vignette de calendrier : jour de la semaine, numéro, mois (et année si ce n’est pas celle en cours)
+function rdvTile(r){
+ if(!r.day)return `<span class="tile">${ic('cal')}</span>`;
+ const d=parseYmd(r.day),y=r.day.slice(0,4)!==today().slice(0,4);
+ return `<span class="tile"><small>${d.toLocaleDateString('fr-FR',{weekday:'short'})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('fr-FR',{month:'short'})}${y?' '+r.day.slice(2,4):''}</small></span>`;
 }
 function rdvCard(r){
  const cl=isClient(),co=r.is_counselor&&!cl,ed=!cl&&!co&&rdvEdit(r),late=r.status==='fixe'&&r.day<today(),[l,c]=RST[r.status],pl=rdvPlace(r),b=[],q=[];
@@ -1427,24 +1440,29 @@ function rdvCard(r){
   if(cl&&r.status==='a_prendre'&&!r.counselor&&S.couns.length)q.push(`<button class="btn s p" data-act="rneed" data-id="${r.id}">${ic('search')}Trouver un conseiller</button>`);
  }
  if((cl||co)&&r.counselor&&rdvTh(r))b.push(`<button class="btn s" data-act="rchat" data-id="${r.id}">${ic('msg')}Discussion</button>`);
+ if(co&&isExt(r)&&r.proche_tel)b.push(extWa(r)+`<a class="btn s" href="tel:${esc(r.proche_tel.replace(/[^\d+]/g,''))}">${ic('phone')}Appeler</a>`);
  if(rdvOpen(r)&&(co||(ed&&!r.counselor)||(cl&&r.counselor)))b.push(`<button class="btn s d" data-act="rcancel" data-id="${r.id}">Annuler</button>`);
  const k='r'+r.id;
- return `<div class="alrt rcd" style="--c:${r.status==='a_prendre'?'var(--warn)':r.status==='fixe'?'var(--pri)':'var(--line)'}"><details data-acc="${k}"${AOPEN.has(k)?' open':''}><summary><span class="rct"><b class="cap">${r.status==='a_prendre'?(r.day?'À prendre avant le '+longDay(r.day):'Rendez-vous à prendre'):esc(rdvWhen(r))}</b>
- ${cl&&!r.proche_nom?'':`<span>${cl?'Pour ':`<b>${esc(r.patient_name)}</b>`}${r.proche_nom?(cl?'':', pour ')+`<b>${esc(r.proche_nom)}</b>`:''}</span>`}${pl?`<span>${esc(pl)}</span>`:''}</span><span class="rcb"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><i class="o">Voir</i><i class="f">Replier</i></span>${rdvPills(r,co,late)}</summary><div class="rcx">
+ const n=r.day?daysTo(r.day):null,near=rdvOpen(r)&&n!==null&&n>=0,h=r.heure?r.heure.replace(':','h'):'',nm=cl?(r.proche_nom?'Pour '+esc(r.proche_nom):''):esc(r.patient_name)+(r.proche_nom?' <span class="mut">pour</span> '+esc(r.proche_nom):'');
+ return `<div class="alrt rcd ${late?'lv1':RST[r.status][1]}"><details data-acc="${k}"${AOPEN.has(k)?' open':''}><summary>${rdvTile(r)}<span class="rct"><span class="rch"><b>${r.status==='a_prendre'?(r.day?'À prendre avant cette date':'Date à fixer'):h||(near?'Heure à confirmer':'Sans heure')}</b>${near?`<span class="${n<=3?'soonx':'mut'}">${inDays(n)}</span>`:''}</span>${nm?`<b class="rcn">${nm}</b>`:''}${pl?`<span class="rcp">${esc(pl)}</span>`:''}${rdvInfo(r,co,late)}</span><span class="rcb" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="rcx">
+ ${r.day?`<p class="cap">${esc(rdvWhen(r))}</p>`:''}
  ${!cl&&!co&&S.cur==='all'?`<p class="mut">${esc(phName((S.patients.find(p=>p.id===r.patient_id)||{}).ph))}</p>`:''}
- ${r.proche_lien||r.proche_tel?`<p>Proche : ${esc([r.proche_lien,r.proche_tel].filter(Boolean).join(' · '))}</p>`:''}
+ ${isExt(r)&&r.proche_tel?`<p>Téléphone : ${esc(r.proche_tel)}</p>`:''}${!isExt(r)&&(r.proche_lien||r.proche_tel)?`<p>Proche : ${esc([r.proche_lien,r.proche_tel].filter(Boolean).join(' · '))}</p>`:''}
  ${r.counselor_name&&!co?`<p>Conseiller : ${esc(r.counselor_name)}</p>`:''}
  ${r.motif?`<p>Motif : ${esc(r.motif)}</p>`:''}${r.note?`<p>À savoir : ${esc(r.note)}</p>`:''}${r.files.length?`<div class="rfl">${mFiles(r,'rview',r.id)}</div>`:''}
- ${rdvOpen(r)&&r.day&&!late?`<p class="note">${r.remind.length?'Rappels '+r.remind.map(k=>REML[k]).join(', '):'Sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
+ ${co&&r.lu&&r.status==='fixe'?'<p class="note">Date vue par le patient</p>':''}${isExt(r)&&rdvOpen(r)?'<p class="note">Sans compte DOCPHARMA : prévenez cette personne vous-même, elle ne reçoit rien automatiquement.</p>':''}
+ ${rdvOpen(r)&&r.day&&!late&&!isExt(r)?`<p class="note">${r.remind.length?'Rappels '+r.remind.map(k=>REML[k]).join(', '):'Sans rappel'}${!cl&&r.seen_rem?' · rappel vu par le patient':''}</p>`:''}
  ${b.length?`<div class="row">${b.join('')}</div>`:''}</div></details>${q.length?`<div class="row">${q.join('')}</div>`:''}</div>`;
 }
 const RTABS=[['avenir','À venir'],['prendre','À prendre'],['clore','À clôturer'],['fini','Terminés']];
 const rdvIn=(L,t)=>{const d=today(),k=r=>(r.day||'')+(r.heure||'');
  return t==='avenir'?L.filter(r=>r.status==='fixe'&&r.day>=d):t==='prendre'?L.filter(r=>r.status==='a_prendre'):t==='clore'?L.filter(r=>r.status==='fixe'&&r.day<d):L.filter(r=>!rdvOpen(r)).sort((a,b)=>k(a)<k(b)?1:-1)};
 const rdvList=(L,t)=>{const l=rdvIn(L,t);return l.length?`<div class="list">${l.slice(0,200).map(rdvCard).join('')}</div>`:`<p class="empty">${{avenir:'Aucun rendez-vous à venir.',prendre:'Aucun rendez-vous à prendre.',clore:'Rien à clôturer.',fini:'Aucun rendez-vous terminé.'}[t]}</p>`};
-const rdvTabs=L=>`<div class="tabs">${RTABS.map(([k,l])=>{const n=k==='fini'?0:rdvIn(L,k).length;return `<button class="chip ${rtab===k?'on':''}" data-act="rtab" data-id="${k}">${l}${n?` (${n})`:''}</button>`}).join('')}</div>`;
+const rdvTabs=L=>`<div class="tabs sm">${RTABS.map(([k,l])=>{const n=k==='fini'?0:rdvIn(L,k).length;return `<button class="chip ${rtab===k?'on':''}" data-act="rtab" data-id="${k}">${l}${n?` (${n})`:''}</button>`}).join('')}</div>`;
 // Le rappel WhatsApp ne nomme ni le service ni le motif : le téléphone peut être partagé
 const rdvWa=(r,p)=>{const w=waNorm(p.tel),o=(orgOf(r.org_id)||{}).name||r.lieu;return w?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${pName(p)}, ${phName(p.ph)} vous rappelle votre rendez-vous ${r.status==='fixe'?'du '+rdvWhen(r):'à prendre avant le '+longDay(r.day)}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
+// Personne sans compte : le conseiller envoie lui-même, avec son propre WhatsApp
+const extWa=r=>{const w=waNorm(r.proche_tel),o=(orgOf(r.org_id)||{}).name;return w&&r.day&&['fixe','annule'].includes(r.status)?`<a class="btn s wa" href="https://wa.me/${w}?text=${encodeURIComponent(`Bonjour ${r.patient_name}, votre rendez-vous ${r.status==='fixe'?'est fixé au '+rdvWhen(r):'du '+rdvWhen(r)+' est annulé'}${o?', '+o:''}.`)}" target="_blank" rel="noopener">${ic('msg')}WhatsApp</a>`:''};
 function rdvTellHtml(){
  const L=rdvTold();if(!L.length)return '';
  return `<section class="card"><div class="head"><h2>Patients à prévenir</h2><span class="mut">${L.length}</span></div><p class="note">Le rappel est arrivé et le patient ne l’a pas encore marqué comme vu dans son espace.</p><div class="list">${L.map(r=>{const p=S.patients.find(x=>x.id===r.patient_id),k=remDue(r);return `<div class="alrt" style="--c:var(--warn)"><div class="row" style="justify-content:space-between"><b>${esc(pName(p))}</b><span class="lv lv1">${inDays(daysTo(r.day))}</span></div><p>${r.status==='fixe'?'':'À prendre avant : '}${esc(rdvWhen(r))}${rdvPlace(r)?' · '+esc(rdvPlace(r)):''}</p><div class="row">${rdvWa(r,p)}${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a>`:''}${canEdit(p)?`<button class="btn s p" data-act="rack" data-id="${r.id}|${k}">${ic('check')}Patient prévenu</button>`:''}</div></div>`}).join('')}</div></section>`;
@@ -1484,13 +1502,13 @@ function agTitle(){
  if(AG.v==='jour')return longDay(AG.d);if(AG.v==='mois')return f(AG.d,{month:'long',year:'numeric'});
  const a=D[0],b=D[6];return 'Du '+f(a,a.slice(0,7)===b.slice(0,7)?{day:'numeric'}:{day:'numeric',month:'long'})+' au '+f(b,{day:'numeric',month:'long',year:'numeric'});
 }
-const agHead=(d,on)=>`<button class="agh ${on?'on':''}" data-act="aday" data-id="${d}" data-day="${d}" aria-label="${longDay(d)}, ${cntOf(agSvc(),d)} rendez-vous"><small>${WD[wd(d)].slice(0,3)}.</small><span class="agn ${d===today()?'t':''}">${+d.slice(8)}</span>${capPill(d)}</button>`;
+const agHead=(d,on)=>`<button class="agh ${on?'on':''}" data-act="${on===undefined?'aday':'adayv'}" data-id="${d}" data-day="${d}" aria-label="${longDay(d)}, ${cntOf(agSvc(),d)} rendez-vous"><small>${WD[wd(d)].slice(0,3)}.</small><span class="agn ${d===today()?'t':''}">${+d.slice(8)}</span>${capPill(d)}</button>`;
 function agGrid(L){
  const D=agSpan(),t=today();
  if(AG.v==='mois')return `<div class="agw mo">${WD.map(w=>`<div class="agd">${w.slice(0,3)}.</div>`).join('')}${D.map(d=>{const E=agDay(L,d),k=matchMedia('(max-width:600px)').matches?0:E.length>3?2:3;return `<div class="agc ${d<t?'past':''} ${d.slice(0,7)!==AG.d.slice(0,7)?'out':''}" data-act="aday" data-id="${d}" data-day="${d}"><div class="agf"><button data-act="aday" data-id="${d}" aria-label="${longDay(d)}, ${cntOf(agSvc(),d)} rendez-vous"><span class="agn ${d===t?'t':''}">${+d.slice(8)}</span></button>${capPill(d)}</div>${E.slice(0,k).map(r=>evHtml(r)).join('')}${k&&E.length>k?`<button class="more" data-act="aday" data-id="${d}">+ ${E.length-k} autres</button>`:''}</div>`}).join('')}</div>`;
  const E=D.flatMap(d=>agDay(L,d)),hs=E.filter(r=>r.heure).map(r=>+r.heure.slice(0,2)),a=Math.min(8,...hs),b=Math.max(17,...hs),big=AG.v==='jour';
  const rows=[...(E.some(r=>!r.heure)?['']:[]),...Array.from({length:b-a+1},(_,i)=>a+i)];
- const cell=(d,h)=>{const X=E.filter(r=>r.day===d&&(h===''?!r.heure:r.heure&&+r.heure.slice(0,2)===h)),k=big||X.length<=5?X.length:4;return `<div class="agc ${d<t?'past':''}" data-day="${d}" data-hr="${h}">${X.slice(0,k).map(r=>evHtml(r,big)).join('')}${X.length>k?`<button class="more" data-act="aday" data-id="${d}">+ ${X.length-k} autres</button>`:''}</div>`};
+ const cell=(d,h)=>{const X=E.filter(r=>r.day===d&&(h===''?!r.heure:r.heure&&+r.heure.slice(0,2)===h)),k=big||X.length<=5?X.length:4;return `<div class="agc ${d<t?'past':''}" data-day="${d}" data-hr="${h}"${d<t||AG.sel?'':` data-act="aslot" data-id="${d}|${h}"`}>${X.slice(0,k).map(r=>evHtml(r,big)).join('')}${X.length>k?`<button class="more" data-act="aday" data-id="${d}">+ ${X.length-k} autres</button>`:''}</div>`};
  const grid=`<div class="agw ${big?'jr':'sem'}">${big?'':'<div></div>'+D.map(d=>agHead(d)).join('')}${rows.map(h=>`<div class="agr">${h===''?'Sans heure':h+'h'}</div>${D.map(d=>cell(d,h)).join('')}`).join('')}</div>`;
  if(!big)return grid;const m=addD(AG.d,-wd(AG.d));return `<div class="ags">${WD.map((_,i)=>agHead(addD(m,i),addD(m,i)===AG.d)).join('')}</div>${grid}`;
 }
@@ -1500,14 +1518,14 @@ function agSelBar(){
 function vAgSvc(){
  AG.d=AG.d||today();const wide=matchMedia('(min-width:900px)').matches;AG.v=AG.v||(wide?'semaine':'jour');if(AG.v==='semaine'&&!wide)AG.v='jour';
  const sv=agSvcs(),L=agAll();if(AG.sel)AG.sel=new Set(L.filter(r=>evMv(r)&&AG.sel.has(r.id)).map(r=>r.id));
- const head=`<div class="head"><div><p class="mut">${esc(svcLabel(agSvc()))}</p><h1>Rendez-vous</h1></div><button class="btn" data-act="aquota">${ic('set')}Maximum par jour</button></div>${sv.length>1?`<div class="tabs">${sv.map(s=>`<button class="chip ${s===agSvc()?'on':''}" data-act="asvc" data-id="${s}">${esc(svcLabel(s))}</button>`).join('')}</div>`:''}${rdvTabs(L).replace('>À venir','>Agenda')}`;
+ const head=`<div class="head"><div><p class="mut">${esc(svcLabel(agSvc()))}</p><h1>Rendez-vous</h1></div><div class="row"><button class="btn" data-act="aquota">${ic('set')}Maximum par jour</button>${addBtn(rtab==='avenir'&&AG.v==='jour'&&AG.d>=today()?AG.d:'')}</div></div>${sv.length>1?`<div class="tabs">${sv.map(s=>`<button class="chip ${s===agSvc()?'on':''}" data-act="asvc" data-id="${s}">${esc(svcLabel(s))}</button>`).join('')}</div>`:''}${rdvTabs(L).replace('>À venir','>Agenda')}`;
  if(rtab!=='avenir')return head+rdvList(L,rtab);
  const V=[['jour','Jour'],...(wide?[['semaine','Semaine']]:[]),['mois','Mois']];
  return `${head}<div class="agt"><div class="agv" role="group" aria-label="Affichage">${V.map(([k,l])=>`<button class="${AG.v===k?'on':''}" data-act="agview" data-id="${k}" aria-pressed="${AG.v===k}">${l}</button>`).join('')}</div><h2>${agTitle()}</h2><div class="row" style="flex-wrap:nowrap"><button class="btn s ico" data-act="anav" data-id="-1" aria-label="Précédent">${ic('back')}</button><button class="btn s" data-act="anow">Aujourd’hui</button><button class="btn s ico" data-act="anav" data-id="1" aria-label="Suivant"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>${AG.sel?'':`<button class="btn s" data-act="asel">${ic('check')}Sélectionner</button>`}</div>
  ${agGrid(L)}
  ${AG.sel?agSelBar():''}
  <div class="lgd"><span class="pst lv0">Fixé</span><span class="pst lv1">À clôturer</span><span class="pst lvx">Honoré</span><span class="pst lv2">Manqué</span></div>
- <p class="note">${wide?'Glissez un rendez-vous vers un autre jour ou une autre heure pour le déplacer.':'Gardez le doigt appuyé sur un rendez-vous, puis glissez-le vers un autre jour ou une autre heure.'} Touchez-le pour l’ouvrir. Les nombres comptent tous les conseillers du service. Pour fixer un nouveau rendez-vous, ouvrez la discussion du patient dans Messages.</p>`;
+ <p class="note">${wide?'Glissez un rendez-vous vers un autre jour ou une autre heure pour le déplacer.':'Gardez le doigt appuyé sur un rendez-vous, puis glissez-le vers un autre jour ou une autre heure.'} Touchez-le pour l’ouvrir. Touchez une date pour voir sa liste, ou une case vide pour ajouter un rendez-vous. Les nombres comptent tous les conseillers du service.</p>`;
 }
 function quotaForm(){
  const q=(svcOf(agSvc())||{}).quota||[];
@@ -1517,11 +1535,11 @@ function quotaForm(){
 let BK=null;
 function bulkForm(kind,one){
  const L=one?[one]:agAll().filter(r=>evMv(r)&&AG.sel.has(r.id)),n=L.length,mv=kind==='move',multi=new Set(L.map(r=>r.day)).size>1;if(!n)return;
- BK={kind,L,s:L[0].service_id};const x=n>1?n+' rendez-vous':'ce rendez-vous';
- sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r)||'Demande sans date')}</span></div>`).join('')}</div>
+ BK={kind,L,s:L[0].service_id};const x=n>1?n+' rendez-vous':'ce rendez-vous',nx=L.filter(isExt).length;
+ sheet(`<h2>${mv?'Reporter':'Annuler'} ${x} ?</h2><div class="blst" tabindex="0">${L.map(r=>`<div><b>${esc(evName(r))}</b><br><span class="mut">${esc(rdvWhen(r)||'Demande sans date')}${isExt(r)?' · sans compte'+(r.proche_tel?', '+esc(r.proche_tel):''):''}</span></div>`).join('')}</div>
  ${mv?`${multi?`<div class="seg"><label><input type="radio" name="bkm" value="d" checked>Tous à la même date</label><label><input type="radio" name="bkm" value="n">Décaler chacun</label></div>`:''}<div id="bkd"><label>Nouvelle date<input id="bday" type="date" min="${today()}"></label></div><div id="bkn" hidden><label>Nombre de jours en plus<input id="bn" type="number" inputmode="numeric" min="1" max="365" value="7"></label></div><div class="cap2" id="rcap"></div><p class="note">${n>1?'Chaque patient':'Le patient'} garde son heure, ses consignes et ses rappels.</p>`:''}
- <label>Raison <small>facultatif, envoyée ${n>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
- <p class="note">${n>1?'Chaque patient reçoit':'Le patient reçoit'} un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>
+ ${nx<n?`<label>Raison <small>facultatif, envoyée ${n-nx>1?'aux patients':'au patient'}</small><input id="bmot" maxlength="300" placeholder="Ex. médecin absent" autocomplete="off"></label>
+ <p class="note">${n-nx>1?'Chaque patient':'Le patient'} reçoit un message dans sa discussion${mv?' et voit la nouvelle date dans son espace':''}. N’écrivez rien de médical dans la raison.</p>`:''}${nx?`<p class="note">${nx>1?nx+' personnes sont sans compte et ne reçoivent':'Une personne est sans compte et ne reçoit'} rien automatiquement : prévenez-${nx>1?'les':'la'} vous-même.</p>`:''}
  <div class="row"><button class="btn" data-act="close">Retour</button><button class="btn p" ${mv?'':'style="background:var(--alert);border-color:var(--alert)"'} data-act="abulk2">${mv?'Reporter':'Annuler'} ${x}</button></div>`);
 }
 const bkItems=()=>{const m=$('[name=bkm]:checked');if(m&&m.value==='n'){const n=Math.trunc(+$('#bn').value);return n>0&&n<366?BK.L.map(r=>({id:r.id,day:addD(r.day,n),heure:r.heure})):null}const d=$('#bday').value;return d?BK.L.map(r=>({id:r.id,day:d,heure:r.heure})):null};
@@ -1570,13 +1588,19 @@ const lsKey=r=>r.status==='a_prendre'?'prendre':r.status==='fixe'?(r.day<today()
 const lsSort=L=>{const o={clore:0,prendre:1,avenir:2},g=r=>o[lsKey(r)]??3,k=r=>(r.day||'')+(r.heure||'');return [...L].sort((a,b)=>g(a)-g(b)||(g(a)===3?-1:1)*(k(a)<k(b)?-1:k(a)>k(b)?1:0))};
 const lsIco=(a,r,i,l,c)=>`<button class="btn s ib ${c||''}" data-act="${a}" data-id="${r.id}" aria-label="${l} le rendez-vous de ${esc(evName(r))}" title="${l}">${ic(i)}</button>`;
 function lsHtml(){
- const q=fold(LS.q).trim().split(/\s+/).filter(Boolean),A=rdvMine().filter(r=>{const h=fold([r.patient_name,r.proche_nom,r.motif,svcLabel(r.service_id),rdvWhen(r)].join(' '));return q.every(w=>h.includes(w))}),L=lsSort(A.filter(r=>!LS.st||lsKey(r)===LS.st)),N=200;
- return `<div class="tabs">${LST.map(([k,l])=>{const n=k?A.filter(r=>lsKey(r)===k).length:A.length;return `<button class="chip ${LS.st===k?'on':''}" data-act="lst" data-id="${k}" aria-pressed="${LS.st===k}">${l}${n?` (${n})`:''}</button>`}).join('')}</div>
- ${L.length?`<div class="scroll"><table class="stack lst"><thead><tr><th>Date et heure</th><th>Patient</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${L.slice(0,N).map(r=>{const s=lsKey(r),op=rdvOpen(r);return `<tr><td>${r.day?`<b>${parseYmd(r.day).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.heure?' à '+r.heure.replace(':','h'):''}`:'<span class="mut">À fixer</span>'}</td><td><b>${esc(evName(r))}</b>${r.proche_nom?`<br><small class="mut">Demandé par ${esc(r.patient_name)}</small>`:''}</td><td>${esc(svcLabel(r.service_id))}</td><td><span class="pls"><span class="pst ${s==='clore'?'lv1':RST[r.status][1]}">${s==='clore'?'À clôturer':RST[r.status][0]}</span>${s==='avenir'&&r.lu===false?'<span class="pst lv1">Pas encore vu</span>':''}</span></td><td><span class="ibs">${lsIco('lsee',r,'eye','Voir')}${op?lsIco('rfix',r,r.status==='fixe'?'edit':'cal',r.status==='fixe'?'Modifier':'Fixer'):''}${r.status==='fixe'?lsIco('lmove',r,'later','Reporter'):''}${op?lsIco('lcancel',r,'x','Annuler','d'):''}</span></td></tr>`}).join('')}</tbody></table></div>${L.length>N?`<p class="note">${N} premiers sur ${L.length}. Utilisez la recherche pour trouver les autres.</p>`:''}`:`<p class="empty">${A.length||LS.q?'Aucun rendez-vous ne correspond.':'Aucun rendez-vous pour le moment.'}</p>`}`;
+ const q=fold(LS.q).trim().split(/\s+/).filter(Boolean),A=rdvMine().filter(r=>{const h=fold([r.patient_name,r.proche_nom,r.proche_tel,r.motif,svcLabel(r.service_id),rdvWhen(r)].join(' '));return q.every(w=>h.includes(w))}),L=lsSort(A.filter(r=>!LS.st||lsKey(r)===LS.st)),N=200;
+ return `<div class="tabs sm">${LST.map(([k,l])=>{const n=k?A.filter(r=>lsKey(r)===k).length:A.length;return `<button class="chip ${LS.st===k?'on':''}" data-act="lst" data-id="${k}" aria-pressed="${LS.st===k}">${l}${n?` (${n})`:''}</button>`}).join('')}</div>
+ ${L.length?`<div class="scroll"><table class="stack lst"><thead><tr><th>Date et heure</th><th>Patient</th><th>Service</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${L.slice(0,N).map(r=>{const s=lsKey(r),op=rdvOpen(r);return `<tr><td>${r.day?`<b>${parseYmd(r.day).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.heure?' à '+r.heure.replace(':','h'):''}`:'<span class="mut">À fixer</span>'}</td><td><b>${esc(evName(r))}</b>${r.proche_nom?`<br><small class="mut">Demandé par ${esc(r.patient_name)}</small>`:''}${isExt(r)?`<br><small class="mut">Sans compte${r.proche_tel?' · '+esc(r.proche_tel):''}</small>`:''}</td><td>${esc(svcLabel(r.service_id))}</td><td><span class="pls">${s==='clore'?stHtml('lv1','À clôturer'):stHtml(RST[r.status][1],RST[r.status][0])}${s==='avenir'&&r.lu===false?`<span class="inf lv1">${ic('eye')}Pas encore vu</span>`:''}</span></td><td><span class="ibs">${lsIco('lsee',r,'eye','Voir')}${op?lsIco('rfix',r,r.status==='fixe'?'edit':'cal',r.status==='fixe'?'Modifier':'Fixer'):''}${r.status==='fixe'?lsIco('lmove',r,'later','Reporter'):''}${op?lsIco('lcancel',r,'x','Annuler','d'):''}</span></td></tr>`}).join('')}</tbody></table></div>${L.length>N?`<p class="note">${N} premiers sur ${L.length}. Utilisez la recherche pour trouver les autres.</p>`:''}`:`<p class="empty">${A.length||LS.q?'Aucun rendez-vous ne correspond.':'Aucun rendez-vous pour le moment.'}</p>`}`;
 }
 const lsUpd=()=>{const e=$('#lsl');if(e)e.innerHTML=lsHtml()};
-const vRdvListe=()=>`<h1>Liste des rendez-vous</h1><label>Rechercher<input id="lq" type="search" placeholder="Nom, service, motif ou date" value="${esc(LS.q)}" autocomplete="off"></label><div class="lgd">${[['eye','Voir'],['edit','Modifier'],['later','Reporter'],['x','Annuler']].map(([i,l])=>`<span class="note lgi">${ic(i)}${l}</span>`).join('')}</div><div id="lsl" style="display:grid;gap:14px;min-width:0">${lsHtml()}</div>`;
+const addBtn=d=>`<button class="btn p" data-act="aadd" data-id="${d||''}">${ic('plus')}Ajouter un rendez-vous</button>`;
+const vRdvListe=()=>`<div class="head"><h1>Liste des rendez-vous</h1>${addBtn()}</div><label>Rechercher<input id="lq" type="search" placeholder="Nom, service, motif ou date" value="${esc(LS.q)}" autocomplete="off"></label><div class="lgd">${[['eye','Voir'],['edit','Modifier'],['later','Reporter'],['x','Annuler']].map(([i,l])=>`<span class="note lgi">${ic(i)}${l}</span>`).join('')}</div><div id="lsl" style="display:grid;gap:14px;min-width:0">${lsHtml()}</div>`;
 const rdvSheet=r=>sheet(`<h2>Rendez-vous</h2>${rdvCard(r)}<div class="row"><button class="btn" data-act="close">Fermer</button></div>`);
+// Une date touchée : sa liste, et l’ajout
+function daySheet(d){
+ const L=agDay(agAll(),d),n=cntOf(agSvc(),d);
+ sheet(`<h2 class="cap">${longDay(d)}</h2><p>${capNote(agSvc(),d,0)}</p>${L.length?`<div class="dayl">${L.map(r=>`<button class="item" data-act="aev" data-id="${r.id}"><b>${r.heure?r.heure.replace(':','h'):'—'}</b><span class="t"><b>${esc(evName(r))}</b>${r.motif?`<small>${esc(r.motif)}</small>`:''}</span>${r.status==='fixe'&&d<today()?stHtml('lv1','À clôturer'):stHtml(RST[r.status][1],RST[r.status][0])}</button>`).join('')}</div>`:`<p class="empty">Aucun rendez-vous${n?' à votre nom':''} ce jour-là.</p>`}${L.length&&n>L.length?`<p class="note">Les autres rendez-vous du jour sont suivis par vos collègues.</p>`:''}<div class="row">${d>=today()?addBtn(d):''}<button class="btn" data-act="adayv" data-id="${d}">Ouvrir la journée</button><button class="btn" data-act="close">Fermer</button></div>`);
+}
 function agAct(act,id){
  if(act==='lst'){LS.st=id;lsUpd();return true}
  if(act==='lsee'){AOPEN.add('r'+id);rdvSheet(R0(id));return true}
@@ -1584,17 +1608,20 @@ function agAct(act,id){
  if(act==='agview'){AG.v=id;render();return true}
  if(act==='anav'){agNav(+id);render();return true}
  if(act==='anow'){AG.d=today();render();return true}
- if(act==='aday'){AG.d=id;AG.v='jour';render();return true}
+ if(act==='aadd'){rdvAddForm(id?{day:id}:{});return true}
+ if(act==='aslot'){const [day,h]=id.split('|');rdvAddForm({day,heure:h?h.padStart(2,'0')+':00':''});return true}
+ if(act==='aday'&&!AG.sel){daySheet(id);return true}
+ if(act==='aday'||act==='adayv'){closeSheet();AG.d=id;AG.v='jour';render();return true}
  if(act==='asvc'){AG.svc=id;AG.sel=null;render();return true}
  if(act==='asel'){AG.sel=AG.sel?null:new Set();render();return true}
  if(act==='asall'){const L=agShown().filter(evMv),all=L.length&&L.every(r=>AG.sel.has(r.id));if(!L.length)toast('Aucun rendez-vous à choisir ici.');L.forEach(r=>all?AG.sel.delete(r.id):AG.sel.add(r.id));render();return true}
  if(act==='aev'){const r=R0(id);if(AG.sel){if(evMv(r)){AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id);render()}return true}
   rdvSheet(r);return true}
  if(act==='abulk'){bulkForm(id);return true}
- if(act==='abulk2'){const mv=BK.kind==='move',m=$('#bmot').value.trim(),I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
+ if(act==='abulk2'){const mv=BK.kind==='move',m=($('#bmot')||{value:''}).value.trim(),nx=BK.L.filter(isExt).length,I=mv?bkItems():null,n=BK.L.length,ids=BK.L.map(r=>r.id);
   if(mv&&!I){toast('Indiquez la nouvelle date.');return true}if(mv&&I.some(x=>x.day<today())){toast('La nouvelle date est déjà passée.');return true}
   closeSheet();run(async()=>{const k=await chk(mv?sb.rpc('dp_rdv_move',{p_items:I,p_motif:m}):sb.rpc('dp_rdv_cancel',{p_ids:ids,p_motif:m}));AG.sel=null;if(mv&&k)AG.d=I[0].day;msgPoll(true);
-   return !k?'Ces rendez-vous étaient déjà à cette date':`${k} rendez-vous ${mv?'reporté':'annulé'}${k>1?'s':''}, ${k>1?'patients prévenus':'patient prévenu'} dans la discussion`});return true}
+   return !k?'Ces rendez-vous étaient déjà à cette date':`${k} rendez-vous ${mv?'reporté':'annulé'}${k>1?'s':''}, ${nx?nx+' à prévenir vous-même (sans compte)':k>1?'patients prévenus dans la discussion':'patient prévenu dans la discussion'}`});return true}
  if(act==='aquota'){quotaForm();return true}
  if(act==='aqcopy'){const v=$('[data-q="0"]').value;for(let i=1;i<5;i++)$(`[data-q="${i}"]`).value=v;return true}
  if(act==='aquota2'){const q=WD.map((_,i)=>{const v=$(`[data-q="${i}"]`);return v.value===''&&v.validity.valid?null:+v.value});if([...document.querySelectorAll('[data-q]')].some(x=>!x.validity.valid)){toast('Indiquez des nombres entiers, de 0 à 999.');return true}const s=agSvc();closeSheet();run(async()=>{await chk(sb.rpc('dp_service_quota',{p_service:s,p_quota:q}))},'Maximum enregistré');return true}
@@ -1668,16 +1695,35 @@ function rdvForm(r,pid){
  rdvSync();
 }
 function rdvSync(){const fx=$('[name=rfixe]:checked'),o=$('#rorg');if(!fx||!o)return;const f=fx.value==='1';$('#rdl').textContent=f?'Date':'À prendre avant le (facultatif)';$('#rhw').hidden=!f;$('#rsvw').hidden=!o.value;$('#rll').textContent=o.value?'Précision sur le lieu (facultatif)':'Lieu'}
+// Ajout par le conseiller : personne sans compte (hors circuit), ou patient qui lui a déjà écrit
+const extFields=x=>`<div class="fg"><label>Nom et prénom<input id="xnom" maxlength="120" value="${esc(x.patient_name||'')}" autocomplete="off"></label><label>Téléphone <small>facultatif</small><input id="xtel" type="tel" maxlength="30" value="${esc(x.proche_tel||'')}" autocomplete="off"></label></div>`;
+const addThs=s=>MS.th.filter(t=>t.kind==='conseil'&&t.counselor===S.me&&t.service_id===s).sort((a,b)=>thName(a).localeCompare(thName(b)));
+const addThOpts=s=>addThs(s).map(t=>`<option value="${t.id}">${esc(thName(t))}</option>`).join('');
+const EXTN='Sans compte DOCPHARMA, cette personne ne reçoit rien automatiquement : prévenez-la par téléphone ou WhatsApp. Vous seul voyez ce rendez-vous ; il compte dans le maximum du service.';
+function rdvAddForm(to){
+ const sv=agSvcs(),s=agSvc();RF={add:true,ext:true,svc:s};
+ sheet(`<h2>Ajouter un rendez-vous</h2>${sv.length>1?`<label>Service<select id="xsvc">${sv.map(k=>`<option value="${k}" ${k===s?'selected':''}>${esc(svcLabel(k))}</option>`).join('')}</select></label>`:`<p class="mut">${esc(svcLabel(s))}</p>`}
+ <div class="seg" role="radiogroup" aria-label="Pour qui ?"><label><input type="radio" name="xwho" value="ext" checked>Personne sans compte</label><label id="xthl" ${addThs(s).length?'':'hidden'}><input type="radio" name="xwho" value="th">Patient qui m’a déjà écrit</label></div>
+ <div id="xext">${extFields({})}</div><label id="xthw" hidden>Patient<select id="xth">${addThOpts(s)}</select></label>
+ ${dayFields(to,true)}<div class="cap2" id="rcap"></div>
+ <label>Motif <small>facultatif</small><input id="rmotif" maxlength="300" autocomplete="off"></label>
+ <label>À savoir <small>facultatif</small><input id="rnote" maxlength="500" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
+ ${rfHtml([],'')}<div id="xrem" hidden>${remChecks([30,7,3])}</div><p class="note" id="xn">${EXTN}</p>
+ <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
+ $('#xnom').focus();fixCap();
+}
+function addSync(){const e=$('[name=xwho]:checked').value==='ext';RF.ext=e;$('#xext').hidden=!e;$('#xthw').hidden=e;$('#xrem').hidden=e;$('#xn').textContent=e?EXTN:'Le patient reçoit la date dans la discussion et dans son espace.'}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='xwho')addSync();if(t.id==='xsvc'){RF.svc=t.value;$('#xth').innerHTML=addThOpts(t.value);const n=addThs(t.value).length;$('#xthl').hidden=!n;if(!n){$('[name=xwho][value=ext]').checked=true;addSync()}fixCap()}});
 function rdvFixForm(r,t,to){
  const x=to?{...r,...to}:r||{remind:[30,7,3]},own=r&&r.origin==='pharmacie',nm=r?r.patient_name:thName(t);
- RF={id:r?r.id:null,th:t?t.id:null,svc:r?r.service_id:t.service_id};
+ RF={id:r?r.id:null,th:t?t.id:null,svc:r?r.service_id:t.service_id,ext:!!r&&isExt(r)};
  sheet(`<h2>${to?'Déplacer le rendez-vous':r&&r.status==='fixe'?'Modifier le rendez-vous':'Fixer un rendez-vous'}</h2><p class="mut">${esc(svcLabel(r?r.service_id:t.service_id))}</p>
- ${own?`<p>Pour <b>${esc(nm)}</b></p>`:whoFields(x,esc(nm),'Un proche')}
+ ${RF.ext?extFields(x):own?`<p>Pour <b>${esc(nm)}</b></p>`:whoFields(x,esc(nm),'Un proche')}
  ${to?`<p class="note">Date actuelle : ${esc(rdvWhen(r))}</p>`:''}${dayFields(x,true)}<div class="cap2" id="rcap"></div>
  <label>Motif<input id="rmotif" maxlength="300" value="${esc(x.motif||'')}" autocomplete="off"></label>
  <label>À savoir pour le patient <small>facultatif</small><input id="rnote" maxlength="500" value="${esc(x.note||'')}" placeholder="Ex. bâtiment B, venir à jeun" autocomplete="off"></label>
- ${rfHtml(x.files||[],'Le patient le reçoit dans la discussion et sur son rendez-vous.')}
- ${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>
+ ${rfHtml(x.files||[],RF.ext?'':'Le patient le reçoit dans la discussion et sur son rendez-vous.')}
+ ${RF.ext?`<p class="note">${EXTN}</p>`:`${remChecks(x.remind)}<p class="note">Le patient reçoit la date dans la discussion et dans son espace.${r&&!r.proche_nom||!r?' Sa pharmacie voit aussi le rendez-vous, sauf s’il est pour un proche.':''}</p>`}
  <div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="rfix2">${ic('check')}Enregistrer</button></div>`);
  fixCap();
 }
@@ -1741,10 +1787,13 @@ function rdvAct(act,id,el){
    if(w.length)sheet(`<h2>Fixer un rendez-vous</h2><p>Quelle demande de ${esc(thName(t))} ?</p><div class="list">${w.map(r=>`<button class="item" data-act="rfix" data-id="${r.id}"><span class="t"><b>${r.proche_nom?'Pour '+esc(r.proche_nom):'Pour '+esc(r.patient_name)}</b><small>${esc(r.motif)}</small></span></button>`).join('')}<button class="item" data-act="rfixnew" data-id="${t.id}"><span class="t"><b>Autre rendez-vous</b><small>Sans lien avec ces demandes</small></span></button></div><div class="row"><button class="btn" data-act="close">Annuler</button></div>`);
    else rdvFixForm(null,t)}return true}
  if(act==='rfixnew'){rdvFixForm(null,MS.th.find(x=>x.id===id));return true}
- if(act==='rfix2'){const day=$('#rday').value;if(whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
-  const f=RF,p={...readWho(),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:readRem()};if(rfBad())return true;run(async()=>{await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id,p_thread:f.th||null,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},'Rendez-vous fixé, le patient est prévenu dans la discussion');return true}
+ if(act==='rfix2'){const day=$('#rday').value,f=RF,x=f.ext;if(x&&!$('#xnom').value.trim()){toast('Indiquez le nom de la personne.');$('#xnom').focus();return true}if(!x&&whoBad()){toast('Indiquez le nom du proche.');return true}if(!day){toast('Indiquez la date du rendez-vous.');return true}if(day<today()){toast('Cette date est déjà passée.');return true}
+  const p={...(x?{proche_nom:$('#xnom').value.trim(),proche_tel:$('#xtel').value.trim()}:readWho()),motif:$('#rmotif').value.trim(),note:$('#rnote').value.trim(),day,heure:$('#rheure').value,remind:x?[]:readRem()},th=f.add?(x?null:$('#xth').value):f.th||null;if(f.add&&x)p.service_id=f.svc;if(rfBad())return true;
+  let nid=null;run(async()=>{nid=await rfSend(f,files=>chk(sb.rpc('dp_rdv_fix',{p_id:f.id||null,p_thread:th,p:{...p,files}})));rtab='avenir';AG.d=day;await msgPoll(true)},x?(f.add?'Rendez-vous ajouté':'Rendez-vous modifié'):'Rendez-vous fixé, le patient est prévenu dans la discussion')
+   // Sans compte : la carte s’ouvre avec WhatsApp et Appeler, puisque personne d’autre ne préviendra
+   .then(()=>{const r=nid&&x&&p.proche_tel&&$('#sheet').hidden&&R0(nid);if(r){AOPEN.add('r'+r.id);rdvSheet(r)}});return true}
  if(act==='rclose'){const s=id.split('|')[1];closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:R.id,p_status:s}));if(rdvEdit(R)&&!R.proche_nom)await log({id:R.patient_id},s==='honore'?'rendez-vous honoré':'rendez-vous manqué')},s==='honore'?'Rendez-vous honoré':'Rendez-vous manqué');return true}
- if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
+ if(act==='rcancel'){sheet(`<h2>Annuler ce rendez-vous ?</h2><p>${esc([rdvWhen(R)||'À prendre',rdvPlace(R)].filter(Boolean).join(', '))}</p>${isExt(R)?'<p class="note">Cette personne est sans compte : prévenez-la vous-même.</p>':R.counselor?`<p class="note">${isClient()?'Le conseiller':'Le patient'} sera prévenu dans la discussion.</p>`:''}<div class="row"><button class="btn" data-act="close">Garder</button><button class="btn p" style="background:var(--alert);border-color:var(--alert)" data-act="rcancel2" data-id="${R.id}">Annuler le rendez-vous</button></div>`);return true}
  if(act==='rcancel2'){closeSheet();run(async()=>{await chk(sb.rpc('dp_rdv_close',{p_id:id,p_status:'annule'}));if(!isClient()&&!R.is_counselor)await log({id:R.patient_id},'rendez-vous annulé');msgPoll(true)},'Rendez-vous annulé');return true}
  if(act==='rack'){run(async()=>{await chk(sb.rpc('dp_rdv_ack',{p_id:R.id,p_rem:+id.split('|')[1]}))},isClient()?'C’est noté':'Patient marqué comme prévenu');return true}
  if(act==='rics'){rdvIcs(R);return true}
