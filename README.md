@@ -41,6 +41,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
 - Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
 - **WhatsApp groupé** : bouton au-dessus de chaque liste de patients ou de rendez-vous (patients et filtres, accueil, alertes, rendez-vous, agenda et liste du conseiller, nouveau message). On coche les personnes, on écrit un texte avec `{nom}`, `{pharmacie}`, `{rdv}`, puis les conversations s'ouvrent l'une après l'autre avec le message prêt : WhatsApp ne permet pas à un site d'envoyer seul. L'avancement est gardé dans l'onglet (identifiants seulement) pour reprendre si le téléphone recharge la page. Rien n'est enregistré dans DOCPHARMA. Absent si la pharmacie est suspendue.
+- **SMS groupé** : même parcours, à côté de WhatsApp groupé, avec la messagerie du téléphone (numéro et forfait de l'utilisateur). Une personne à la fois, pour que personne ne voie les autres numéros. Accents retirés, nombre de SMS affiché. À faire depuis un téléphone. « Nouveau message » propose les deux pour tous les patients visibles, même sans accès à DOCPHARMA.
 - Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs. Règles : `004_messagerie.sql`.
 
 ## Rendez-vous
