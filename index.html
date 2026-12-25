@@ -682,7 +682,7 @@ function vPatient(){
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
- <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${(p.ph===S.cur||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
+ <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${waTel(p.tel)&&!curOff()&&phOn(p.ph)?`<button class="btn" data-act="onesms" data-id="${p.id}">${ic('msg')}SMS</button><button class="btn wa" data-act="onewa" data-id="${p.id}">${ic('msg')}WhatsApp</button>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${(p.ph===S.cur||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
  <div class="fg">
   <div><p class="note">Téléphone</p><b>${esc(p.tel||'—')}</b></div>
   <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
@@ -1628,7 +1628,26 @@ function waResume(){
  if(!q.length){waStop();return}
  WA={ch:o.ch||'wa',tpl:o.tpl,q,done:new Set(o.done.filter(k=>q.some(x=>x.k===k))),skip:new Set(o.skip)};waRun();
 }
+// Un seul patient, depuis sa fiche
+let ONE=null;
+function oneForm(p,ch){
+ const x=waPat(p),sms=ch==='sms';ONE={x,sms};
+ sheet(`<h2>${sms?'SMS':'WhatsApp'} à ${esc(x.n)}</h2><p class="mut">${esc(x.tel)}</p>
+ <label>Message<textarea id="onet" rows="6" maxlength="1500">${esc(`Bonjour ${x.n}, ${x.ph} vous informe : `)}</textarea></label>${sms?'<p class="note" id="onen" aria-live="polite"></p>':''}
+ <p class="note">N’écrivez ni maladie, ni résultat, ni motif : le téléphone peut être partagé.${sms?' Le SMS part avec votre numéro et votre forfait, sans accents.':''}</p>
+ ${sms&&matchMedia('(pointer:fine)').matches?`<p class="soon">${ic('warn')}<span>À faire depuis votre téléphone : un ordinateur n’envoie pas de SMS, sauf s’il est relié à un téléphone.</span></p>`:''}
+ <div class="row"><button class="btn" data-act="close">Fermer</button><a class="btn ${sms?'p':'wa'}" id="onego" ${sms?'':'target="_blank" rel="noopener"'}>${ic('msg')}${sms?'Ouvrir ma messagerie':'Ouvrir WhatsApp'}</a></div>`);
+ const t=$('#onet');t.setSelectionRange(t.value.length,t.value.length);oneSync();
+}
+function oneSync(){
+ const v=$('#onet').value,t=ONE.sms?plain(v):v,m=encodeURIComponent(t);
+ $('#onego').href=ONE.sms?`sms:+${ONE.x.w}?body=${m}`:`https://wa.me/${ONE.x.w}?text=${m}`;
+ if(ONE.sms){const c=smsCount(t);$('#onen').textContent=`${c.n} caractères, ${c.k} SMS`}
+}
+document.addEventListener('input',e=>{if(e.target.id==='onet')oneSync()});
+document.addEventListener('click',e=>{if(!e.target.closest('#onego'))return;const v=$('#onet').value.trim();if(!v||/[:,]$/.test(v)){e.preventDefault();toast(v?'Complétez votre message.':'Écrivez un message.');$('#onet').focus()}});
 function waAct(act,id){
+ if(act==='onesms'||act==='onewa'){const p=S.patients.find(x=>x.id===id);if(p)oneForm(p,act==='onesms'?'sms':'wa');return true}
  if(act==='wag'||act==='smg'){if(WA&&WA.q.length&&waLeft().length){waRun();toast('Envoi en cours : terminez-le, ou touchez Arrêter.');return true}waOpen(id,act==='smg'?'sms':'wa');return true}
  if(act==='waall'||act==='wanone'){WA.to=act==='waall'?[...WA.to,...WA.base.filter(y=>!WA.to.some(z=>z.k===y.k))]:[];waSync(true);return true}
  if(act==='waadd'){const x=WA.pool.find(y=>y.k===id);if(x&&x.w&&!WA.to.some(y=>y.k===id)){WA.to.unshift(x);WA.fq='';const f=$('#waq');f.value='';f.focus();waSync(true);$('#wato').scrollTop=0}return true}
