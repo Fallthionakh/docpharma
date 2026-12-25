@@ -102,6 +102,8 @@ details.pacc>summary .t{flex:1;display:grid;min-width:0}details.pacc>summary .t 
 .ai{background:var(--card);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.ai p{margin:0}
 .accbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .soon{background:var(--soft);border-radius:14px;padding:12px 16px;font-weight:600;display:flex;gap:10px;align-items:flex-start}.soon .ic{flex:none}#mkeep{display:grid;gap:10px}#msoon:empty{display:none}
+.allerg.none{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.avcol{display:grid;gap:8px;justify-items:start}
 .allerg{background:var(--alert);color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bars{display:grid;gap:10px}
 .bar{display:grid;grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -668,13 +670,13 @@ function vPatient(){
   pds:{label:'Évolution du poids',dec:1,series:[{name:'Poids (kg)',c:'#0a7a5a',pts:vs.filter(v=>num(v.poids)).map(v=>({x:new Date(v.date).getTime(),y:num(v.poids)}))}]}
  };
  return `<div class="row"><button class="btn s" data-go="patients">${ic('back')}Patients</button></div>
- ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:''}
- <section class="card"><div class="row" style="align-items:flex-start;gap:18px">${avatar(p,'xl')}<div style="flex:1;display:grid;gap:6px;min-width:220px">
+ ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:`<div class="allerg none">${ic('warn')}Allergies : aucune enregistrée${ed?`<button class="btn s" data-act="editall" data-id="${p.id}">${ic('plus')}Ajouter</button>`:''}</div>`}
+ <section class="card"><div class="row" style="align-items:flex-start;gap:18px"><div class="avcol">${avatar(p,'xl')}${!p.photo&&ed?`<button class="btn s" data-act="editphoto" data-id="${p.id}">${ic('cam')}Photo de profil</button>`:''}</div><div style="flex:1;display:grid;gap:6px;min-width:220px">
   <h1>${esc(pName(p))}</h1><p><span class="idnum" title="Identifiant unique DOCPHARMA, valable dans toutes les pharmacies">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})${p.cin?' · CIN '+esc(p.cin):''}${p.passeport?' · Passeport '+esc(p.passeport):''}${p.adresse?' · '+esc(p.adresse):''}</p>
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
- <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${((p.ph===S.cur&&canManage())||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
+ <div class="row">${ed?`<button class="btn p" data-act="mesure" data-id="${p.id}">${ic('act')}Prendre les constantes</button>`:''}${p.tel?`<a class="btn" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}${esc(p.tel)}</a>`:''}${S.accounts.has(p.id)&&inTeam(p.ph)?`<button class="btn" data-act="msgpt" data-id="${p.id}">${ic('msg')}Message</button>`:''}${ed?`<button class="btn" data-act="edit" data-id="${p.id}">${ic('edit')}Modifier</button>`:''}${(p.ph===S.cur||isAdmin())&&phOn(p.ph)?`<button class="btn" data-act="share" data-id="${p.id}">${ic('share')}Partager</button>`:''}</div>
  <div class="fg">
   <div><p class="note">Téléphone</p><b>${esc(p.tel||'—')}</b></div>
   <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
@@ -1988,7 +1990,7 @@ document.addEventListener('click',e=>{
   const D=F,wasEdit=editing;
   run(async()=>{const pid=await savePatient(D,wasEdit);F=null;editing=false;curPid=pid;mesPid=pid;view='patient'},wasEdit?'Dossier mis à jour':'Dossier créé',true);
   return}
- if(act==='edit'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));editing=true;step=0;DUP={list:[],key:'',no:new Set()};view='nouveau';render(true);return}
+ if(act==='edit'||act==='editall'||act==='editphoto'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));editing=true;step={editall:2,editphoto:3}[act]||0;DUP={list:[],key:'',no:new Set()};view='nouveau';render(true);return}
  if(act==='savem'){const p=S.patients.find(x=>x.id===mesPid),v=readM();
   if(![v.poids,v.sys,v.dia,v.gly,v.temp,v.pouls].some(x=>x)){toast('Saisissez au moins une valeur.');return}
   if((v.sys&&!v.dia)||(!v.sys&&v.dia)){toast('Saisissez la tension systolique et diastolique.');return}
@@ -1996,7 +1998,9 @@ document.addEventListener('click',e=>{
   if(bad){toast('Valeur à vérifier : '+({sys:'systolique',dia:'diastolique',gly:'glycémie (en g/L)',poids:'poids',taille:'taille',temp:'température',pouls:'pouls'})[bad[0]]);return}
   if(!v.taille){const lt=lastTaille(p.id);if(lt)v.taille=String(lt)}
   run(async()=>{const row={patient_id:p.id,poids:num(v.poids),taille:num(v.taille),sys:num(v.sys),dia:num(v.dia),pouls:num(v.pouls),gly:num(v.gly),ctx:v.ctx,temp:num(v.temp),notes:v.notes||'',by_name:me().name};const rv=await chk(sb.from('dp_vitals').insert(row).select().single());const fs=evaluate(p,v).filter(f=>f.level>=1);if(fs.length)await chk(sb.from('dp_alerts').insert(fs.map(f=>({patient_id:p.id,vital_id:rv.id,type:f.type,level:f.level,value:f.value,msg:f.msg}))));await log(p,'constantes enregistrées');curPid=p.id;view='patient';return fs.some(f=>f.level>=2)?'Mesure enregistrée : alerte créée':'Mesure enregistrée'},null,true);return}
- if(act==='share'){const p=S.patients.find(x=>x.id===id);const others=S.ph.filter(f=>f.id!==p.ph&&f.active);
+ if(act==='share'){const p=S.patients.find(x=>x.id===id);
+  if(!isAdmin()&&!canManage()){sheet(`<h2>Partage réservé au titulaire</h2><p>Seul le pharmacien titulaire peut partager un dossier avec une autre pharmacie. Demandez-lui de le faire depuis ce dossier.</p><div class="row"><button class="btn p" data-act="close">J’ai compris</button></div>`);return}
+  const others=S.ph.filter(f=>f.id!==p.ph&&f.active);
   sheet(`<h2>Partager ${esc(pName(p))}</h2><label>Avec la pharmacie<select id="shTo">${others.map(f=>`<option value="${f.id}">${esc(f.name)}, ${esc(f.city)}</option>`).join('')}</select></label><label>Motif<input id="shMot" placeholder="Ex. patient en déplacement"></label><div class="seg"><label><input type="radio" name="shAcc" value="r" checked>Lecture seule</label><label><input type="radio" name="shAcc" value="rw">Lecture et écriture</label></div><label>Expire le <small>facultatif</small><input id="shExp" type="date" min="${today()}"></label><div class="row"><button class="btn" data-act="close">Annuler</button><button class="btn p" data-act="share2" data-id="${p.id}">${ic('share')}Partager</button></div>`);return}
  if(act==='share2'){const p=S.patients.find(x=>x.id===id),m=$('#shMot').value.trim();if(!m){toast('Indiquez le motif du partage.');return}const to=$('#shTo').value,acc=document.querySelector('input[name=shAcc]:checked').value,exp=$('#shExp').value||null;closeSheet();run(async()=>{await chk(sb.from('dp_patient_shares').insert({patient_id:p.id,from_pharmacy:p.ph,to_pharmacy:to,motif:m,access:acc,expires:exp}));await log(p,'dossier partagé avec '+phName(to))},'Dossier partagé');return}
  if(act==='revoke'){const s=S.shares.find(x=>x.id===id),p=S.patients.find(x=>x.id===s.pid);run(async()=>{await chk(sb.from('dp_patient_shares').update({revoked:true}).eq('id',id));await log(p,'partage avec '+phName(s.to)+' révoqué')},'Partage révoqué');return}
