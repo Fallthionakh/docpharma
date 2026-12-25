@@ -254,6 +254,7 @@ th{color:var(--mut);font-weight:700}
 .rct{display:grid;gap:2px;overflow-wrap:anywhere}.rch{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}.rch span{font-size:13px}.soonx{color:color-mix(in srgb,var(--warn) 85%,var(--ink));font-weight:700}.rcn{font-size:15px;font-weight:700}.rcp{font-size:14px;color:var(--mut)}
 .infs{display:flex;flex-wrap:wrap;gap:2px 11px;margin-top:2px}.inf,.sts{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;line-height:1.4;color:color-mix(in srgb,var(--k) 78%,var(--ink))}.inf .ic{width:13px;height:13px;flex:none}.inf,.sts{background:none}.sts::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k);flex:none}
 .rcb{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:var(--pri);background:var(--soft)}.rcb .ic{width:17px;height:17px;transition:transform .15s}.rcd details[open] .rcb .ic{transform:rotate(180deg)}.pls{display:flex;flex-wrap:wrap;gap:4px 10px}
+.item small .dt{display:inline;font-size:inherit;color:var(--ink)}.tdy{display:inline-block;padding:0 8px;border-radius:999px;background:var(--soft);color:var(--pri);font-weight:700}
 .tabs.sm{gap:5px}.tabs.sm .chip{min-height:36px;padding:4px 11px;font-size:13px}
 .agc[data-act=aslot]{cursor:pointer}.agc[data-act=aslot]:empty:hover::after{content:"+ Ajouter";color:var(--pri);font-size:12.5px;font-weight:700;padding:4px 6px}
 .dayl{display:grid;gap:6px;max-height:46vh;overflow:auto}.dayl .item{padding:8px 12px}.dayl .item>b{font-variant-numeric:tabular-nums;color:var(--pri);min-width:44px}
@@ -291,6 +292,7 @@ const DAY=864e5;
 const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const parseYmd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fdate=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const fhm=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const fdt=d=>new Date(d).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const num=v=>v===''||v==null||isNaN(+String(v).replace(',','.'))?null:+String(v).replace(',','.');
 const fr=(v,d=2)=>v==null?'—':(+v).toLocaleString('fr-FR',{maximumFractionDigits:d});
@@ -456,18 +458,21 @@ const chk=async q=>{const r=await q;if(r.error)throw r.error;return r.data};
 async function signMany(paths){const map={};for(let i=0;i<paths.length;i+=100){const {data}=await sb.storage.from(BUCKET).createSignedUrls(paths.slice(i,i+100),43200);(data||[]).forEach(d=>{if(d.signedUrl)map[d.path]=d.signedUrl})}return map}
 const myPhIds=()=>S.admin?S.ph.map(f=>f.id):S.members.filter(m=>m.user_id===S.me).map(m=>m.pharmacy_id);
 function applySet(){const f=S.ph.find(x=>x.id===S.cur);S.set={...clone(DEF),...((f&&f.thresholds)||{})};S.set.recontrole=f&&f.recontrole?f.recontrole:DEF.recontrole}
+let loadN=0;
+// Rend false si un chargement plus récent a pris le relais : ses données ne doivent pas être écrasées par les anciennes
 async function load(){
- const q=t=>sb.from(t).select('*');
+ const k=++loadN,q=t=>sb.from(t).select('*');
  const rs=await Promise.all([q('dp_pharmacies').order('name'),q('dp_profiles'),sb.from('dp_super_admins').select('user_id'),q('dp_pharmacy_members'),q('dp_patients'),q('dp_patient_images').order('created_at'),q('dp_vitals').order('taken_at'),q('dp_alerts').order('created_at'),q('dp_patient_shares'),q('dp_audit_log').order('at',{ascending:false}).limit(2000),q('dp_patient_accounts'),q('dp_pharmacy_status_log').order('at',{ascending:false}),q('dp_orgs').order('name'),q('dp_org_services').order('name'),sb.rpc('dp_conseillers'),sb.rpc('dp_rdv_list'),loadPwReq(),sb.rpc('dp_rdv_counts')]);
+ if(k!==loadN)return false;
  const bad=rs.find(r=>r&&r.error);if(bad)throw bad.error;
  const [ph,pr,sa,mb,pt,im,vi,al,sh,lg,ac,sl,og,os,co,rv,,ct]=rs.map(r=>(r&&r.data)||[]);
  S.ph=ph.map(f=>({id:f.id,name:f.name,city:f.city||'',tel:f.tel||'',whatsapp:f.whatsapp||'',adresse:f.adresse||'',email:f.email||'',horaires:f.horaires||'',active:f.active!==false,thresholds:f.thresholds,recontrole:f.recontrole}));
- S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;S.cnt=cntMap(ct);await mSign(rv);S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
+ S.orgs=og;S.services=os;S.couns=co;S.rdv=rv;S.cnt=cntMap(ct);await mSign(rv);if(k!==loadN)return false;S.statusLog=sl;S.accounts=new Set(ac.map(a=>a.patient_id));S.mine=(ac.find(a=>a.user_id===S.me)||{}).patient_id||null;
  S.profiles=Object.fromEntries(pr.map(x=>[x.id,x]));
  S.admin=sa.some(x=>x.user_id===S.me);
  S.members=mb;
- const urls=await signMany([...pt.map(x=>x.photo_path).filter(Boolean),...im.map(x=>x.path)]);
- S.patients=pt.map(r=>({id:r.id,num:r.num||'',ph:r.pharmacy_id,nom:r.nom,prenom:r.prenom,sexe:r.sexe,dob:r.dob||'',age:str(r.age),tel:r.tel||'',cin:r.cin||'',passeport:r.passeport||'',adresse:r.adresse||'',urgNom:r.urg_nom||'',urgLien:r.urg_lien||'',urgTel:r.urg_tel||'',presc:r.presc||'',struct:r.struct||'',visite:r.visite||'',terr:r.terr||{},autre:r.autre||'',allergies:r.allergies||[],photoPath:r.photo_path||null,photo:r.photo_path?(urls[r.photo_path]||''):'',images:im.filter(i=>i.patient_id===r.id).map(i=>({id:i.id,path:i.path,src:urls[i.path]||'',label:i.label||'',date:i.created_at,by:i.by_name||''})),created:r.created_at,by:''}));
+ const urls=await signMany([...pt.map(x=>x.photo_path).filter(Boolean),...im.map(x=>x.path)]);if(k!==loadN)return false;
+ S.patients=pt.map(r=>({id:r.id,num:r.num||'',ph:r.pharmacy_id,nom:r.nom,prenom:r.prenom,sexe:r.sexe,dob:r.dob||'',age:str(r.age),tel:r.tel||'',cin:r.cin||'',passeport:r.passeport||'',adresse:r.adresse||'',urgNom:r.urg_nom||'',urgLien:r.urg_lien||'',urgTel:r.urg_tel||'',presc:r.presc||'',struct:r.struct||'',visite:r.visite||'',terr:r.terr||{},autre:r.autre||'',allergies:r.allergies||[],photoPath:r.photo_path||null,photo:r.photo_path?(urls[r.photo_path]||''):'',images:im.filter(i=>i.patient_id===r.id).map(i=>({id:i.id,path:i.path,src:urls[i.path]||'',label:i.label||'',date:i.created_at,by:i.by_name||''})),created:r.created_at,upd:r.updated_at,by:''}));
  S.vitals=vi.map(r=>({id:r.id,pid:r.patient_id,date:r.taken_at,poids:str(r.poids),taille:str(r.taille),sys:str(r.sys),dia:str(r.dia),pouls:str(r.pouls),gly:str(r.gly),ctx:r.ctx||'jeun',temp:str(r.temp),notes:r.notes||'',by:r.by_name||''}));
  S.alerts=al.map(r=>({id:r.id,pid:r.patient_id,vid:r.vital_id,date:r.created_at,type:r.type,level:r.level,value:r.value||'',msg:r.msg||'',status:r.status,comment:r.comment||''}));
  S.shares=sh.map(r=>({id:r.id,pid:r.patient_id,from:r.from_pharmacy,to:r.to_pharmacy,motif:r.motif||'',access:r.access,date:ymd(r.created_at),exp:r.expires||'',revoked:r.revoked}));
@@ -477,7 +482,35 @@ async function load(){
  if(S.admin&&!mine.length)S.cur='all';
  if(isClient()){const p=S.patients.find(x=>x.id===S.mine);S.cur=p?p.ph:null}
  applySet();if(!isClient())save();
+ syncAt=Date.now();return true;
 }
+/* Listes à jour sans recharger la page : quelques lignes suffisent à savoir si un collègue a ajouté ou modifié
+   quelque chose ; tout n'est relu que dans ce cas. SIG évite de relire en boucle si les deux côtés ne peuvent pas concorder. */
+let syncAt=0,SIG='',polling=false;
+const LIVE=['tableau','patients','alertes'];
+const syncHtml=()=>syncAt?'Liste à jour à '+fhm(syncAt):'';
+const liveOk=()=>!document.hidden&&session&&S.me&&!busy&&LIVE.includes(view)&&$('#auth').hidden&&$('#sheet').hidden&&!isClient()&&!isCouns();
+const sigLocal=()=>[S.patients.length,S.patients.reduce((m,p)=>p.upd>m?p.upd:m,''),S.vitals.length,S.alerts.filter(a=>a.status!=='traitée').length,S.shares.filter(s=>!s.revoked).length].join('|');
+async function sigRemote(){
+ const c=(t,f)=>f(sb.from(t).select('id',{count:'exact',head:true})),rs=await Promise.all([sb.from('dp_patients').select('updated_at',{count:'exact'}).order('updated_at',{ascending:false}).limit(1),c('dp_vitals',q=>q),c('dp_alerts',q=>q.neq('status','traitée')),c('dp_patient_shares',q=>q.eq('revoked',false))]);
+ const bad=rs.find(r=>r.error);if(bad)throw bad.error;
+ return [rs[0].count,(rs[0].data[0]||{}).updated_at||'',...rs.slice(1).map(r=>r.count)].join('|');
+}
+async function listPoll(){
+ if(polling||!liveOk())return;polling=true;
+ try{
+  const sig=await sigRemote();
+  if(sig!==sigLocal()&&sig!==SIG){
+   if(!liveOk())return;
+   if(!await load())return;
+   SIG=sig;
+   if(liveOk()){const i=document.activeElement,f=i&&i.id==='pq'?[i.selectionStart,i.selectionEnd]:null,y=scrollY;render();scrollTo(0,y);if(f){const n=$('#pq');n.focus({preventScroll:true});n.setSelectionRange(...f)}}
+  }else{syncAt=Date.now();const el=$('#psync');if(el)el.textContent=syncHtml()}
+ }catch(e){console.error(e)}finally{polling=false}
+}
+setInterval(listPoll,20000);
+document.addEventListener('visibilitychange',listPoll);
+window.addEventListener('online',listPoll);
 // Demandes « mot de passe oublié » : un échec ici ne doit pas empêcher d'ouvrir l'application
 async function loadPwReq(){const {data,error}=await sb.from('dp_password_requests').select('*').order('requested_at');if(error)console.error(error);else S.pwReq=data||[]}
 async function pwPoll(){if(document.hidden||!session||isClient()||!managedPh().length)return;await loadPwReq();const el=$('#pwreq');if(el)el.innerHTML=pwReqCard()}
@@ -570,7 +603,7 @@ const chartRO=new ResizeObserver(es=>es.forEach(e=>drawChart(e.target)));
 const lvColor=l=>['#15803d','#b45309','#dc2626','#7c3aed'][Math.max(0,l)];
 
 /* ---------- état de vue ---------- */
-let view='tableau',curPid=null,mesPid=null,F=null,step=0,editing=false,ptab='own',pq='',pf='',atab='open',ctab='ta';
+let view='tableau',curPid=null,mesPid=null,F=null,step=0,editing=false,ptab='own',pq='',pf='',psort='date',atab='open',ctab='ta';
 const VIEWS=['tableau','patients','alertes','reglages','nouveau','mesure','messages','agenda','liste','annuaire'];
 
 /* ---------- vues ---------- */
@@ -647,7 +680,7 @@ function patShown(){
  if(q)list=list.filter(p=>(pName(p)+' '+p.nom+' '+p.prenom+' '+p.num+' '+p.tel+' '+(p.cin||'')+' '+(p.passeport||'')).toLowerCase().includes(q)||p.tel.replace(/\s/g,'').includes(q.replace(/\s/g,'')));
  const FL={hta:p=>p.terr.hta,diabete:p=>p.terr.diabete,grossesse:p=>p.terr.grossesse,agee:p=>(ageOf(p)??0)>=65,allergie:p=>p.allergies.length,alerte:p=>S.alerts.some(a=>a.pid===p.id&&a.status!=='traitée'&&a.level>=2)};
  if(pf)list=list.filter(FL[pf]);
- return list.slice().sort((a,b)=>a.nom.localeCompare(b.nom));
+ return list.slice().sort((a,b)=>psort==='nom'?a.nom.localeCompare(b.nom):new Date(b.created)-new Date(a.created));
 }
 function vPatients(){
  const list=patShown();
@@ -655,12 +688,14 @@ function vPatients(){
  ${S.cur!=='all'?`<div class="tabs"><button class="chip ${ptab==='own'?'on':''}" data-ptab="own">Nos patients (${own().length})</button><button class="chip ${ptab==='shared'?'on':''}" data-ptab="shared">Partagés avec nous (${shared().length})</button></div>`:''}
  <label>Rechercher<input id="pq" type="search" placeholder="Nom, téléphone ou n° de dossier" value="${esc(pq)}" autocomplete="off"></label>
  <div class="tabs">${[['','Tous'],['alerte','Alerte ouverte'],['hta','HTA'],['diabete','Diabète'],['grossesse','Grossesse'],['agee','65 ans et +'],['allergie','Allergie']].map(([k,l])=>`<button class="chip ${pf===k?'on':''}" data-pf="${k}">${l}</button>`).join('')}</div>
+ <div class="head"><div class="tabs sm" role="group" aria-label="Ordre de la liste">${[['date','Derniers enregistrés'],['nom','Nom de A à Z']].map(([k,l])=>`<button class="chip ${psort===k?'on':''}" data-psort="${k}" aria-pressed="${psort===k}">${l}</button>`).join('')}</div><small class="mut" id="psync">${syncHtml()}</small></div>
  ${waBar('pt',list.length,'patient')}
  <div class="list" id="plist">${list.map(pRow).join('')||'<p class="empty">Aucun patient ne correspond.</p>'}</div>`;
 }
+const mesTxt=v=>[num(v.sys)!=null&&num(v.dia)!=null?'TA '+esc(v.sys)+'/'+esc(v.dia):'',num(v.gly)!=null?'glycémie '+fr(num(v.gly))+' g/L':''].filter(Boolean).map(x=>' · '+x).join('');
 function pRow(p){
  const lv=lastV(p.id),l=lv?vLevel(p,lv):-1,a=ageOf(p),sh=p.ph!==S.cur&&S.cur!=='all';
- return `<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}${p.allergies.length?' <span class="lv lv2" title="Allergie">Allergie</span>':''}</b><small>${esc(p.num)} · ${p.sexe==='F'?'Femme':'Homme'}, ${a??'?'} ans${sh?' · partagé par '+esc(phName(p.ph)):''}${S.cur==='all'?' · '+esc(phName(p.ph)):''}</small><small>${lv?'TA '+esc(lv.sys)+'/'+esc(lv.dia)+' · glycémie '+fr(num(lv.gly))+' g/L · '+fdate(lv.date):'Aucune mesure'}</small></span>${l>=0?badge(l):''}</button>`;
+ return `<button class="item" data-pid="${p.id}">${avatar(p)}<span class="t"><b>${esc(pName(p))}${p.allergies.length?' <span class="lv lv2" title="Allergie">Allergie</span>':''}</b><small>${esc(p.num)} · ${p.sexe==='F'?'Femme':'Homme'}, ${a??'?'} ans${sh?' · partagé par '+esc(phName(p.ph)):''}${S.cur==='all'?' · '+esc(phName(p.ph)):''}</small><small>Enregistrement : <b class="dt">${fdate(p.created)} à ${fhm(p.created)}</b>${ymd(p.created)===today()?' <span class="tdy">Aujourd’hui</span>':''}</small><small>${lv?'Dernière mesure : '+fdate(lv.date)+mesTxt(lv):'Aucune mesure'}</small></span>${l>=0?badge(l):''}</button>`;
 }
 function vPatient(){
  const p=S.patients.find(x=>x.id===curPid);
@@ -688,6 +723,7 @@ function vPatient(){
   <div><p class="note">Contact d’urgence</p><b>${esc(p.urgNom||'—')}</b>${p.urgLien?` <span class="mut">(${esc(p.urgLien)})</span>`:''}<br>${esc(p.urgTel||'')}</div>
   <div><p class="note">Prescripteur</p><b>${esc(p.presc||'—')}</b></div>
   <div><p class="note">Structure d’origine</p><b>${esc(p.struct||'—')}</b></div>
+  <div><p class="note">Enregistrement</p><b>${fdate(p.created)} à ${fhm(p.created)}</b></div>
   <div><p class="note">Date de visite</p><b>${p.visite?fdate(parseYmd(p.visite)):'—'}</b></div>
   <div><p class="note">Pharmacie</p><b>${esc(phName(p.ph))}</b></div>
  </div></section>
@@ -2065,7 +2101,7 @@ function render(top){
  document.querySelectorAll('.chart').forEach(el=>{chartRO.observe(el);drawChart(el)});
  if(top)window.scrollTo(0,0);
 }
-function go(v){if(v==='nouveau'){startNew()}if(location.hash.slice(1)===v){view=v;render(true)}else location.hash=v}
+function go(v){if(v==='nouveau'){startNew()}if(location.hash.slice(1)===v){view=v;render(true);listPoll()}else location.hash=v}
 function openP(pid){const p=S.patients.find(x=>x.id===pid);curPid=pid;if(p&&p.ph!==S.cur&&S.cur!=='all'){log(p,'consultation du dossier partagé');save()}view='patient';render(true)}
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
@@ -2074,7 +2110,7 @@ const closeSheet=()=>{$('#sheet').hidden=true;rfClear();if(MV){vStop();$('#panel
 function shrink(file,mx=640){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=mx,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.78))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
 
 /* ---------- événements ---------- */
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true);if(h==='messages')msgPoll()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)){if(h==='nouveau'&&view!=='nouveau')startNew();if(h==='mesure'&&view!=='mesure'&&!mesPid)mesPid=null;view=h;render(true);if(h==='messages')msgPoll();listPoll()}});
 $('#selPh').addEventListener('change',e=>{S.cur=e.target.value;applySet();SD=null;ptab='own';NW=null;save();if(view==='patient'||view==='nouveau'||view==='mesure')view=view==='patient'?'patients':view;mesPid=null;render(true)});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){VW=null;closeSheet()}});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.acc;if(k){e.target.open?AOPEN.add(k):AOPEN.delete(k)}},true);
@@ -2111,8 +2147,8 @@ document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
  const pe=e.target.closest('[data-pid]');if(pe&&!e.target.closest('[data-act]')&&!e.target.closest('a')){openP(pe.dataset.pid);return}
  const st=e.target.closest('[data-stab]');if(st){stab=st.dataset.stab;const keep={s:$('#simSys')?.value,d:$('#simDia')?.value,g:$('#simGly')?.value,c:$('#simCtx')?.value};render();if($('#simSys')){$('#simSys').value=keep.s||'';$('#simDia').value=keep.d||'';$('#simGly').value=keep.g||'';$('#simCtx').value=keep.c||'jeun';refreshSeuils()}return}
- const tb=e.target.closest('[data-ptab],[data-pf],[data-atab],[data-ctab]');
- if(tb){if(tb.dataset.ptab)ptab=tb.dataset.ptab;if(tb.dataset.pf!=null)pf=tb.dataset.pf;if(tb.dataset.atab)atab=tb.dataset.atab;if(tb.dataset.ctab)ctab=tb.dataset.ctab;render();return}
+ const tb=e.target.closest('[data-ptab],[data-psort],[data-pf],[data-atab],[data-ctab]');
+ if(tb){if(tb.dataset.ptab)ptab=tb.dataset.ptab;if(tb.dataset.psort)psort=tb.dataset.psort;if(tb.dataset.pf!=null)pf=tb.dataset.pf;if(tb.dataset.atab)atab=tb.dataset.atab;if(tb.dataset.ctab)ctab=tb.dataset.ctab;render();return}
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,id=b.dataset.id;
  if(act!=='mesure'||b.tagName==='A')e.preventDefault();

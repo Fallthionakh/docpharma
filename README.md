@@ -9,6 +9,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - Constantes : poids, taille, IMC, tension, glycémie, pouls, température, avec alerte en couleur selon l'âge et l'état. Seuils modifiables dans l'application.
 - Messagerie : le client patient écrit à sa pharmacie, l'appelle ou ouvre WhatsApp ; les professionnels s'écrivent entre eux ; envoi ciblé ou groupé.
 - Rendez-vous : agenda de la pharmacie avec rappels, annuaire des organisations de santé, demande de rendez-vous à un conseiller, pour soi ou pour un proche.
+- Liste des patients : date et heure d'enregistrement de chaque dossier, distinctes de la date de la dernière mesure ; derniers enregistrés en premier, ou par nom. L'accueil, la liste et les alertes se mettent à jour seuls (contrôle toutes les 20 s).
 - Tableau de bord : alertes à traiter, patients à recontrôler, graphiques.
 
 ## Fonctionnement
