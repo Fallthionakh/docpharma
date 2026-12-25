@@ -218,7 +218,7 @@ th{color:var(--mut);font-weight:700}
 .dest{display:grid;gap:8px;max-height:340px;overflow-y:auto;padding:2px}
 .dest .ck{font-weight:600}.dest .ck span{display:grid}.dest .ck small{font-weight:500;color:var(--mut)}
 .phi{flex-wrap:wrap}.phi .t{min-width:200px}.lvx{background:var(--mut)}.alrt .lv{flex:none}.cap::first-letter{text-transform:uppercase}.fs{border:0;margin:0;padding:0;display:grid;gap:6px}.fs legend{font-weight:600;font-size:14px;padding:0}.nav .sm{display:none}@media(max-width:899px){.nav{grid-template-columns:repeat(6,1fr)}.nav.two{grid-template-columns:repeat(3,1fr)}.nav .lg{display:none}.nav .sm{display:inline}}@media(max-width:420px){.nav a{font-size:11px}.nav.two a{font-size:12px}}.rfl{display:grid;gap:8px;justify-items:start}.rfl audio{height:44px;width:min(260px,100%)}.sheet .tray span.apv{cursor:default}[hidden]{display:none!important}
-.wab{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}.wad{max-height:230px}.wap{display:grid;gap:4px;background:var(--soft);border-radius:14px;padding:12px 14px}.wap p{white-space:pre-wrap;overflow-wrap:anywhere}
+.wab{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;font-weight:600}.wad{max-height:230px}.wap{display:grid;gap:4px;background:var(--soft);border-radius:14px;padding:12px 14px}.wap p{white-space:pre-wrap;overflow-wrap:anywhere}
 .waq{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;min-height:40px}.waq .t{flex:1;overflow-wrap:anywhere}
 /* agenda du service */
 .pst,:root .alrt .lv{color:color-mix(in srgb,var(--k) 78%,var(--ink));background:color-mix(in srgb,var(--k) 15%,var(--card))}
@@ -1284,13 +1284,14 @@ function nOptHtml(){
 const nBtn=()=>{const n=NW.sel.size;return `${ic('send')}Envoyer${n?` à ${n} destinataire${n>1?'s':''}`:''}`};
 function vNewMsg(){
  return `<div class="row"><button class="btn s" data-act="ncancel">${ic('back')}Messages</button></div><h1>Nouveau message</h1>
- <section class="card"><h2>À qui ?</h2>${canPt()?`<div class="tabs"><button class="chip ${NW.to==='pt'?'on':''}" data-act="nto" data-id="pt">Patients</button><button class="chip ${NW.to==='staff'?'on':''}" data-act="nto" data-id="staff">Professionnels</button></div>`:''}
+ ${visible().length&&!curOff()?`<section class="card"><h2>Patients, par téléphone</h2><p class="note">Même sans accès à DOCPHARMA. Vous choisissez les patients à l’étape suivante.</p>${waBtns('all')}</section>`:''}
+ <section class="card"><h2>${visible().length&&!curOff()?'Dans DOCPHARMA, à qui ?':'À qui ?'}</h2>${canPt()?`<div class="tabs"><button class="chip ${NW.to==='pt'?'on':''}" data-act="nto" data-id="pt">Patients</button><button class="chip ${NW.to==='staff'?'on':''}" data-act="nto" data-id="staff">Professionnels</button></div>`:''}
  <label>Rechercher<input id="nq" type="search" value="${esc(NW.q)}" autocomplete="off"></label>
  ${NW.to==='pt'?`<div class="tabs">${NFL.map(([k,l])=>`<button class="chip ${NW.f===k?'on':''}" data-act="nfl" data-id="${k}">${l}</button>`).join('')}</div>`:''}
  <div class="row"><button class="btn s" data-act="nall">Tout sélectionner</button><button class="btn s" data-act="nnone">Tout désélectionner</button></div>
  <div class="dest" id="nlist">${nListHtml()}</div></section>
  <section class="card"><h2>Message</h2><div class="list" id="nopt">${nOptHtml()}</div><label>Texte<textarea id="nbody" maxlength="2000" rows="5">${esc(NW.body)}</textarea></label><div class="tray" data-key="new">${trayHtml('new')}</div><div class="mtw" data-key="new">${toolsHtml('new','')}</div>
- <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button>${NW.to==='pt'?`<button class="btn wa" data-act="wag" data-id="new">${ic('msg')}Plutôt par WhatsApp</button>`:''}</div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p>${keepNote()}</section>`;
+ <div class="row"><button class="btn p" id="nsend" data-act="nsend">${nBtn()}</button>${NW.to==='pt'?`<button class="btn" data-act="smg" data-id="new">${ic('msg')}Plutôt par SMS</button><button class="btn wa" data-act="wag" data-id="new">${ic('msg')}Plutôt par WhatsApp</button>`:''}</div><p class="note">Un message envoyé ne peut être ni modifié ni supprimé.</p>${keepNote()}</section>`;
 }
 const nRefresh=()=>{const o=$('#nopt'),b=$('#nsend');if(o)o.innerHTML=nOptHtml();if(b)b.innerHTML=nBtn()};
 const mBottom=()=>{const b=$('#mbub');if(b)b.scrollTop=b.scrollHeight};
@@ -1513,26 +1514,30 @@ function rdvTellHtml(){
  const L=rdvTold();if(!L.length)return '';
  return `<section class="card"><div class="head"><h2>Patients à prévenir</h2><span class="mut">${L.length}</span></div><p class="note">Le rappel est arrivé et le patient ne l’a pas encore marqué comme vu dans son espace.</p>${waBar('told',L.length,'patient')}<div class="list">${L.map(r=>{const p=S.patients.find(x=>x.id===r.patient_id),k=remDue(r);return `<div class="alrt" style="--c:var(--warn)"><div class="row" style="justify-content:space-between"><b>${esc(pName(p))}</b><span class="lv lv1">${inDays(daysTo(r.day))}</span></div><p>${r.status==='fixe'?'':'À prendre avant : '}${esc(rdvWhen(r))}${rdvPlace(r)?' · '+esc(rdvPlace(r)):''}</p><div class="row">${rdvWa(r,p)}${p.tel?`<a class="btn s" href="tel:${esc(p.tel.replace(/\s/g,''))}">${ic('phone')}Appeler</a>`:''}${canEdit(p)?`<button class="btn s p" data-act="rack" data-id="${r.id}|${k}">${ic('check')}Patient prévenu</button>`:''}</div></div>`}).join('')}</div></section>`;
 }
-/* ---------- WhatsApp groupé : une conversation après l'autre ----------
+/* ---------- WhatsApp et SMS groupés : une conversation après l'autre ----------
    WhatsApp n'autorise pas un site à envoyer seul : on ouvre chaque conversation avec son texte prêt, la personne appuie sur Envoyer.
+   SMS : même principe avec la messagerie du téléphone. Pas de SMS à plusieurs numéros à la fois : chacun pourrait voir les autres.
    Le texte proposé ne cite ni maladie, ni service, ni motif : le téléphone peut être partagé. */
 let WA=null;
 const waTel=v=>{const n=waNorm(v);return n&&!/^221(?!7\d{8}$)/.test(n)?n:''};
-const waBar=(src,n,what)=>n&&!curOff()?`<div class="wab"><span class="mut">${n} ${what}${n>1&&what!=='rendez-vous'?'s':''}</span><button class="btn s wa" data-act="wag" data-id="${src}">${ic('msg')}WhatsApp groupé</button></div>`:'';
+const waBtns=src=>`<span class="row"><button class="btn s" data-act="smg" data-id="${src}">${ic('msg')}SMS groupé</button><button class="btn s wa" data-act="wag" data-id="${src}">${ic('msg')}WhatsApp groupé</button></span>`;
+const isSms=()=>WA.ch==='sms',chName=()=>isSms()?'SMS':'WhatsApp';
+const waBar=(src,n,what)=>n&&!curOff()?`<div class="wab"><span class="mut">${n} ${what}${n>1&&what!=='rendez-vous'?'s':''}</span>${waBtns(src)}</div>`:'';
 const waPat=p=>({k:'p'+p.id,n:pName(p),tel:p.tel,w:waTel(p.tel),ph:phName(S.cur==='all'?p.ph:S.cur),rdv:''});
 function waRdv(r){
- const o=(orgOf(r.org_id)||{}).name||r.lieu,at=o?', '+o:'',up=r.day&&r.day>=today(),k='r'+r.id;
+ const o=(orgOf(r.org_id)||{}).name||r.lieu,at=o?', '+o:'',up=r.day&&r.day>=today(),k='r'+r.id,sd=r.day?parseYmd(r.day).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'})+(r.heure?' à '+r.heure.replace(':','h'):''):'';
  if(r.is_counselor){
   const rdv=r.day&&r.status==='annule'?'du '+rdvWhen(r)+' est annulé'+at:up&&r.status==='fixe'?'est fixé au '+rdvWhen(r)+at:'';
   // Le conseiller ne voit pas le téléphone d'un patient qui a un compte
-  return {k,n:isExt(r)?r.patient_name:evName(r),tel:isExt(r)?r.proche_tel||'':'',w:isExt(r)?waTel(r.proche_tel):'',acc:!isExt(r),ph:'',rdv,co:true};
+  return {k,n:isExt(r)?r.patient_name:evName(r),tel:isExt(r)?r.proche_tel||'':'',w:isExt(r)?waTel(r.proche_tel):'',acc:!isExt(r),ph:'',rdv,srdv:rdv&&(r.status==='annule'?'du '+sd+' annulé':sd)+at,co:true};
  }
  const p=S.patients.find(x=>x.id===r.patient_id);if(!p)return null;
- return {...waPat(p),k,pk:'p'+p.id,ph:phName(p.ph),rdv:!up?'':r.status==='fixe'?'du '+rdvWhen(r)+at:r.status==='a_prendre'?'à prendre avant le '+longDay(r.day)+at:''};
+ return {...waPat(p),k,pk:'p'+p.id,ph:phName(p.ph),rdv:!up?'':r.status==='fixe'?'du '+rdvWhen(r)+at:r.status==='a_prendre'?'à prendre avant le '+longDay(r.day)+at:'',srdv:(r.status==='a_prendre'?'à prendre avant le ':'')+sd+at};
 }
 function waList(src){
  const ids=new Set(visible().map(p=>p.id)),al=f=>alertGroups(S.alerts.filter(a=>ids.has(a.pid)&&f(a)).sort((a,b)=>a.date<b.date?1:-1).slice(0,200)).map(g=>waPat(g.p)),rd=L=>L.map(waRdv).filter(Boolean);
  if(src==='pt')return patShown().map(waPat);
+ if(src==='all')return visible().sort((a,b)=>a.nom.localeCompare(b.nom)).map(waPat);
  if(src==='hot')return al(a=>a.status!=='traitée'&&a.level>=2);
  if(src==='al')return al(a=>(a.status==='traitée')===(atab!=='open'));
  if(src==='reco')return recontrole(visible()).map(x=>waPat(x.p));
@@ -1545,9 +1550,16 @@ function waList(src){
  if(src.startsWith('day|'))return rd(agDay(agAll(),src.slice(4)));
  return [];
 }
-const waText=x=>WA.tpl.replace(/\{(nom|pharmacie|rdv)\}/gi,(_,k)=>({nom:x.n,pharmacie:x.ph,rdv:x.rdv})[k.toLowerCase()]);
+const waText=x=>{const t=WA.tpl.replace(/\{(nom|pharmacie|rdv)\}/gi,(_,k)=>({nom:x.n,pharmacie:x.ph,rdv:isSms()?x.srdv:x.rdv})[k.toLowerCase()]);return isSms()?plain(t):t};
+const waHref=x=>isSms()?`href="sms:+${x.w}?body=${encodeURIComponent(waText(x))}"`:`href="https://wa.me/${x.w}?text=${encodeURIComponent(waText(x))}" target="_blank" rel="noopener"`;
+const SMS_END=' MERCI POUR VOTRE CONFIANCE';
+function waTpl(src,R,co,ch){
+ const sms=ch==='sms',pass=src==='hot'||src==='reco'||src==='al'&&atab==='open';
+ if(R)return sms?co?`DOCPHARMA: {nom}, RDV {rdv}. Infos: ${SMS_INFO}.`+SMS_END:'{pharmacie}: {nom}, RDV {rdv}.'+SMS_END:co?'Bonjour {nom}, votre rendez-vous {rdv}.':'Bonjour {nom}, {pharmacie} vous rappelle votre rendez-vous {rdv}.';
+ return co?'Bonjour {nom}, ':pass?'Bonjour {nom}, {pharmacie} vous invite à passer à la pharmacie.'+(sms?SMS_END:''):'Bonjour {nom}, {pharmacie} vous informe : ';
+}
 const waLeft=()=>WA.q.filter(x=>!WA.done.has(x.k));
-function waOpen(src){
+function waOpen(src,ch){
  let L=waList(src);
  if(src==='new'&&!L.length){toast('Choisissez au moins un destinataire.');return}
  // Texte avec la date seulement si chaque ligne en a une ; sinon un même patient n'apparaît qu'une fois
@@ -1556,49 +1568,50 @@ function waOpen(src){
  const ok=L.filter(x=>x.w),co=L.some(x=>x.co);
  const typed=src==='new'?NW.body.trim():'';
  WA={L:ok,ko:L.filter(x=>!x.w),R:R&&ok.length>0,sel:new Set(ok.map(x=>x.k)),q:[],done:new Set(),
-  tpl:typed||(R&&ok.length?co?'Bonjour {nom}, votre rendez-vous {rdv}.':'Bonjour {nom}, {pharmacie} vous rappelle votre rendez-vous {rdv}.':co?'Bonjour {nom}, ':src==='hot'||src==='reco'||src==='al'&&atab==='open'?'Bonjour {nom}, {pharmacie} vous invite à passer à la pharmacie.':'Bonjour {nom}, {pharmacie} vous informe : ')};
+  ch,tpl:typed||waTpl(src,R&&ok.length>0,co,ch)};
  waForm();
 }
 function waForm(){
  const n=WA.L.length,k=WA.ko.filter(x=>!x.acc),a=WA.ko.length-k.length;
- sheet(`<h2>WhatsApp groupé</h2>${n?`<div class="row"><b id="wan" style="flex:1"></b><button class="btn s" data-act="waall">Tout cocher</button><button class="btn s" data-act="wanone">Tout décocher</button></div>
- <div class="dest wad">${WA.L.map(x=>`<label class="ck"><input type="checkbox" data-wa="${esc(x.k)}" ${WA.sel.has(x.k)?'checked':''}><span>${esc(x.n)}<small>${esc(x.tel)}${WA.R?' · '+esc(x.rdv):''}</small></span></label>`).join('')}</div>`:'<p class="empty">Personne dans cette liste n’a de numéro WhatsApp utilisable.</p>'}
+ sheet(`<h2>${chName()} groupé</h2>${n?`<div class="row"><b id="wan" style="flex:1"></b><button class="btn s" data-act="waall">Tout cocher</button><button class="btn s" data-act="wanone">Tout décocher</button></div>
+ <div class="dest wad">${WA.L.map(x=>`<label class="ck"><input type="checkbox" data-wa="${esc(x.k)}" ${WA.sel.has(x.k)?'checked':''}><span>${esc(x.n)}<small>${esc(x.tel)}${WA.R?' · '+esc(isSms()?x.srdv:x.rdv):''}</small></span></label>`).join('')}</div>`:'<p class="empty">Personne dans cette liste n’a de numéro de mobile utilisable.</p>'}
  ${k.length?`<details><summary class="note" style="cursor:pointer">${k.length} sans numéro de mobile utilisable</summary><p class="note">${k.map(x=>esc(x.n)+(x.tel?' ('+esc(x.tel)+')':'')).join(', ')}</p></details>`:''}
  ${a?`<p class="note">${a>1?a+' patients ont':'Un patient a'} un compte DOCPHARMA : écrivez-${a>1?'leur':'lui'} dans la discussion, vous ne voyez pas ${a>1?'leur':'son'} téléphone.</p>`:''}
  ${n?`<label>Message<textarea id="wat" rows="5" maxlength="1500">${esc(WA.tpl)}</textarea></label>
  <p class="note">${WA.R?'<b>{nom}</b> et <b>{rdv}</b> sont remplacés':'<b>{nom}</b> est remplacé'} pour chaque personne. N’écrivez ni maladie, ni résultat, ni motif : le téléphone peut être partagé.</p>
- <div class="wap"><small class="mut">Aperçu</small><p id="wapv"></p></div>
- <p class="note">WhatsApp ne permet pas l’envoi en un seul clic : les conversations s’ouvrent l’une après l’autre, message déjà écrit, et vous appuyez sur Envoyer. Évitez les longues listes de messages identiques, WhatsApp peut bloquer votre numéro.</p>`:''}
- <div class="row"><button class="btn" data-act="close">Fermer</button>${n?`<button class="btn wa" id="wago" data-act="wastart">${ic('msg')}Commencer</button>`:''}</div>`);
+ <div class="wap"><small class="mut">Aperçu</small><p id="wapv"></p><small class="mut" id="wasms"></small></div>
+ ${isSms()?`${matchMedia('(pointer:fine)').matches?`<p class="soon">${ic('warn')}<span>À faire depuis votre téléphone : un ordinateur n’envoie pas de SMS, sauf s’il est relié à un téléphone.</span></p>`:''}<p class="note">Votre messagerie s’ouvre pour une personne à la fois, message déjà écrit, et vous appuyez sur Envoyer. Les SMS partent avec votre numéro et votre forfait. Les accents sont retirés pour tenir dans moins de SMS.</p>`:`<p class="note">WhatsApp ne permet pas l’envoi en un seul clic : les conversations s’ouvrent l’une après l’autre, message déjà écrit, et vous appuyez sur Envoyer. Évitez les longues listes de messages identiques, WhatsApp peut bloquer votre numéro.</p>`}`:''}
+ <div class="row"><button class="btn" data-act="close">Fermer</button>${n?`<button class="btn ${isSms()?'p':'wa'}" id="wago" data-act="wastart">${ic('msg')}Commencer</button>`:''}</div>`);
  if(document.activeElement)document.activeElement.blur();$('#panel').scrollTop=0;if(n)waSync();
 }
 function waSync(){
  const n=WA.sel.size,x=WA.L.find(x=>WA.sel.has(x.k));
  $('#wan').textContent=`${n} sur ${WA.L.length} choisi${n>1?'s':''}`;$('#wago').disabled=!n;$('#wapv').textContent=x?waText(x):'Cochez au moins une personne.';
+ if(isSms()){const K=WA.L.filter(y=>WA.sel.has(y.k)).map(y=>smsCount(waText(y)).k),t=K.reduce((a,b)=>a+b,0);$('#wasms').textContent=x?`${smsCount(waText(x)).n} caractères · ${t} SMS au total${Math.max(...K)>1?', certains messages comptent pour plusieurs SMS : raccourcissez-les':''}`:''}
 }
 function waRun(){
  const T=WA.q.length,D=WA.done.size,x=waLeft().find(x=>!WA.skip.has(x.k))||waLeft()[0];
  const row=y=>`<div class="waq"><span class="t">${esc(y.n)}</span>${WA.done.has(y.k)?`<span class="sts lv0">Ouvert</span><button class="btn s" data-act="waredo" data-id="${esc(y.k)}">Reprendre</button>`:WA.skip.has(y.k)?`<span class="sts lvx">Passé</span>`:x===y?'<span class="sts lv1">En cours</span>':''}</div>`;
- sheet(`<h2>WhatsApp groupé</h2><div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span class="tr"><i style="width:${D/T*100}%"></i></span><b>${D} sur ${T}</b></div>
+ sheet(`<h2>${chName()} groupé</h2><div class="bar" style="grid-template-columns:minmax(0,1fr) auto"><span class="tr"><i style="width:${D/T*100}%"></i></span><b>${D} sur ${T}</b></div>
  ${x?`<div class="wap"><b>${esc(x.n)}</b><small class="mut">${esc(x.tel)}</small><p>${esc(waText(x))}</p></div>
- <a class="btn wa" data-wago="${esc(x.k)}" href="https://wa.me/${x.w}?text=${encodeURIComponent(waText(x))}" target="_blank" rel="noopener">${ic('msg')}Ouvrir WhatsApp</a>
- <p class="note">Dans WhatsApp, appuyez sur Envoyer, puis revenez ici : la personne suivante sera prête.</p>`:`<p class="soon">${ic('check')}Toutes les conversations ont été ouvertes. DOCPHARMA ne peut pas savoir si chaque message a bien été envoyé : vérifiez dans WhatsApp en cas de doute.</p>`}
+ <a class="btn ${isSms()?'p':'wa'}" data-wago="${esc(x.k)}" ${waHref(x)}>${ic('msg')}${isSms()?'Ouvrir ma messagerie':'Ouvrir WhatsApp'}</a>
+ <p class="note">Dans ${isSms()?'votre messagerie':'WhatsApp'}, appuyez sur Envoyer, puis revenez ici : la personne suivante sera prête.</p>`:`<p class="soon">${ic('check')}Toutes les conversations ont été ouvertes. DOCPHARMA ne peut pas savoir si chaque message a bien été envoyé : vérifiez dans ${isSms()?'votre messagerie':'WhatsApp'} en cas de doute.</p>`}
  <div class="dayl">${WA.q.map(row).join('')}</div>
  <div class="row">${x?`<button class="btn" data-act="wastop">Arrêter</button>${waLeft().length>1?`<button class="btn" data-act="waskip" data-id="${esc(x.k)}">Passer</button>`:''}`:'<button class="btn p" data-act="wastop">Terminer</button>'}</div>`);
  waKeep();
 }
 // Sur téléphone, le navigateur peut recharger la page au retour de WhatsApp : on garde de quoi reprendre (identifiants, sans nom ni numéro)
-const waKeep=()=>{try{sessionStorage.setItem('dp-wa',JSON.stringify({me:S.me,cur:S.cur,tpl:WA.tpl,q:WA.q.map(x=>x.k),done:[...WA.done],skip:[...WA.skip]}))}catch(e){}};
+const waKeep=()=>{try{sessionStorage.setItem('dp-wa',JSON.stringify({me:S.me,cur:S.cur,ch:WA.ch,tpl:WA.tpl,q:WA.q.map(x=>x.k),done:[...WA.done],skip:[...WA.skip]}))}catch(e){}};
 function waStop(){WA=null;try{sessionStorage.removeItem('dp-wa')}catch(e){}}
 function waResume(){
  let o=null;try{o=JSON.parse(sessionStorage.getItem('dp-wa')||'null')}catch(e){}
  if(!o)return;if(o.me!==S.me||o.cur!==S.cur||isClient()||curOff()){waStop();return}
  const q=o.q.map(k=>{if(k[0]==='p'){const p=S.patients.find(x=>'p'+x.id===k);return p&&waPat(p)}const r=S.rdv.find(x=>'r'+x.id===k);return r&&waRdv(r)}).filter(x=>x&&x.w);
  if(!q.length){waStop();return}
- WA={L:q,ko:[],tpl:o.tpl,q,done:new Set(o.done.filter(k=>q.some(x=>x.k===k))),skip:new Set(o.skip)};waRun();
+ WA={L:q,ko:[],ch:o.ch||'wa',tpl:o.tpl,q,done:new Set(o.done.filter(k=>q.some(x=>x.k===k))),skip:new Set(o.skip)};waRun();
 }
 function waAct(act,id){
- if(act==='wag'){if(WA&&WA.q.length&&waLeft().length){waRun();toast('Envoi en cours : terminez-le, ou touchez Arrêter.');return true}waOpen(id);return true}
+ if(act==='wag'||act==='smg'){if(WA&&WA.q.length&&waLeft().length){waRun();toast('Envoi en cours : terminez-le, ou touchez Arrêter.');return true}waOpen(id,act==='smg'?'sms':'wa');return true}
  if(act==='waall'||act==='wanone'){WA.sel=new Set(act==='waall'?WA.L.map(x=>x.k):[]);document.querySelectorAll('[data-wa]').forEach(c=>{c.checked=act==='waall'});waSync();return true}
  if(act==='wastart'){if(!WA.tpl.trim()){toast('Écrivez un message.');$('#wat').focus();return true}if(/[:,]$/.test(WA.tpl.trim())){toast('Complétez votre message.');$('#wat').focus();return true}WA.q=WA.L.filter(x=>WA.sel.has(x.k));WA.done=new Set();WA.skip=new Set();if(WA.q.length)waRun();return true}
  if(act==='waskip'){WA.skip.add(id);if(waLeft().every(x=>WA.skip.has(x.k)))WA.skip=new Set([id]);waRun();return true}
@@ -1655,7 +1668,7 @@ function agGrid(L){
  if(!big)return grid;const m=addD(AG.d,-wd(AG.d));return `<div class="ags">${WD.map((_,i)=>agHead(addD(m,i),addD(m,i)===AG.d)).join('')}</div>${grid}`;
 }
 function agSelBar(){
- const n=AG.sel.size;return `<div class="selb" role="region" aria-label="Sélection"><b>${n?n+(n>1?' choisis':' choisi'):'Touchez les rendez-vous'}</b><button class="btn s" data-act="asall">Tout ${{jour:'le jour',semaine:'la semaine',mois:'le mois'}[AG.v]}</button><button class="btn s p" data-act="abulk" data-id="move" ${n?'':'disabled'}>${ic('cal')}Reporter</button><button class="btn s wa" data-act="wag" data-id="sel" ${n?'':'disabled'}>${ic('msg')}WhatsApp</button><button class="btn s d" data-act="abulk" data-id="cancel" ${n?'':'disabled'}>Annuler les RDV</button><button class="btn s" data-act="asel">Fermer</button></div>`;
+ const n=AG.sel.size;return `<div class="selb" role="region" aria-label="Sélection"><b>${n?n+(n>1?' choisis':' choisi'):'Touchez les rendez-vous'}</b><button class="btn s" data-act="asall">Tout ${{jour:'le jour',semaine:'la semaine',mois:'le mois'}[AG.v]}</button><button class="btn s p" data-act="abulk" data-id="move" ${n?'':'disabled'}>${ic('cal')}Reporter</button><button class="btn s" data-act="smg" data-id="sel" ${n?'':'disabled'}>${ic('msg')}SMS</button><button class="btn s wa" data-act="wag" data-id="sel" ${n?'':'disabled'}>${ic('msg')}WhatsApp</button><button class="btn s d" data-act="abulk" data-id="cancel" ${n?'':'disabled'}>Annuler les RDV</button><button class="btn s" data-act="asel">Fermer</button></div>`;
 }
 function vAgSvc(){
  AG.d=AG.d||today();const wide=matchMedia('(min-width:900px)').matches;AG.v=AG.v||(wide?'semaine':'jour');if(AG.v==='semaine'&&!wide)AG.v='jour';
@@ -1745,7 +1758,7 @@ const rdvSheet=r=>sheet(`<h2>Rendez-vous</h2>${rdvCard(r)}<div class="row"><butt
 // Une date touchée : sa liste, et l’ajout
 function daySheet(d){
  const L=agDay(agAll(),d),n=cntOf(agSvc(),d);
- sheet(`<h2 class="cap">${longDay(d)}</h2><p>${capNote(agSvc(),d,0)}</p>${L.length?`<div class="dayl">${L.map(r=>`<button class="item" data-act="aev" data-id="${r.id}"><b>${r.heure?r.heure.replace(':','h'):'—'}</b><span class="t"><b>${esc(evName(r))}</b>${r.motif?`<small>${esc(r.motif)}</small>`:''}</span>${r.status==='fixe'&&d<today()?stHtml('lv1','À clôturer'):stHtml(RST[r.status][1],RST[r.status][0])}</button>`).join('')}</div>`:`<p class="empty">Aucun rendez-vous${n?' à votre nom':''} ce jour-là.</p>`}${L.length&&n>L.length?`<p class="note">Les autres rendez-vous du jour sont suivis par vos collègues.</p>`:''}<div class="row">${d>=today()?addBtn(d):''}${L.length?`<button class="btn wa" data-act="wag" data-id="day|${d}">${ic('msg')}WhatsApp groupé</button>`:''}<button class="btn" data-act="adayv" data-id="${d}">Ouvrir la journée</button><button class="btn" data-act="close">Fermer</button></div>`);
+ sheet(`<h2 class="cap">${longDay(d)}</h2><p>${capNote(agSvc(),d,0)}</p>${L.length?`<div class="dayl">${L.map(r=>`<button class="item" data-act="aev" data-id="${r.id}"><b>${r.heure?r.heure.replace(':','h'):'—'}</b><span class="t"><b>${esc(evName(r))}</b>${r.motif?`<small>${esc(r.motif)}</small>`:''}</span>${r.status==='fixe'&&d<today()?stHtml('lv1','À clôturer'):stHtml(RST[r.status][1],RST[r.status][0])}</button>`).join('')}</div>`:`<p class="empty">Aucun rendez-vous${n?' à votre nom':''} ce jour-là.</p>`}${L.length&&n>L.length?`<p class="note">Les autres rendez-vous du jour sont suivis par vos collègues.</p>`:''}<div class="row">${d>=today()?addBtn(d):''}${L.length?waBtns('day|'+d):''}<button class="btn" data-act="adayv" data-id="${d}">Ouvrir la journée</button><button class="btn" data-act="close">Fermer</button></div>`);
 }
 function agAct(act,id){
  if(act==='lst'){LS.st=id;lsUpd();return true}
