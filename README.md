@@ -40,6 +40,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - **Conservation : 3 mois.** Ensuite, textes et fichiers sont effacés définitivement, à la première ouverture de l'application par n'importe quel compte (`008_messagerie_conservation.sql`, fonction Edge `dp-msg-purge`, source dans `supabase/functions/msg-purge`). Les utilisateurs en sont informés dans la messagerie, avec un rappel 14 jours avant, et peuvent télécharger une discussion sur leur appareil.
 - Pharmacie suspendue : messages relisibles, envoi fermé, sauf de l'équipe vers le super admin.
 - Bouton WhatsApp : numéro WhatsApp de la pharmacie (Réglages), sinon son téléphone si c'est un mobile sénégalais. Ces échanges passent par WhatsApp et ne sont pas enregistrés dans DOCPHARMA.
+- **WhatsApp groupé** : bouton au-dessus de chaque liste de patients ou de rendez-vous (patients et filtres, accueil, alertes, rendez-vous, agenda et liste du conseiller, nouveau message). On coche les personnes, on écrit un texte avec `{nom}`, `{pharmacie}`, `{rdv}`, puis les conversations s'ouvrent l'une après l'autre avec le message prêt : WhatsApp ne permet pas à un site d'envoyer seul. L'avancement est gardé dans l'onglet (identifiants seulement) pour reprendre si le téléphone recharge la page. Rien n'est enregistré dans DOCPHARMA. Absent si la pharmacie est suspendue.
 - Nouveaux messages relevés toutes les 8 s dans la messagerie, 30 s ailleurs. Règles : `004_messagerie.sql`.
 
 ## Rendez-vous
