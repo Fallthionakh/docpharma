@@ -1664,6 +1664,9 @@ function waResume(){
  if(!q.length){waStop();return}
  WA={ch:o.ch||'wa',tpl:o.tpl,q,done:new Set(o.done.filter(k=>q.some(x=>x.k===k))),skip:new Set(o.skip)};waRun();
 }
+// Une fois la messagerie ou WhatsApp ouvert, la fenêtre n'a plus d'utilité ; le court délai laisse le lien partir
+const sheetEnd=a=>setTimeout(()=>{if(a.isConnected)closeSheet()},400);
+document.addEventListener('click',e=>{const a=e.target.closest('#smsgo');if(a)sheetEnd(a)});
 // Un seul patient, depuis sa fiche
 let ONE=null;
 function oneForm(p,ch){
@@ -1681,7 +1684,7 @@ function oneSync(){
  if(ONE.sms){const c=smsCount(t);$('#onen').textContent=`${c.n} caractères, ${c.k} SMS`}
 }
 document.addEventListener('input',e=>{if(e.target.id==='onet')oneSync()});
-document.addEventListener('click',e=>{if(!e.target.closest('#onego'))return;const v=$('#onet').value.trim();if(!v||/[:,]$/.test(v)){e.preventDefault();toast(v?'Complétez votre message.':'Écrivez un message.');$('#onet').focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#onego'))return;const g=$('#onego'),v=$('#onet').value.trim();if(!v||/[:,]$/.test(v)){e.preventDefault();toast(v?'Complétez votre message.':'Écrivez un message.');$('#onet').focus()}else sheetEnd(g)});
 function waAct(act,id){
  if(act==='onesms'||act==='onewa'){const p=S.patients.find(x=>x.id===id);if(p)oneForm(p,act==='onesms'?'sms':'wa');return true}
  if(act==='wag'||act==='smg'){if(WA&&WA.q.length&&waLeft().length){waRun();toast('Envoi en cours : terminez-le, ou touchez Arrêter.');return true}waOpen(id,act==='smg'?'sms':'wa');return true}
@@ -1697,7 +1700,7 @@ function waAct(act,id){
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='wat'){WA.tpl=t.value;waSync()}else if(t.id==='waq'){WA.fq=t.value;$('#waf').innerHTML=waFindHtml()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='waq'){e.preventDefault();const b=$('#waf [data-act=waadd]');if(b)b.click()}});
 // Le lien s'ouvre d'abord, la personne suivante s'affiche juste après
-document.addEventListener('click',e=>{const a=e.target.closest('[data-wago]');if(a&&WA){WA.done.add(a.dataset.wago);WA.skip.delete(a.dataset.wago);waKeep();setTimeout(()=>{if(WA)waRun()},400)}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wago]');if(a&&WA){WA.done.add(a.dataset.wago);WA.skip.delete(a.dataset.wago);waKeep();setTimeout(()=>{if(!WA)return;if(WA.q.length===1){waStop();closeSheet()}else waRun()},400)}});
 /* ---------- agenda du service (conseiller) ---------- */
 const WD=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 const cntMap=L=>Object.fromEntries((L||[]).map(x=>[x.service_id+x.day,x.n]));
