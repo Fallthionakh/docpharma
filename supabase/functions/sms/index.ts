@@ -1,4 +1,4 @@
-// DOCPHARMA : envoie les SMS en attente (016_sms_automatique.sql) par l'API Orange SMS Senegal. Déployée sous le nom
+// DOCPHARMA : envoie les SMS en attente (018_sms_automatique.sql) par l'API Orange SMS Senegal. Déployée sous le nom
 // « dp-sms », sans vérification de jeton : appelée par la base, elle ne prend aucun paramètre et ne renvoie aucune donnée.
 // L'appeler sans raison ne fait que vider une file déjà prête.
 // Secrets à créer dans Supabase : ORANGE_CLIENT_ID et ORANGE_CLIENT_SECRET.
