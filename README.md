@@ -7,6 +7,7 @@ Dossier pharmaceutique du patient, géré par la pharmacie. Application web pens
 - Fiche patient : identité, âge et tranche d'âge, téléphone, contact d'urgence, prescripteur, structure d'origine, date, terrain (grossesse, diabète, HTA…), allergies.
 - Date de naissance et âge liés : l'un remplit l'autre. Une date calculée depuis l'âge est marquée « estimée » (`dob_estimee`) et affichée « né vers 1992 ».
 - Adresse : région, département, commune, quartier ou village à choisir dans une liste, ou à écrire s'ils n'y sont pas (`lieux.json`, `017_adresse_naissance.sql`). Un nom ajouté est reproposé dès qu'un dossier visible le contient. L'ancienne adresse libre reste dans « Précision ». Sources ANSD : communes du système de codification (décrets 2021-689 et 2021-855), quartiers et villages du répertoire des localités du recensement 2023 ; les accents ont été ajoutés pour les noms les plus courants.
+- Groupe sanguin (ABO et rhésus, facultatif) : liste déroulante à la création et à la modification du dossier, affiché dans la fiche et dans l'espace du patient (`018_groupe_sanguin.sql`).
 - Photo de profil par la caméra et galerie de plusieurs images (ordonnances, résultats, plaies) avec agrandissement.
 - Constantes : poids, taille, IMC, tension, glycémie, pouls, température, avec alerte en couleur selon l'âge et l'état. Seuils modifiables dans l'application.
 - Messagerie : le client patient écrit à sa pharmacie, l'appelle ou ouvre WhatsApp ; les professionnels s'écrivent entre eux ; envoi ciblé ou groupé.
