@@ -723,7 +723,7 @@ function vPatient(){
  return `<div class="row"><button class="btn s" data-go="patients">${ic('back')}Patients</button></div>
  ${p.allergies.length?`<div class="allerg">${ic('warn')}Allergies : ${p.allergies.map(x=>esc(x.label)+' ('+esc(x.sev)+')').join(', ')}</div>`:`<div class="allerg none">${ic('warn')}Allergies : aucune enregistrée${ed?`<button class="btn s" data-act="editall" data-id="${p.id}">${ic('plus')}Ajouter</button>`:''}</div>`}
  <section class="card"><div class="row" style="align-items:flex-start;gap:18px"><div class="avcol">${avatar(p,'xl')}${!p.photo&&ed?`<button class="btn s" data-act="editphoto" data-id="${p.id}">${ic('cam')}Photo de profil</button>`:''}</div><div style="flex:1;display:grid;gap:6px;min-width:220px">
-  <h1>${esc(pName(p))}</h1><p><span class="idnum" title="Identifiant unique DOCPHARMA, valable dans toutes les pharmacies">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})${neLe(p)}${p.cin?' · CIN '+esc(p.cin):''}${p.passeport?' · Passeport '+esc(p.passeport):''}${adrOf(p)?' · '+esc(adrOf(p)):''}</p><p>${gsChip(p.groupe)}</p>
+  <h1>${esc(pName(p))}</h1><p><span class="idnum" title="Identifiant unique DOCPHARMA, valable dans toutes les pharmacies">${esc(p.num)}</span></p><p class="mut">${p.sexe==='F'?'Femme':'Homme'} · ${a??'?'} ans (${tranche(a)})${neLe(p)}${p.cin?' · CIN '+esc(p.cin):''}${p.passeport?' · Passeport '+esc(p.passeport):''}${adrOf(p)?' · '+esc(adrOf(p)):''}</p><div class="row">${gsChip(p.groupe)}${ed?`<button class="btn s" data-act="gsedit" data-id="${p.id}">${p.groupe?'Modifier le groupe':ic('plus')+'Ajouter le groupe'}</button>`:''}</div>
   <div class="row">${terr.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
   ${sh?`<p class="note">Dossier de ${esc(phName(p.ph))}, partagé avec vous en ${sh.access==='rw'?'lecture et écriture':'lecture seule'} : ${esc(sh.motif)}</p>`:''}
  </div></div>
@@ -759,6 +759,7 @@ function startNew(){editing=false;lienAdd=false;step=0;DUP={list:[],key:'',no:ne
 const GS=[['A+','A positif'],['A-','A négatif'],['B+','B positif'],['B-','B négatif'],['AB+','AB positif'],['AB-','AB négatif'],['O+','O positif'],['O-','O négatif']];
 const gsTxt=g=>g?g.replace('-','−'):'non renseigné';
 const gsChip=g=>`<span class="chip">Groupe sanguin : ${esc(gsTxt(g))}</span>`;
+const gsSel=(id,v,x='')=>`<label>Groupe sanguin <small>facultatif, d’après la carte de groupe ou un résultat de laboratoire</small><select id="${id}" ${x}><option value="">Non renseigné</option>${GS.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${gsTxt(k)} (${l})</option>`).join('')}</select></label>`;
 const STEPS=['Identité','Contacts et origine','Terrain et allergies','Photos'];
 const imgsOf=src=>src==='F'?(F.images=F.images||[]):((S.patients.find(x=>x.id===src)||{}).images||[]);
 const IMG_TAGS=['Ordonnance','Résultat d’examen','Lésion / plaie','Carte d’identité','Carnet de santé','Autre'];
@@ -791,7 +792,6 @@ function vNouveau(){
   <div class="fg">${inp('dob','Date de naissance <small>si connue, elle remplit l’âge</small>','date','max="'+today()+'"')}${inp('age','Âge (ans) <small>sinon, il remplit la date</small>','number','min="0" max="120" step="1" inputmode="numeric"')}</div>
   <p class="note" id="dobh"${F.dobEst?'':' hidden'}>${DOBH}</p>
   <p class="chip" id="trn">Tranche d’âge : ${a!=null?a+' ans, '+tranche(a):'à renseigner'}</p>
-  <div class="fg"><label>Groupe sanguin <small>facultatif, d’après la carte de groupe ou un résultat de laboratoire</small><select id="f_groupe" data-f="groupe"><option value="">Non renseigné</option>${GS.map(([v,l])=>`<option value="${v}"${F.groupe===v?' selected':''}>${gsTxt(v)} (${l})</option>`).join('')}</select></label></div>
   <h3>Identification <small class="mut">au moins une des trois</small></h3>
   <div class="fg">${inp('tel','Téléphone personnel','tel','inputmode="tel" autocomplete="off"')}${inp('cin','N° CIN','text','autocomplete="off" style="text-transform:uppercase"')}${inp('passeport','N° de passeport','text','autocomplete="off" style="text-transform:uppercase"')}</div>
   <h3>Adresse</h3>
@@ -804,6 +804,7 @@ function vNouveau(){
  if(step===2)body=`<h3>État et terrain</h3><div class="fg">${TERR.map(([k,l])=>`<label class="ck"><input type="checkbox" data-t="${k}" ${F.terr[k]?'checked':''}>${l}</label>`).join('')}<label class="ck"><input type="checkbox" disabled ${a>=65?'checked':''}>Personne âgée <small>(auto, 65 ans et +)</small></label></div>
   ${F.terr.grossesse?`<div class="fg"><label>Terme de la grossesse (semaines)<input id="f_sa" data-ts="sa" type="number" min="1" max="42" value="${esc(F.terr.sa||'')}" inputmode="numeric"></label></div>`:''}
   <label>Autre maladie chronique<input id="f_autre" data-f="autre" value="${esc(F.autre)}"></label>
+  ${gsSel('f_groupe',F.groupe,'data-f="groupe"')}
   <h3>Allergies</h3>
   <div class="row">${F.allergies.map((x,i)=>`<span class="chip" style="background:var(--alert);color:#fff">${esc(x.label)} (${esc(x.sev)}) <button class="btn s" style="min-height:28px;padding:0 6px;background:none;border:0;color:#fff" data-act="rmall" data-id="${i}" aria-label="Retirer">${ic('x')}</button></span>`).join('')||'<span class="note">Aucune allergie connue.</span>'}</div>
   <div class="fg"><label>Allergène<input id="alLab" placeholder="Ex. pénicilline"></label><label>Sévérité<select id="alSev"><option>légère</option><option selected>modérée</option><option>sévère</option></select></label><div style="align-self:end"><button class="btn" data-act="addall">${ic('plus')}Ajouter l’allergie</button></div></div>`;
@@ -2285,6 +2286,8 @@ document.addEventListener('click',e=>{
   const D=F,wasEdit=editing;
   run(async()=>{const pid=await savePatient(D,wasEdit);F=null;editing=false;curPid=pid;mesPid=pid;view='patient'},wasEdit?'Dossier mis à jour':'Dossier créé',true);
   return}
+ if(act==='gsedit'){const p=S.patients.find(x=>x.id===id);if(!p||!canEdit(p))return;sheet(`<h2>Groupe sanguin</h2><p>${esc(pName(p))} · ${esc(p.num)}</p>${gsSel('gsNew',p.groupe)}<div class="row"><button class="btn p" data-act="gssave" data-id="${p.id}">${ic('check')}Enregistrer</button><button class="btn" data-act="close">Annuler</button></div>`);return}
+ if(act==='gssave'){const v=$('#gsNew').value||null;closeSheet();run(async()=>{await chk(sb.from('dp_patients').update({groupe_sanguin:v}).eq('id',id).select().single());await log({id},'groupe sanguin modifié')},'Groupe sanguin enregistré');return}
  if(act==='edit'||act==='editall'||act==='editphoto'){const p=S.patients.find(x=>x.id===id);F=JSON.parse(JSON.stringify(p));dobInit();editing=true;step={editall:2,editphoto:3}[act]||0;DUP={list:[],key:'',no:new Set()};view='nouveau';render(true);return}
  if(act==='savem'){const p=S.patients.find(x=>x.id===mesPid),v=readM();
   if(![v.poids,v.sys,v.dia,v.gly,v.temp,v.pouls].some(x=>x)){toast('Saisissez au moins une valeur.');return}
